@@ -16,7 +16,7 @@ import (
 	"github.com/pritam-ago/unbotch/internal/up"
 )
 
-const version = "0.6.0-beta.1"
+const version = "0.6.0"
 
 const usage = `unbotch - run it, find out why it failed, fix the setup, run it again
 

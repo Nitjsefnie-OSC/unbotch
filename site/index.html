@@ -364,7 +364,7 @@ worker  up
 <section class="sec" id="install" aria-labelledby="install-h">
   <div class="wrap">
     <h2 id="install-h">Try it</h2>
-    <p class="sub">It's early: version 0.4.0. No LLM inside: plain rules, each with a test, then a check on your machine. Nothing is sent anywhere.</p>
+    <p class="sub">It's early: version 0.6.0. No LLM inside: plain rules, each with a test, then a check on your machine. Nothing is sent anywhere.</p>
     <div class="cards">
       <div class="card dl" id="dl">
         <h3>Download</h3>
@@ -372,14 +372,14 @@ worker  up
         <details class="dl-other" id="dl-other" open>
           <summary id="dl-other-s">Pick your system</summary>
           <ul class="dl-list">
-            <li><a class="link" data-dl="windows-amd64" href="https://github.com/pritam-ago/unbotch/releases/download/v0.4.0/unbotch-v0.4.0-windows-amd64.zip">Windows</a> <span>most PCs, Intel or AMD</span></li>
-            <li><a class="link" data-dl="windows-arm64" href="https://github.com/pritam-ago/unbotch/releases/download/v0.4.0/unbotch-v0.4.0-windows-arm64.zip">Windows on ARM</a> <span>Snapdragon</span></li>
-            <li><a class="link" data-dl="darwin-arm64" href="https://github.com/pritam-ago/unbotch/releases/download/v0.4.0/unbotch-v0.4.0-darwin-arm64.tar.gz">Mac with Apple chip</a> <span>M1 or newer</span></li>
-            <li><a class="link" data-dl="darwin-amd64" href="https://github.com/pritam-ago/unbotch/releases/download/v0.4.0/unbotch-v0.4.0-darwin-amd64.tar.gz">Mac with Intel</a></li>
-            <li><a class="link" data-dl="linux-amd64" href="https://github.com/pritam-ago/unbotch/releases/download/v0.4.0/unbotch-v0.4.0-linux-amd64.tar.gz">Linux</a> <span>most PCs</span></li>
-            <li><a class="link" data-dl="linux-arm64" href="https://github.com/pritam-ago/unbotch/releases/download/v0.4.0/unbotch-v0.4.0-linux-arm64.tar.gz">Linux on ARM</a></li>
+            <li><a class="link" data-dl="windows-amd64" href="https://github.com/pritam-ago/unbotch/releases/latest/download/unbotch-windows-amd64.zip">Windows</a> <span>most PCs, Intel or AMD</span></li>
+            <li><a class="link" data-dl="windows-arm64" href="https://github.com/pritam-ago/unbotch/releases/latest/download/unbotch-windows-arm64.zip">Windows on ARM</a> <span>Snapdragon</span></li>
+            <li><a class="link" data-dl="darwin-arm64" href="https://github.com/pritam-ago/unbotch/releases/latest/download/unbotch-darwin-arm64.tar.gz">Mac with Apple chip</a> <span>M1 or newer</span></li>
+            <li><a class="link" data-dl="darwin-amd64" href="https://github.com/pritam-ago/unbotch/releases/latest/download/unbotch-darwin-amd64.tar.gz">Mac with Intel</a></li>
+            <li><a class="link" data-dl="linux-amd64" href="https://github.com/pritam-ago/unbotch/releases/latest/download/unbotch-linux-amd64.tar.gz">Linux</a> <span>most PCs</span></li>
+            <li><a class="link" data-dl="linux-arm64" href="https://github.com/pritam-ago/unbotch/releases/latest/download/unbotch-linux-arm64.tar.gz">Linux on ARM</a></li>
           </ul>
-          <p class="dl-sums">Version 0.4.0. <a class="link" href="https://github.com/pritam-ago/unbotch/releases/tag/v0.4.0">Release notes and checksums</a> · <a class="link" href="https://github.com/pritam-ago/unbotch/releases/tag/v0.6.0-beta.1">Try the 0.6.0 beta</a></p>
+          <p class="dl-sums">Version 0.6.0. <a class="link" href="https://github.com/pritam-ago/unbotch/releases/latest">Release notes and checksums</a></p>
         </details>
         <p class="dl-note">It's a terminal tool, so don't double-click it. Run it from a terminal, like this:</p>
       </div>
@@ -395,11 +395,11 @@ worker  up
           <p class="path"><b>With <a class="link" href="https://scoop.sh">Scoop</a></b>, the easiest way: it puts unbotch on your PATH and checks the download. In a terminal:</p>
           <pre class="cmd"><code>scoop bucket add unbotch https://github.com/pritam-ago/scoop-unbotch
 scoop install unbotch/unbotch</code></pre>
-          <p class="path">Then run <code>unbotch -v</code>. It answers <code>unbotch 0.4.0</code>. Or, with the .zip from Download:</p>
+          <p class="path">Then run <code>unbotch -v</code>. It answers <code>unbotch 0.6.0</code>. Or, with the .zip from Download:</p>
           <ol class="steps">
             <li>Right-click the .zip and choose <b>Extract All</b>.</li>
             <li>Open the new folder, right-click an empty spot and choose <b>Open in Terminal</b>.</li>
-            <li>Run <code>.\unbotch -v</code>. It answers <code>unbotch 0.4.0</code>.</li>
+            <li>Run <code>.\unbotch -v</code>. It answers <code>unbotch 0.6.0</code>.</li>
           </ol>
           <p class="path"><b>To run it from any folder</b>, paste this in the same terminal, then open a new one and run <code>unbotch -v</code>:</p>
           <pre class="cmd"><code>mkdir ~\bin -Force; move unbotch.exe ~\bin
@@ -414,7 +414,7 @@ scoop install unbotch/unbotch</code></pre>
           <ol class="steps">
             <li>Double-click the .tar.gz in Downloads. That only unpacks it (Safari may have done it already).</li>
             <li>Open <b>Terminal</b>, type <code>cd</code> and a space, drag the new folder into the window and press Return.</li>
-            <li>Run <code>./unbotch -v</code>. It answers <code>unbotch 0.4.0</code>.</li>
+            <li>Run <code>./unbotch -v</code>. It answers <code>unbotch 0.6.0</code>.</li>
           </ol>
           <p class="path"><b>If macOS blocks it</b>, because the file isn't signed: click Done. Open System Settings › Privacy &amp; Security, scroll down to Security and click <b>Open Anyway</b> (it's there for about an hour), then enter your login password. Run <code>./unbotch -v</code> again and click <b>Open</b>.</p>
           <p class="path"><b>To run it from any folder:</b></p>
@@ -428,7 +428,7 @@ scoop install unbotch/unbotch</code></pre>
           <ol class="steps">
             <li>Right-click the .tar.gz and choose <b>Extract Here</b>, or run <code>tar -xzf unbotch-*.tar.gz</code>.</li>
             <li>Open a terminal in the new folder, or <code>cd</code> into it.</li>
-            <li>Run <code>./unbotch -v</code>. It answers <code>unbotch 0.4.0</code>.</li>
+            <li>Run <code>./unbotch -v</code>. It answers <code>unbotch 0.6.0</code>.</li>
           </ol>
           <p class="path"><b>To run it from any folder:</b></p>
           <pre class="cmd"><code>sudo mv unbotch /usr/local/bin/</code></pre>
