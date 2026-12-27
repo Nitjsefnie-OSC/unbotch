@@ -95,12 +95,12 @@ Or, on any system, no Go needed, pick the file for your computer:
 
 | Your computer | Download |
 | --- | --- |
-| Windows (most PCs, Intel or AMD) | [windows-amd64](https://github.com/pritam-ago/unbotch/releases/download/v0.4.0/unbotch-v0.4.0-windows-amd64.zip) |
-| Windows on ARM (Snapdragon) | [windows-arm64](https://github.com/pritam-ago/unbotch/releases/download/v0.4.0/unbotch-v0.4.0-windows-arm64.zip) |
-| Mac with Apple chip (M1 or newer) | [darwin-arm64](https://github.com/pritam-ago/unbotch/releases/download/v0.4.0/unbotch-v0.4.0-darwin-arm64.tar.gz) |
-| Mac with Intel | [darwin-amd64](https://github.com/pritam-ago/unbotch/releases/download/v0.4.0/unbotch-v0.4.0-darwin-amd64.tar.gz) |
-| Linux (most PCs) | [linux-amd64](https://github.com/pritam-ago/unbotch/releases/download/v0.4.0/unbotch-v0.4.0-linux-amd64.tar.gz) |
-| Linux on ARM | [linux-arm64](https://github.com/pritam-ago/unbotch/releases/download/v0.4.0/unbotch-v0.4.0-linux-arm64.tar.gz) |
+| Windows (most PCs, Intel or AMD) | [windows-amd64](https://github.com/pritam-ago/unbotch/releases/latest/download/unbotch-windows-amd64.zip) |
+| Windows on ARM (Snapdragon) | [windows-arm64](https://github.com/pritam-ago/unbotch/releases/latest/download/unbotch-windows-arm64.zip) |
+| Mac with Apple chip (M1 or newer) | [darwin-arm64](https://github.com/pritam-ago/unbotch/releases/latest/download/unbotch-darwin-arm64.tar.gz) |
+| Mac with Intel | [darwin-amd64](https://github.com/pritam-ago/unbotch/releases/latest/download/unbotch-darwin-amd64.tar.gz) |
+| Linux (most PCs) | [linux-amd64](https://github.com/pritam-ago/unbotch/releases/latest/download/unbotch-linux-amd64.tar.gz) |
+| Linux on ARM | [linux-arm64](https://github.com/pritam-ago/unbotch/releases/latest/download/unbotch-linux-arm64.tar.gz) |
 
 It's a terminal tool, so don't double-click it: unpack it, open a terminal in
 that folder and run `.\unbotch -v` (Windows) or `./unbotch -v`. The file isn't
@@ -112,10 +112,7 @@ Or with Go 1.22+:
 
     go install github.com/pritam-ago/unbotch@latest
 
-Status: early. The latest release is 0.4.0. **Try the 0.6.0 beta**, with services
-started by `unbotch up`: [release notes and files](https://github.com/pritam-ago/unbotch/releases/tag/v0.6.0-beta.1),
-`scoop install unbotch/unbotch-beta` (after `scoop uninstall unbotch`), or
-`go install github.com/pritam-ago/unbotch@v0.6.0-beta.1`.
+Status: early. The latest release is 0.6.0: [release notes and checksums](https://github.com/pritam-ago/unbotch/releases/latest).
 
 ## Main commands
 
@@ -146,7 +143,7 @@ on purpose: of 62 it worked on, it fixed or explained 51, and was wrong once. Of
 
 ## What it can't do
 
-- Start a service without asking. `unbotch up` (on main, not released yet)
+- Start a service without asking. `unbotch up`
   offers to start what a project needs: with the project's compose file, or a
   new container for MongoDB, PostgreSQL, MySQL or Redis. The question names
   everything that will start, including what those depend on. Ctrl+C at any
