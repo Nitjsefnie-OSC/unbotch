@@ -171,6 +171,12 @@ No LLM inside: plain rules, each with a test, then a check on your machine.
 Nothing is sent anywhere. It installs packages your project already lists, and
 asks before installing anything else.
 
+## Did it help?
+
+If unbotch got a project of yours running, a star on this repo helps other developers find
+it. If it missed your error, [open an issue](https://github.com/pritam-ago/unbotch/issues/new/choose)
+with the error text, and it can become a rule.
+
 ## Links
 
 - [Reference](docs/reference.md): everything in detail
