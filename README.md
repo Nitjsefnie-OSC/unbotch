@@ -9,8 +9,11 @@ in one line and fixes the setup. No LLM inside, nothing sent anywhere.
 
 ## Try it in a minute
 
-Install it (macOS and Linux; [Windows](#install) uses Scoop):
+Install it on macOS or Linux with [Homebrew](https://brew.sh) or one line of shell
+([Windows](#install) uses Scoop):
 
+    brew install pritam-ago/tap/unbotch
+    # or
     curl -fsSL https://raw.githubusercontent.com/pritam-ago/unbotch/main/install.sh | sh
 
 Then run it on a project that's broken on purpose:
@@ -86,7 +89,11 @@ checks the download's checksum):
     scoop bucket add unbotch https://github.com/pritam-ago/scoop-unbotch
     scoop install unbotch/unbotch
 
-**macOS or Linux, one line** (installs to `~/.local/bin` after checking the download's
+**macOS or Linux, with [Homebrew](https://brew.sh):**
+
+    brew install pritam-ago/tap/unbotch
+
+**macOS or Linux, without Homebrew** (installs to `~/.local/bin` after checking the download's
 checksum; add `-s -- --global` after `sh` for `/usr/local/bin`):
 
     curl -fsSL https://raw.githubusercontent.com/pritam-ago/unbotch/main/install.sh | sh
