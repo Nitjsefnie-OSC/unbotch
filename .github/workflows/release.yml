@@ -37,6 +37,11 @@ jobs:
             cp README.md LICENSE "$name/"
             if [ "$os" = windows ]; then zip -qr "dist/$name.zip" "$name"; else tar -czf "dist/$name.tar.gz" "$name"; fi
           done
+          # A stable release also gets copies without the version in their names, so the README
+          # and the site can link releases/latest/download/unbotch-<os>-<arch> and never go stale.
+          if [[ $GITHUB_REF_NAME =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            for f in dist/unbotch-"$GITHUB_REF_NAME"-*; do cp "$f" "dist/unbotch-${f#dist/unbotch-$GITHUB_REF_NAME-}"; done
+          fi
           cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
@@ -83,3 +88,36 @@ jobs:
           flags=$(bash ci/release-flags.sh "$GITHUB_REF_NAME")
           echo "flags: $flags"
           gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "unbotch $GITHUB_REF_NAME" --notes-file notes.md --generate-notes $flags
+  homebrew:
+    # brew install pritam-ago/tap/unbotch: on a stable tag, write the formula from this release's
+    # checksums and push it to the tap. Needs the HOMEBREW_TAP_TOKEN secret (a fine-grained token
+    # with Contents: write on pritam-ago/homebrew-tap only); without it, this step says so and stops.
+    needs: [build, release]
+    if: ${{ !contains(github.ref_name, '-') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - name: Update the Homebrew tap
+        env:
+          TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          if [ -z "$TAP_TOKEN" ]; then
+            echo "::notice::HOMEBREW_TAP_TOKEN isn't set, so the Homebrew tap wasn't updated"
+            exit 0
+          fi
+          bash ci/homebrew-formula.sh "$GITHUB_REF_NAME" dist > unbotch.rb
+          cat unbotch.rb
+          git clone "https://x-access-token:${TAP_TOKEN}@github.com/pritam-ago/homebrew-tap.git" tap
+          mkdir -p tap/Formula
+          cp unbotch.rb tap/Formula/unbotch.rb
+          cd tap
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Formula/unbotch.rb
+          git diff --cached --quiet && { echo "formula unchanged"; exit 0; }
+          git commit -m "unbotch $GITHUB_REF_NAME"
+          git push

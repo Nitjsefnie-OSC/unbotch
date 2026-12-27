@@ -1,13 +1,41 @@
 # unbotch
 
-Runs your project; when it fails, unbotch works out why, checks the guess on your
-machine, offers a fix and runs it again.
+Runs a project you just cloned. When it breaks, unbotch checks your machine, tells you why
+in one line and fixes the setup. No LLM inside, nothing sent anywhere.
 
-**[Website](https://pritam-ago.github.io/unbotch/)**
+![unbotch up on a project with no .env: it offers to create one, installs both parts, starts the server, then the client](docs/demo.gif)
 
-![tests](https://github.com/pritam-ago/unbotch/actions/workflows/test.yml/badge.svg)
+**[Website](https://pritam-ago.github.io/unbotch/)** · ![tests](https://github.com/pritam-ago/unbotch/actions/workflows/test.yml/badge.svg)
 
-## Demo
+## Try it in a minute
+
+Install it (macOS and Linux; [Windows](#install) uses Scoop):
+
+    curl -fsSL https://raw.githubusercontent.com/pritam-ago/unbotch/main/install.sh | sh
+
+Then run it on a project that's broken on purpose:
+
+    git clone --depth 1 https://github.com/pritam-ago/unbotch
+    cd unbotch/try-it/mern
+    unbotch up
+
+That one is an Express API and a Vite app with the `.env` missing and nothing installed.
+[try-it](try-it/README.md) has a Python one too, and how to try a busy port.
+
+## Why not just ask an AI?
+
+For an error nobody has written a rule for, an AI agent will often do better. For the
+everyday setup failures, unbotch is the quicker, safer first step:
+
+| | unbotch | Pasting the error into a chatbot | An AI coding agent |
+| --- | --- | --- | --- |
+| Looks at your machine | Yes: who holds the port, which Python ran, what's installed | No, it guesses from the text | Yes, by running commands |
+| Speed | Milliseconds, offline | Seconds, plus copy and paste | Tens of seconds |
+| Your code leaves your machine | Never | Yes | Yes |
+| Same error, same answer | Yes: rules, each with a test | Not always | Not always |
+| Changes your code | Never | Suggests changes | Yes |
+
+## What a run looks like
 
 A folder with an Express `server/` and a Vite `client/`, no config, first run
 (real output, Windows):
@@ -57,6 +85,11 @@ checks the download's checksum):
 
     scoop bucket add unbotch https://github.com/pritam-ago/scoop-unbotch
     scoop install unbotch/unbotch
+
+**macOS or Linux, one line** (installs to `~/.local/bin` after checking the download's
+checksum; add `-s -- --global` after `sh` for `/usr/local/bin`):
+
+    curl -fsSL https://raw.githubusercontent.com/pritam-ago/unbotch/main/install.sh | sh
 
 Or, on any system, no Go needed, pick the file for your computer:
 

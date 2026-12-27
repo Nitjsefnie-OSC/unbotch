@@ -1,2 +1,5 @@
 *.exe
 /unbotch
+try-it/**/node_modules/
+try-it/**/.env
+try-it/**/.venv/
