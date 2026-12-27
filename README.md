@@ -5,7 +5,24 @@ in one line and fixes the setup. No LLM inside, nothing sent anywhere.
 
 ![unbotch up on a project with no .env: it offers to create one, installs both parts, starts the server, then the client](docs/demo.gif)
 
-**[Website](https://pritam-ago.github.io/unbotch/)** · ![tests](https://github.com/pritam-ago/unbotch/actions/workflows/test.yml/badge.svg)
+**[Website](https://pritam-ago.github.io/unbotch/)** · ![tests](https://github.com/pritam-ago/unbotch/actions/workflows/test.yml/badge.svg) · [![release](https://img.shields.io/github/v/release/pritam-ago/unbotch)](https://github.com/pritam-ago/unbotch/releases/latest)
+
+When something breaks, it checks before it says why. Here another program holds the port
+(real output, Windows):
+
+    > unbotch node server.js
+    Error: listen EADDRINUSE: address already in use 127.0.0.1:8000
+
+    Why it failed: port 8000 is already in use
+      checked  python.exe (PID 10640) is listening on it
+      checked  your code reads the PORT variable (server.js:3)
+      try      if you don't need it: taskkill /PID 10640 /F
+    Fix: run on port 8001 instead
+    Apply it and run again? [y/N] y
+
+    Fixing: run on port 8001 instead
+    > [PORT=8001] node server.js
+    listening on 8001
 
 ## Try it in a minute
 
@@ -63,23 +80,7 @@ A folder with an Express `server/` and a Vite `client/`, no config, first run
 
 The client waits: `vite.config.js` points at the server's port.
 
-Something broken: another program holds the port.
-
-    > unbotch node server.js
-    Error: listen EADDRINUSE: address already in use 127.0.0.1:8000
-
-    Why it failed: port 8000 is already in use
-      checked  python.exe (PID 10640) is listening on it
-      checked  your code reads the PORT variable (server.js:3)
-      try      if you don't need it: taskkill /PID 10640 /F
-    Fix: run on port 8001 instead
-    Apply it and run again? [y/N] y
-
-    Fixing: run on port 8001 instead
-    > [PORT=8001] node server.js
-    listening on 8001
-
-Some output is cut from both demos.
+Some output is cut from the demos.
 
 ## Install
 
