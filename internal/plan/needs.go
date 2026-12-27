@@ -401,6 +401,7 @@ type ComposePort struct {
 type ComposeSvc struct {
 	Name, Image, Service string // Service: what the image is, like "mongodb"
 	Line                 int
+	Build                bool
 	Ports                []ComposePort
 	DependsOn            []string
 }
@@ -476,6 +477,8 @@ func ReadCompose(file string) []ComposeSvc {
 		k, v, _ := strings.Cut(body, ":")
 		v = stripComment(v)
 		switch {
+		case !inPorts && k == "build":
+			cur.Build = true
 		case !inPorts && k == "image":
 			cur.Image = strings.Trim(strings.TrimSpace(v), `"'`)
 			cur.Service = serviceOfImage(cur.Image)
