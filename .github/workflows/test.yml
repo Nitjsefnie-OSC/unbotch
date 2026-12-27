@@ -18,6 +18,10 @@ jobs:
         run: python3 -c 'import sys, yaml; [yaml.safe_load(open(f)) for f in sys.argv[1:]]' .github/workflows/*.yml
       - name: release flags (pre-releases never become latest)
         run: bash ci/release-flags-test.sh
+      - name: Homebrew formula
+        run: bash ci/homebrew-formula-test.sh
+      - name: shellcheck the install scripts
+        run: shellcheck install.sh ci/homebrew-formula.sh ci/homebrew-formula-test.sh
       - name: gofmt -l
         run: |
           f=$(gofmt -l .)

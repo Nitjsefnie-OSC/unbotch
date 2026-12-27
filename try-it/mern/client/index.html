@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>try-it</title>
+  </head>
+  <body>
+    <p id="msg">asking the server...</p>
+    <script type="module">
+      const r = await fetch("/api/hello");
+      document.getElementById("msg").textContent = (await r.json()).message;
+    </script>
+  </body>
+</html>
