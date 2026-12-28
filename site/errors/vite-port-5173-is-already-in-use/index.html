@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Error: Port 5173 is already in use: cause and fix</title>
+<meta name="description" content="Vite was told to use exactly this port (strictPort), so it refuses to pick another when the port is taken. How to fix it by hand, and what unbotch does about it.">
+<link rel="canonical" href="https://pritam-ago.github.io/unbotch/errors/vite-port-5173-is-already-in-use/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#e7e4df" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171513" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Error: Port 5173 is already in use: cause and fix">
+<meta property="og:description" content="Vite was told to use exactly this port (strictPort), so it refuses to pick another when the port is taken. How to fix it by hand, and what unbotch does about it.">
+<meta property="og:url" content="https://pritam-ago.github.io/unbotch/errors/vite-port-5173-is-already-in-use/">
+<meta property="og:image" content="https://pritam-ago.github.io/unbotch/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../../fonts/schibsted-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="w top">
+  <a class="logo" href="../../">unbotch</a>
+  <nav aria-label="Links"><a href="../../errors/">Errors</a><a href="https://github.com/pritam-ago/unbotch/blob/main/docs/reference.md">Docs</a><a href="https://github.com/pritam-ago/unbotch">GitHub</a></nav>
+</header>
+<main>
+<article class="err w">
+  <p class="kicker"><a href="../">Errors</a> · Ports</p>
+  <h1><code>Error: Port 5173 is already in use</code></h1>
+  <p class="lede">Vite&#x27;s port is taken (strictPort).</p>
+</article>
+
+<section class="band" aria-label="The error">
+  <div class="w">
+    <p class="cap"><span>what you see</span></p>
+<pre tabindex="0"><span class="e">Error: Port 5173 is already in use</span></pre>
+  </div>
+</section>
+
+<section class="err w">
+  <h2>Why it happens</h2>
+  <p>Vite was told to use exactly this port (strictPort), so it refuses to pick another when the port is taken.</p>
+
+  <h2>Fix it by hand</h2>
+  <ol class="steps">
+    <li>Stop whatever holds 5173: <code>lsof -i :5173</code> (macOS, Linux) or <code>netstat -ano | findstr :5173</code> (Windows).</li>
+    <li>Or start Vite on another port: <code>npx vite --port 5174</code>, or change <code>server.port</code> in vite.config.</li>
+  </ol>
+
+  <h2>unbotch explains this</h2>
+  <p>It names the port and checks whether something still holds it.</p>
+  <p class="note">Run your project through it, for example <code>unbotch npm start</code> or <code>unbotch go run .</code>. For this one it tells you the cause, and the fix is yours to make. This was checked by breaking a project on purpose and running it for real; <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/problems.md">the scoring</a> lists the misses too. No LLM, and nothing leaves your machine.</p>
+  <p class="go"><a href="../../#install">Install unbotch</a></p>
+</section>
+
+<section class="err w rel">
+  <h2>Related errors</h2>
+  <ul>
+    <li><a href="../eaddrinuse-address-already-in-use/"><code>listen EADDRINUSE: address already in use</code></a></li>
+    <li><a href="../something-is-already-running-on-port-3000/"><code>Something is already running on port 3000</code></a></li>
+    <li><a href="../go-bind-address-already-in-use/"><code>bind: address already in use</code></a></li>
+    <li><a href="../only-one-usage-of-each-socket-address-is-normally-permitted/"><code>Only one usage of each socket address (protocol/network address/port) is normally permitted</code></a></li>
+  </ul>
+</section>
+</main>
+<footer class="foot">
+  <div class="w">
+    <span>MIT licence · v0.6.0</span>
+    <a href="../../#install">Install unbotch</a>
+    <a href="https://github.com/pritam-ago/unbotch/issues">Report a missed error</a>
+    <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/problems.md">How it was scored</a>
+    <a href="https://github.com/pritam-ago/unbotch">GitHub</a>
+  </div>
+</footer>
+</body>
+</html>

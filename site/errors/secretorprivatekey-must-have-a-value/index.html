@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>secretOrPrivateKey must have a value: cause and fix</title>
+<meta name="description" content="jsonwebtoken was asked to sign with an empty secret. How to fix it by hand, and what unbotch does about it.">
+<link rel="canonical" href="https://pritam-ago.github.io/unbotch/errors/secretorprivatekey-must-have-a-value/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#e7e4df" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171513" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:title" content="secretOrPrivateKey must have a value: cause and fix">
+<meta property="og:description" content="jsonwebtoken was asked to sign with an empty secret. How to fix it by hand, and what unbotch does about it.">
+<meta property="og:url" content="https://pritam-ago.github.io/unbotch/errors/secretorprivatekey-must-have-a-value/">
+<meta property="og:image" content="https://pritam-ago.github.io/unbotch/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../../fonts/schibsted-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="w top">
+  <a class="logo" href="../../">unbotch</a>
+  <nav aria-label="Links"><a href="../../errors/">Errors</a><a href="https://github.com/pritam-ago/unbotch/blob/main/docs/reference.md">Docs</a><a href="https://github.com/pritam-ago/unbotch">GitHub</a></nav>
+</header>
+<main>
+<article class="err w">
+  <p class="kicker"><a href="../">Errors</a> · .env</p>
+  <h1><code>secretOrPrivateKey must have a value</code></h1>
+  <p class="lede">JWT: the secret isn&#x27;t set.</p>
+</article>
+
+<section class="band" aria-label="The error">
+  <div class="w">
+    <p class="cap"><span>what you see</span></p>
+<pre tabindex="0"><span class="e">secretOrPrivateKey must have a value</span></pre>
+  </div>
+</section>
+
+<section class="err w">
+  <h2>Why it happens</h2>
+  <p>jsonwebtoken was asked to sign with an empty secret. The variable holding it (often JWT_SECRET) isn&#x27;t set, usually because .env wasn&#x27;t loaded.</p>
+
+  <h2>Fix it by hand</h2>
+  <ol class="steps">
+    <li>Add the secret to .env, then load .env before the app starts: <code>require(&#x27;dotenv&#x27;).config()</code> or <code>node --env-file=.env</code>.</li>
+    <li>Check the variable name in code matches .env.</li>
+  </ol>
+
+  <h2>unbotch fixes this</h2>
+  <p>It finds the value in the project&#x27;s .env and offers to load .env for this run.</p>
+  <p class="note">Run your project through it, for example <code>unbotch npm start</code> or <code>unbotch go run .</code>. It asks before it changes anything. This was checked by breaking a project on purpose and running it for real; <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/problems.md">the scoring</a> lists the misses too. No LLM, and nothing leaves your machine.</p>
+  <p class="go"><a href="../../#install">Install unbotch</a></p>
+</section>
+
+<section class="err w rel">
+  <h2>Related errors</h2>
+  <ul>
+    <li><a href="../mongooseerror-the-uri-parameter-to-openuri-must-be-a-string-got-undefined/"><code>MongooseError: The &#x27;uri&#x27; parameter to &#x27;openUri()&#x27; must be a string, got &quot;undefined&quot;</code></a></li>
+    <li><a href="../environment-variable-not-found-database-url/"><code>Environment variable not found: DATABASE_URL</code></a></li>
+    <li><a href="../invalid-environment-variables/"><code>Invalid environment variables</code></a></li>
+  </ul>
+</section>
+</main>
+<footer class="foot">
+  <div class="w">
+    <span>MIT licence · v0.6.0</span>
+    <a href="../../#install">Install unbotch</a>
+    <a href="https://github.com/pritam-ago/unbotch/issues">Report a missed error</a>
+    <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/problems.md">How it was scored</a>
+    <a href="https://github.com/pritam-ago/unbotch">GitHub</a>
+  </div>
+</footer>
+</body>
+</html>

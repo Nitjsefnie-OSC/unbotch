@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>unable to get local issuer certificate: cause and fix</title>
+<meta name="description" content="The HTTPS certificate isn&#x27;t signed by an authority this program trusts. How to fix it by hand, and what unbotch does about it.">
+<link rel="canonical" href="https://pritam-ago.github.io/unbotch/errors/unable-to-get-local-issuer-certificate/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#e7e4df" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171513" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:title" content="unable to get local issuer certificate: cause and fix">
+<meta property="og:description" content="The HTTPS certificate isn&#x27;t signed by an authority this program trusts. How to fix it by hand, and what unbotch does about it.">
+<meta property="og:url" content="https://pritam-ago.github.io/unbotch/errors/unable-to-get-local-issuer-certificate/">
+<meta property="og:image" content="https://pritam-ago.github.io/unbotch/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../../fonts/schibsted-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="w top">
+  <a class="logo" href="../../">unbotch</a>
+  <nav aria-label="Links"><a href="../../errors/">Errors</a><a href="https://github.com/pritam-ago/unbotch/blob/main/docs/reference.md">Docs</a><a href="https://github.com/pritam-ago/unbotch">GitHub</a></nav>
+</header>
+<main>
+<article class="err w">
+  <p class="kicker"><a href="../">Errors</a> · Network</p>
+  <h1><code>unable to get local issuer certificate</code></h1>
+  <p class="lede">TLS: a proxy or antivirus intercepts certificates.</p>
+</article>
+
+<section class="band" aria-label="The error">
+  <div class="w">
+    <p class="cap"><span>what you see</span></p>
+<pre tabindex="0"><span class="e">unable to get local issuer certificate</span></pre>
+  </div>
+</section>
+
+<section class="err w">
+  <h2>Why it happens</h2>
+  <p>The HTTPS certificate isn&#x27;t signed by an authority this program trusts. On office and school networks, a proxy or antivirus often swaps in its own certificate.</p>
+
+  <h2>Fix it by hand</h2>
+  <ol class="steps">
+    <li>Get your network&#x27;s root certificate and point Node at it: <code>NODE_EXTRA_CA_CERTS=/path/to/ca.pem</code>.</li>
+    <li>For npm, <code>npm config set cafile /path/to/ca.pem</code>.</li>
+    <li>Don&#x27;t turn off TLS checks to get past it.</li>
+  </ol>
+
+  <h2>unbotch explains this</h2>
+  <p>It says the certificate isn&#x27;t signed by an authority this program trusts.</p>
+  <p class="note">Run your project through it, for example <code>unbotch npm start</code> or <code>unbotch go run .</code>. For this one it tells you the cause, and the fix is yours to make. This was checked by breaking a project on purpose and running it for real; <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/problems.md">the scoring</a> lists the misses too. No LLM, and nothing leaves your machine.</p>
+  <p class="go"><a href="../../#install">Install unbotch</a></p>
+</section>
+
+<section class="err w rel">
+  <h2>Related errors</h2>
+  <ul>
+    <li><a href="../getaddrinfo-enotfound/"><code>getaddrinfo ENOTFOUND</code></a></li>
+    <li><a href="../getaddrinfo-eai-again/"><code>getaddrinfo EAI_AGAIN</code></a></li>
+    <li><a href="../self-signed-certificate-in-certificate-chain/"><code>self-signed certificate in certificate chain</code></a></li>
+    <li><a href="../connect-econnrefused-1/"><code>connect ECONNREFUSED ::1:&lt;port&gt;</code></a></li>
+    <li><a href="../go-dial-tcp-lookup-no-such-host/"><code>dial tcp: lookup &lt;host&gt;: no such host</code></a></li>
+  </ul>
+</section>
+</main>
+<footer class="foot">
+  <div class="w">
+    <span>MIT licence · v0.6.0</span>
+    <a href="../../#install">Install unbotch</a>
+    <a href="https://github.com/pritam-ago/unbotch/issues">Report a missed error</a>
+    <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/problems.md">How it was scored</a>
+    <a href="https://github.com/pritam-ago/unbotch">GitHub</a>
+  </div>
+</footer>
+</body>
+</html>
