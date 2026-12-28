@@ -127,6 +127,19 @@ var raceLimit = func() time.Duration {
 }()
 
 func goMore(t *Target, r *Result) *checks.Diagnosis {
+	if strings.Contains(r.Out, "inconsistent vendoring") {
+		d := &checks.Diagnosis{Cause: "the vendor folder doesn't match go.mod, so Go won't build from it"}
+		if ms := regexp.MustCompile(`(?m)^\s+(\S+@\S+): (is .+)$`).FindAllStringSubmatch(r.Out, -1); ms != nil {
+			d.Check("%s %s", ms[0][1], ms[0][2])
+			if len(ms) > 1 {
+				d.Check("and %d more modules like it", len(ms)-1)
+			}
+		}
+		d.Fixes = []checks.Fix{{Desc: "go mod vendor (rebuilds the vendor folder from go.mod: it replaces what's there, and may download)",
+			Apply: func() error { return checks.Loud("go", "mod", "vendor") }}}
+		d.Advise("if this project isn't meant to use a vendor folder, build without it: go run -mod=mod .")
+		return d
+	}
 	if m := checks.Find(`go\.mod requires go >= ([\d.]+) \(running go ([\d.]+)`, r.Out); m != nil {
 		d := &checks.Diagnosis{Cause: fmt.Sprintf("this module needs Go %s, and this is Go %s", m[1], m[2])}
 		d.Fixes = []checks.Fix{{Desc: "run with GOTOOLCHAIN=auto, so Go downloads Go " + m[1] + " for this project",

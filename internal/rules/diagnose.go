@@ -19,7 +19,7 @@ import (
 type rule func(t *Target, r *Result) *checks.Diagnosis
 
 func Diagnose(t *Target, r *Result) *checks.Diagnosis {
-	rules := []rule{notFound, npmScriptRule, portRule, envFileRule, envRule, mongooseUndefinedRule, composeNameRule, patternRules, ipv6Local, refused, dbRules, netRules, dockerRules}
+	rules := []rule{notFound, watchLimit, npmScriptRule, portRule, envFileRule, envRule, mongooseUndefinedRule, composeNameRule, patternRules, ipv6Local, refused, dbRules, netRules, dockerRules}
 	switch t.Lang {
 	case "python":
 		rules = append(rules, pythonMore, pythonRules)
@@ -381,6 +381,37 @@ func missingFile(t *Target, r *Result) *checks.Diagnosis {
 		d.Check("there's a similar name in that folder: %s", n)
 		d.Advise("is it a typo for %s?", n)
 	}
+	return d
+}
+
+// watchLimitText is Linux's cap on watched files (inotify) as Node, chokidar, webpack and Python's
+// watchdog report it. Node says ENOSPC, the same code as a full disk, so it must be read first.
+var watchLimitText = regexp.MustCompile(`System limit for number of file watchers reached|inotify watch limit reached|ENOSPC\b[^\n]*\bwatch '|\bwatch \S+ ENOSPC\b`)
+
+// watchLimit: a dev server that watches a big project runs out of Linux's file watchers. Node's
+// watchers (chokidar, used by Vite and nodemon, and webpack's watchpack, used by Next.js) can poll
+// instead, which needs no watchers.
+func watchLimit(t *Target, r *Result) *checks.Diagnosis {
+	if !watchLimitText.MatchString(r.Out) {
+		return nil
+	}
+	d := &checks.Diagnosis{Cause: "Linux's limit on how many files one user can watch for changes was reached (ENOSPC here means that, not a full disk)"}
+	if b, err := os.ReadFile("/proc/sys/fs/inotify/max_user_watches"); err == nil {
+		d.Check("this machine allows %s watched files per user (fs.inotify.max_user_watches)", strings.TrimSpace(string(b)))
+	}
+	raise := "sudo sysctl fs.inotify.max_user_watches=524288, and to keep it after a restart: echo fs.inotify.max_user_watches=524288 | sudo tee /etc/sysctl.d/40-max-user-watches.conf"
+	if t.Lang == "node" || regexp.MustCompile(`chokidar|[Ww]atchpack|FSWatcher|node:internal/fs/watchers`).MatchString(r.Out) {
+		d.Fixes = []checks.Fix{{Desc: "run with CHOKIDAR_USEPOLLING=true and WATCHPACK_POLLING=true, so the file watchers poll for changes instead (a little more CPU)",
+			Safe: true, Keep: "raise the limit: " + raise,
+			Apply: func() error {
+				t.setEnv("CHOKIDAR_USEPOLLING", "true")
+				t.setEnv("WATCHPACK_POLLING", "true")
+				return nil
+			}}}
+	} else {
+		d.Advise("raise the limit: %s", raise)
+	}
+	d.Advise("a watcher that skips node_modules, .venv and build folders needs far fewer")
 	return d
 }
 
