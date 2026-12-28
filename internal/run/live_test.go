@@ -19,6 +19,7 @@ var liveErrors = []struct{ name, out, want string }{
 	{"webpack", "Failed to compile.\n\nModule not found: Error: Can't resolve './Hedaer' in '/app/src'\nERROR in ./src/App.js 5:0-30\n", "can't build"},
 	{"tsc watch", "src/index.ts(4,7): error TS2322: Type 'string' is not assignable to type 'number'.\n[3:14:09 PM] Found 1 error. Watching for file changes.\n", "can't build"},
 	{"tsc pretty", "src/index.ts:4:7 - error TS2322: Type 'string' is not assignable to type 'number'.\n\n4 const n: number = 'x';\n        ~\n\nFound 1 error. Watching for file changes.\n", "can't build"},
+	{"nextjs watcher limit", "Watchpack Error (watcher): Error: ENOSPC: System limit for number of file watchers reached, watch '/app'\n", "watch for changes"},
 	{"mongo refused", "MongooseServerSelectionError: connect ECONNREFUSED 127.0.0.1:27017\n    at _handleConnectionErrors (/app/node_modules/mongoose/lib/connection.js:897:11)\n", "27017"},
 	{"postgres refused", "Error: connect ECONNREFUSED 127.0.0.1:5432\n    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1555:16) {\n  errno: -111,\n  code: 'ECONNREFUSED',\n", "5432"},
 }
