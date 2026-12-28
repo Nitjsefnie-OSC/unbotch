@@ -12,6 +12,7 @@
   else if (/Win/i.test(plat)) os = 'win';
   else if (/Mac/i.test(plat)) os = 'mac';
   else if (/Linux|X11/i.test(plat) && !/CrOS/.test(ua)) os = 'linux';
+  d.documentElement.setAttribute('data-os', os); // sections.js picks the first install tab from this
 
   function href(k) { var a = d.querySelector('[data-dl="' + k + '"]'); return a ? a.href : '#'; }
   function el(tag, cls, text) { var e = d.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }

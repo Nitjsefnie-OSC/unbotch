@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<rect width="1200" height="630" fill="#0b0f0d"/>
+<g font-family="ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace">
+<text x="80" y="112" font-size="34" font-weight="600" fill="#e7ebe8">unbotch</text>
+<path d="M80 396.5H1120" stroke="#1e2622"/>
+<g font-size="27"><g fill="#8d978f"><text x="80" y="456">why</text><text x="80" y="508">checked</text><text x="80" y="560">fix</text></g>
+<text x="240" y="456" fill="#e7ebe8">port 8000 is already in use</text>
+<text x="240" y="508" fill="#e5b567">python.exe (PID 10640) is listening on it</text>
+<text x="240" y="560" fill="#ff8f3f">run on port 8001 instead</text></g>
+</g>
+<g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="82" font-weight="600" letter-spacing="-1.6" fill="#e7ebe8">
+<text x="78" y="236">Your project broke.</text>
+<text x="78" y="332"><tspan fill="#ff8f3f">unbotch</tspan> finds out why.</text>
+</g>
+</svg>
