@@ -111,10 +111,47 @@ Or, on any system, no Go needed, pick the file for your computer:
 | Linux on ARM | [linux-arm64](https://github.com/pritam-ago/unbotch/releases/latest/download/unbotch-linux-arm64.tar.gz) |
 
 It's a terminal tool, so don't double-click it: unpack it, open a terminal in
-that folder and run `.\unbotch -v` (Windows) or `./unbotch -v`. The file isn't
-signed, so Windows may warn you and macOS may block it. The
-[website](https://pritam-ago.github.io/unbotch/#install) has the steps for each
-system, and how to put it on your PATH.
+that folder and run it. The file isn't signed, so Windows may warn you and macOS
+may block it. The steps for each system are below.
+
+### Steps for each system
+
+**Windows**, with the .zip:
+
+1. Right-click the .zip and choose **Extract All**.
+2. Open the new folder, right-click an empty spot and choose **Open in Terminal**.
+3. Run `.\unbotch -v`. It answers `unbotch 0.6.0`.
+
+To run it from any folder, paste this in the same terminal, then open a new one and run `unbotch -v`:
+
+    mkdir ~\bin -Force; move unbotch.exe ~\bin
+    [Environment]::SetEnvironmentVariable('Path', [Environment]::GetEnvironmentVariable('Path', 'User') + ";$HOME\bin", 'User')
+
+Windows may warn you, because the file isn't signed.
+
+**Mac**, with the .tar.gz:
+
+1. Double-click the .tar.gz in Downloads. That only unpacks it (Safari may have done it already).
+2. Open **Terminal**, type `cd` and a space, drag the new folder into the window and press Return.
+3. Run `./unbotch -v`. It answers `unbotch 0.6.0`.
+
+If macOS blocks it, because the file isn't signed: click Done. Open System Settings › Privacy &
+Security, scroll down to Security and click **Open Anyway** (it's there for about an hour), then
+enter your login password. Run `./unbotch -v` again and click **Open**.
+
+To run it from any folder:
+
+    sudo mkdir -p /usr/local/bin && sudo mv unbotch /usr/local/bin/
+
+**Linux**, with the .tar.gz:
+
+1. Right-click the .tar.gz and choose **Extract Here**, or run `tar -xzf unbotch-*.tar.gz`.
+2. Open a terminal in the new folder, or `cd` into it.
+3. Run `./unbotch -v`. It answers `unbotch 0.6.0`.
+
+To run it from any folder:
+
+    sudo mv unbotch /usr/local/bin/
 
 Or with Go 1.22+:
 
