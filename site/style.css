@@ -40,7 +40,8 @@ button { font: inherit; cursor: pointer; }
 
 /* Hero */
 .hero { padding-top: 40px; padding-bottom: 52px; }
-.hero h1 { font-size: clamp(44px, 7.4vw, 96px); max-width: 11ch; }
+.hero h1 { font-size: clamp(44px, 7.4vw, 96px); }
+.hero h1 span { display: block; }
 .lede { font-size: clamp(18px, 2vw, 21px); color: var(--soft); max-width: 34em; margin-top: 24px; }
 .get { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 32px; }
 .cmd { display: flex; align-items: stretch; max-width: 100%; background: var(--ink); color: var(--bg); }
@@ -64,7 +65,7 @@ button { font: inherit; cursor: pointer; }
 .b { color: var(--t-srv); } .m { color: var(--t-cli); } .s { font-weight: 600; }
 
 /* The replay: a fixed-height window; new lines push old ones up. */
-.replay[data-live] { height: 28.6em; overflow: hidden; position: relative; font-size: 13.5px; }
+.replay[data-live] { height: 28.6em; overflow: hidden; position: relative; font-size: 13.5px; -webkit-mask-image: linear-gradient(transparent, #000 3em); mask-image: linear-gradient(transparent, #000 3em); }
 .replay[data-live] pre { white-space: pre-wrap; position: absolute; left: 0; right: 0; bottom: 0; overflow: visible; font-size: 1em; line-height: 1.6; padding: 0 0 26px; }
 .replay pre { font-size: 13.5px; line-height: 1.6; padding: 14px 0 26px; }
 .cur { display: inline-block; width: .62em; height: 1.2em; background: var(--t-ink); vertical-align: -.22em; animation: blink 1.05s steps(1) infinite; }
@@ -75,7 +76,7 @@ button { font: inherit; cursor: pointer; }
 /* Sections */
 .sec { padding-top: 76px; padding-bottom: 76px; }
 .sec + .band { margin-top: -28px; }
-.sec h2 { font-size: clamp(30px, 4vw, 48px); max-width: 18ch; }
+.sec h2 { font-size: clamp(30px, 4vw, 48px); max-width: 22ch; text-wrap: balance; }
 .sub { color: var(--soft); margin-top: 14px; max-width: 38em; }
 .paper { background: var(--paper); }
 
@@ -115,7 +116,7 @@ button { font: inherit; cursor: pointer; }
 .foot a:hover { color: var(--t-err); }
 
 @media (max-width: 640px) {
-  .band pre { font-size: 12.5px; }
+  .band pre { font-size: 12.5px; white-space: pre-wrap; }
   .cmd pre { font-size: 14px; padding: 13px 14px; }
   .replay[data-live] { font-size: 12px; height: 30em; }
   .replay pre { font-size: 12px; }
