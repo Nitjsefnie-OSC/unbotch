@@ -148,6 +148,21 @@ Run the tests again; both pass:
 CI runs these on Windows, Linux and macOS. In the pull request, paste the real
 error text and say where it came from (tool and version).
 
+### 6. Its page on the site
+
+Every problem in [docs/problems.md](docs/problems.md) that unbotch fixes or explains has
+a page under [site/errors/](https://pritam-ago.github.io/unbotch/errors/), so people who
+search the error text find the fix. If your rule makes a problem score `FIXED` or
+`EXPLAINED` in the break test, add its entry to `tools/errorpages/errors.py`: the cause,
+the fix by hand, and what unbotch does, in plain words. Say only what the score shows.
+Then rebuild the pages and commit `site/`:
+
+    python3 tools/errorpages/build.py .
+
+CI checks both: the `error-pages` job fails if `site/` wasn't rebuilt, and the `break`
+job fails if a problem is now fixed or explained with no page, or a page says more or
+less than its score.
+
 ## Errors in programs that keep running
 
 Dev servers that log an error and carry on are handled in `internal/run/live.go`. Their
