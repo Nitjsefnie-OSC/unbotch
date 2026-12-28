@@ -13,12 +13,13 @@ import (
 )
 
 func goRules(t *Target, r *Result) *checks.Diagnosis {
-	tidy := checks.Fix{Desc: "go mod tidy (download what your imports need)", Safe: true, Apply: func() error { return checks.Loud("go", "mod", "tidy") }}
+	// go mod tidy rewrites go.mod and go.sum, so it's always asked, even with -y.
+	tidy := checks.Fix{Desc: "go mod tidy (rewrites go.mod and go.sum, and downloads what your imports need)", Apply: func() error { return checks.Loud("go", "mod", "tidy") }}
 	if strings.Contains(r.Out, "missing go.sum entry") || strings.Contains(r.Out, "updates to go.mod needed") {
 		return &checks.Diagnosis{Cause: "go.mod and go.sum are out of step with your code", Fixes: []checks.Fix{tidy}}
 	}
 	if m := checks.Find(`no required module provides package ([^\s;:]+)`, r.Out); m != nil {
-		tidy.Safe, tidy.Desc = false, "go mod tidy (adds "+m[1]+" to go.mod and downloads it)"
+		tidy.Desc = "go mod tidy (adds "+m[1]+" to go.mod and downloads it)"
 		d := &checks.Diagnosis{Cause: "your code imports " + m[1] + ", but go.mod doesn't list it", Fixes: []checks.Fix{tidy}}
 		d.Advise("make sure the import path is spelled right before downloading it")
 		return d

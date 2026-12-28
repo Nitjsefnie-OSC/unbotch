@@ -65,6 +65,7 @@ var moreCases = []ruleCase{
 		want: "example.com/gone@v1.0.0 is marked as explicit in vendor/modules.txt", fix: "go mod vendor"},
 	{name: "go vendor missing module", lang: "go", out: "go: inconsistent vendoring in /home/me/app:\n\tgolang.org/x/text@v0.3.8: is explicitly required in go.mod, but not marked as explicit in vendor/modules.txt\n\tgithub.com/google/uuid@v1.6.0: is explicitly required in go.mod, but not marked as explicit in vendor/modules.txt\n\n\tTo ignore the vendor directory, use -mod=readonly or -mod=mod.\n\tTo sync the vendor directory, run:\n\t\tgo mod vendor\n",
 		want: "and 1 more modules like it", fix: "go mod vendor"},
+	{name: "go.sum out of step", lang: "go", out: "main.go:4:2: missing go.sum entry for module providing package github.com/google/uuid (imported by app); to add:\n\tgo get app\n", want: "out of step", fix: "go mod tidy"},
 	{name: "go too old", lang: "go", out: "go: go.mod requires go >= 1.23.0 (running go 1.21.5; GOTOOLCHAIN=local)\n", want: "needs Go 1.23.0, and this is Go 1.21.5", fix: "GOTOOLCHAIN=auto"},
 	{name: "go much too old", lang: "go", out: "# example.com/app\nnote: module requires Go 1.22\n./main.go:5:2: undefined: slices\n", want: "needs Go 1.22", fix: ""},
 	{name: "cgo no compiler", lang: "go", out: "# runtime/cgo\ncgo: C compiler \"gcc\" not found: exec: \"gcc\": executable file not found in %PATH%\n", want: "needs a C compiler", fix: ""},
@@ -224,5 +225,19 @@ func TestWatchLimitAndVendoringSafety(t *testing.T) {
 	d = Diagnose(&Target{Lang: "go", Cmd: []string{"go", "run", "."}}, &Result{Exit: 1, Out: vendor})
 	if len(d.Fixes) == 0 || d.Fixes[0].Safe {
 		t.Errorf("go mod vendor must be asked, got %+v", d.Fixes)
+	}
+}
+
+// go mod tidy rewrites go.mod and go.sum, so -y never runs it unasked.
+func TestGoModTidyAsks(t *testing.T) {
+	for _, out := range []string{
+		"main.go:4:2: missing go.sum entry for module providing package github.com/google/uuid (imported by app); to add:\n\tgo get app\n",
+		"go: updates to go.mod needed; to update it:\n\tgo mod tidy\n",
+		"main.go:5:2: no required module provides package github.com/google/uuid; to add it:\n\tgo get github.com/google/uuid\n",
+	} {
+		d := Diagnose(&Target{Lang: "go", Cmd: []string{"go", "run", "."}}, &Result{Exit: 1, Out: out})
+		if len(d.Fixes) == 0 || !strings.Contains(d.Fixes[0].Desc, "go mod tidy") || d.Fixes[0].Safe {
+			t.Errorf("want go mod tidy, asked first, for %q, got %+v", out, d.Fixes)
+		}
 	}
 }
