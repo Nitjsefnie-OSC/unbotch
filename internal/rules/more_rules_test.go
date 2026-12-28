@@ -54,6 +54,17 @@ var moreCases = []ruleCase{
 	{name: "docker not running windows", lang: "", out: "error during connect: Get \"http://%2F%2F.%2Fpipe%2FdockerDesktopLinuxEngine/v1.47/containers/json\": open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.\n", want: "Docker", fix: "?"},
 	{name: "crlf script", lang: "", out: "/usr/bin/env: 'bash\r': No such file or directory\n", want: "entrypoint.sh", fix: "", files: map[string]string{"entrypoint.sh": "#!/usr/bin/env bash\r\necho starting\r\n", "ok.sh": "#!/bin/sh\necho fine\n"}},
 	{name: "crlf command", lang: "", out: "./build.sh: line 2: $'\\r': command not found\n", want: "Windows line endings", fix: ""},
+	{name: "node watcher limit", lang: "node", out: "node:internal/fs/watchers:247\n    const error = new UVException({\n                  ^\n\nError: ENOSPC: System limit for number of file watchers reached, watch '/home/me/shop/src'\n    at FSWatcher.<computed> (node:internal/fs/watchers:247:19)\n    at Object.watch (node:fs:2315:34)\n    at createFsWatchInstance (/home/me/shop/node_modules/chokidar/lib/nodefs-handler.js:119:15)\n",
+		want: "limit on how many files one user can watch", fix: "CHOKIDAR_USEPOLLING=true"},
+	{name: "nextjs watcher limit", lang: "", out: "Watchpack Error (watcher): Error: ENOSPC: System limit for number of file watchers reached, watch '/home/me/shop'\n",
+		want: "limit on how many files one user can watch", fix: "WATCHPACK_POLLING=true"},
+	{name: "python watcher limit", lang: "python", out: "Traceback (most recent call last):\n  File \"/home/me/site/.venv/lib/python3.12/site-packages/watchdog/observers/inotify_c.py\", line 442, in _raise_error\n    raise OSError(errno.ENOSPC, \"inotify watch limit reached\")\nOSError: [Errno 28] inotify watch limit reached\n",
+		want: "sudo sysctl fs.inotify.max_user_watches=524288", fix: ""},
+	{name: "disk really full", lang: "go", out: "2026/12/28 10:00:00 write /home/me/app/data/log.db: no space left on device\nexit status 1\n", want: "the disk is full", fix: ""},
+	{name: "go vendor extra module", lang: "go", out: "go: inconsistent vendoring in /home/me/app:\n\texample.com/gone@v1.0.0: is marked as explicit in vendor/modules.txt, but not explicitly required in go.mod\n\n\tTo ignore the vendor directory, use -mod=readonly or -mod=mod.\n\tTo sync the vendor directory, run:\n\t\tgo mod vendor\n",
+		want: "example.com/gone@v1.0.0 is marked as explicit in vendor/modules.txt", fix: "go mod vendor"},
+	{name: "go vendor missing module", lang: "go", out: "go: inconsistent vendoring in /home/me/app:\n\tgolang.org/x/text@v0.3.8: is explicitly required in go.mod, but not marked as explicit in vendor/modules.txt\n\tgithub.com/google/uuid@v1.6.0: is explicitly required in go.mod, but not marked as explicit in vendor/modules.txt\n\n\tTo ignore the vendor directory, use -mod=readonly or -mod=mod.\n\tTo sync the vendor directory, run:\n\t\tgo mod vendor\n",
+		want: "and 1 more modules like it", fix: "go mod vendor"},
 	{name: "go too old", lang: "go", out: "go: go.mod requires go >= 1.23.0 (running go 1.21.5; GOTOOLCHAIN=local)\n", want: "needs Go 1.23.0, and this is Go 1.21.5", fix: "GOTOOLCHAIN=auto"},
 	{name: "go much too old", lang: "go", out: "# example.com/app\nnote: module requires Go 1.22\n./main.go:5:2: undefined: slices\n", want: "needs Go 1.22", fix: ""},
 	{name: "cgo no compiler", lang: "go", out: "# runtime/cgo\ncgo: C compiler \"gcc\" not found: exec: \"gcc\": executable file not found in %PATH%\n", want: "needs a C compiler", fix: ""},
@@ -194,5 +205,24 @@ func TestEnvEmptyInDotEnv(t *testing.T) {
 	advice := strings.Join(d.Advice, "\n")
 	if !strings.Contains(advice, "fill in UNBOTCH_T_TOKEN in .env") || strings.Contains(advice, "copy") {
 		t.Errorf("advice: %q", d.Advice)
+	}
+}
+
+// The watcher fix changes only this run's environment, so it may run unasked. Rebuilding the
+// vendor folder replaces files, so it's always asked.
+func TestWatchLimitAndVendoringSafety(t *testing.T) {
+	out := "Error: ENOSPC: System limit for number of file watchers reached, watch '/home/me/shop/src'\n    at FSWatcher.<computed> (node:internal/fs/watchers:247:19)\n"
+	tg := &Target{Lang: "node", Cmd: []string{"npm", "run", "dev"}}
+	d := Diagnose(tg, &Result{Exit: 1, Out: out})
+	if strings.Contains(d.Cause, "disk is full") || len(d.Fixes) == 0 || !d.Fixes[0].Safe {
+		t.Fatalf("want a safe polling fix, got %q %+v", d.Cause, d.Fixes)
+	}
+	if err := d.Fixes[0].Apply(); err != nil || !tg.HasEnv("CHOKIDAR_USEPOLLING") || !tg.HasEnv("WATCHPACK_POLLING") {
+		t.Errorf("the fix didn't set both variables: %v %v", err, tg.Env)
+	}
+	vendor := "go: inconsistent vendoring in /home/me/app:\n\tgolang.org/x/text@v0.3.8: is explicitly required in go.mod, but not marked as explicit in vendor/modules.txt\n"
+	d = Diagnose(&Target{Lang: "go", Cmd: []string{"go", "run", "."}}, &Result{Exit: 1, Out: vendor})
+	if len(d.Fixes) == 0 || d.Fixes[0].Safe {
+		t.Errorf("go mod vendor must be asked, got %+v", d.Fixes)
 	}
 }
