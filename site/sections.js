@@ -49,8 +49,9 @@
   var lines = tx.innerHTML.split('\n');
   var CUR = '<span class="cur"></span>';
   var run = 0;
+  // Until it plays, the window shows how the run ends, so it is never an empty box.
   box.setAttribute('data-live', '');
-  show('<span class="f">$</span> ' + CUR);
+  show(lines.join('\n') + '\n<span class="f">$</span> ' + CUR);
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function show(h) { tx.innerHTML = h; }
   function play() {
