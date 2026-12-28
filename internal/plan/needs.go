@@ -416,6 +416,7 @@ func ReadCompose(file string) []ComposeSvc {
 	var cur *ComposeSvc
 	inServices, svcIndent, inPorts, portsIndent := false, -1, false, 0
 	inDeps, depsIndent, depIndent := false, 0, -1
+	fieldIndent := -1
 	var long *ComposePort
 	for i, raw := range lines {
 		l := strings.TrimRight(raw, "\r")
@@ -437,7 +438,7 @@ func ReadCompose(file string) []ComposeSvc {
 		}
 		if ind == svcIndent && strings.HasSuffix(body, ":") {
 			out = append(out, ComposeSvc{Name: strings.TrimSuffix(body, ":"), Line: i + 1})
-			cur, inPorts, inDeps, long = &out[len(out)-1], false, false, nil
+			cur, inPorts, inDeps, long, fieldIndent = &out[len(out)-1], false, false, nil, -1
 			continue
 		}
 		if cur == nil {
@@ -476,11 +477,15 @@ func ReadCompose(file string) []ComposeSvc {
 		}
 		k, v, _ := strings.Cut(body, ":")
 		v = stripComment(v)
+		if !inPorts && fieldIndent < 0 {
+			fieldIndent = ind
+		}
 		switch {
-		case !inPorts && k == "build":
+		case !inPorts && ind == fieldIndent && k == "build":
 			cur.Build = true
-		case !inPorts && k == "image":
-			cur.Image = strings.Trim(strings.TrimSpace(v), `"'`)
+		case !inPorts && ind == fieldIndent && k == "image":
+			raw := strings.Trim(strings.TrimSpace(v), `"'`)
+			cur.Image, _, _ = expandVar(raw, env)
 			cur.Service = serviceOfImage(cur.Image)
 		case !inPorts && k == "ports":
 			if f := strings.TrimSpace(v); strings.HasPrefix(f, "[") { // ports: ["8025:8025", "1025:1025"]

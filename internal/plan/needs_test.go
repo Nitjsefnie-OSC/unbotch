@@ -137,6 +137,34 @@ func TestComposePorts(t *testing.T) {
 	}
 }
 
+func TestComposeImageExpandsVariables(t *testing.T) {
+	dir := testkit.Setup(t, map[string]string{
+		"docker-compose.yml": "services:\n  api:\n    image: acme/api:${TAG:-latest}\n    build: .\n",
+	})
+	t.Setenv("TAG", "")
+	svcs := ReadCompose(filepath.Join(dir, "docker-compose.yml"))
+	if len(svcs) != 1 || svcs[0].Image != "acme/api:latest" || !svcs[0].Build {
+		t.Errorf("image variables and build: %+v", svcs)
+	}
+}
+
+func TestComposeNestedBuildKeyIgnored(t *testing.T) {
+	dir := testkit.Setup(t, map[string]string{
+		"docker-compose.yml": "services:\n  api:\n    image: acme/api:latest\n    labels:\n      build: nightly\n    build: .\n",
+	})
+	svcs := ReadCompose(filepath.Join(dir, "docker-compose.yml"))
+	if len(svcs) != 1 || !svcs[0].Build {
+		t.Errorf("direct build should still set Build: %+v", svcs)
+	}
+	dir = testkit.Setup(t, map[string]string{
+		"docker-compose.yml": "services:\n  api:\n    image: acme/api:latest\n    labels:\n      build: nightly\n",
+	})
+	svcs = ReadCompose(filepath.Join(dir, "docker-compose.yml"))
+	if len(svcs) != 1 || svcs[0].Build {
+		t.Errorf("nested label build must not set Build: %+v", svcs)
+	}
+}
+
 func TestServiceByPort(t *testing.T) {
 	for port, want := range map[int]string{9000: "s3", 1025: "mail", 11211: "memcached", 7700: "meilisearch", 5432: "postgres", 8080: ""} {
 		if got := serviceAtPort(port); got != want {

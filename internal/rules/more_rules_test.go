@@ -52,6 +52,7 @@ var moreCases = []ruleCase{
 	{name: "go cert", lang: "go", out: "Get \"https://api.example.com\": tls: failed to verify certificate: x509: certificate signed by unknown authority\n", want: "don't turn certificate checks off", fix: ""},
 	{name: "docker pull access denied", lang: "", out: "Unable to find image 'acme/api:latest' locally\ndocker: Error response from daemon: pull access denied for acme/api, repository does not exist or may require 'docker login'\n", want: "docker login", fix: ""},
 	{name: "docker pull access denied compose build", lang: "", out: "Unable to find image 'acme/api:latest' locally\ndocker: Error response from daemon: pull access denied for acme/api, repository does not exist or may require 'docker login'\n", want: "docker compose build", fix: "", files: map[string]string{"docker-compose.yml": "services:\n  api:\n    image: acme/api:latest\n    build: .\n"}},
+	{name: "docker pull access denied compose build variable", lang: "", out: "Unable to find image 'acme/api:latest' locally\ndocker: Error response from daemon: pull access denied for acme/api, repository does not exist or may require 'docker login'\n", want: "docker compose build", fix: "", files: map[string]string{"docker-compose.yml": "services:\n  api:\n    image: acme/api:${TAG:-latest}\n    build: .\n"}},
 	{name: "docker pull access denied other registry", lang: "", out: "Unable to find image 'ghcr.io/acme/api:latest' locally\ndocker: Error response from daemon: pull access denied for ghcr.io/acme/api, repository does not exist or may require 'docker login'\n", want: "docker login ghcr.io", fix: ""},
 	{name: "docker not running linux", lang: "", out: "Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?\n", want: "Docker", fix: "?"},
 	{name: "docker not running windows", lang: "", out: "error during connect: Get \"http://%2F%2F.%2Fpipe%2FdockerDesktopLinuxEngine/v1.47/containers/json\": open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.\n", want: "Docker", fix: "?"},
@@ -95,6 +96,27 @@ func checkRule(t *testing.T, c ruleCase) {
 		t.Errorf("it can only explain, but offers %q", d.Fixes[0].Desc)
 	case c.fix != "" && (len(d.Fixes) == 0 || !strings.Contains(d.Fixes[0].Desc, c.fix)):
 		t.Errorf("want the fix %q, got %+v", c.fix, d.Fixes)
+	}
+}
+
+// A nested key called build (for example a label) is not the service's build section.
+func TestPullAccessDeniedQuietForNestedBuildLabel(t *testing.T) {
+	wd, _ := os.Getwd()
+	os.Chdir(testkit.Setup(t, map[string]string{
+		"docker-compose.yml": "services:\n  api:\n    image: acme/api:latest\n    labels:\n      build: nightly\n",
+	}))
+	defer os.Chdir(wd)
+	out := "Unable to find image 'acme/api:latest' locally\ndocker: Error response from daemon: pull access denied for acme/api, repository does not exist or may require 'docker login'\n"
+	d := Diagnose(&Target{}, &Result{Exit: 1, Out: out})
+	if d == nil {
+		t.Fatal("expected pull access denied diagnosis")
+	}
+	all := d.Cause + "\n" + strings.Join(d.Advice, "\n")
+	if !strings.Contains(all, "docker login") {
+		t.Errorf("want typo or login advice, got: %s", all)
+	}
+	if strings.Contains(all, "docker compose build") {
+		t.Errorf("nested label build triggered compose build advice: %s", all)
 	}
 }
 
