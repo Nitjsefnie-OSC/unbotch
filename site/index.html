@@ -7,8 +7,9 @@
 <meta name="description" content="unbotch runs your project. When it fails, it works out why, checks the guess on your machine, fixes the setup and runs it again. No LLM inside.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0b0f0d">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#e7e4df" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171513" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:title" content="unbotch: your project broke, it finds out why">
 <meta property="og:description" content="Runs your project. When it fails, it works out why, checks the guess on your machine, fixes the setup and runs it again. No LLM inside.">
@@ -16,376 +17,148 @@
 <meta property="og:image" content="https://pritam-ago.github.io/unbotch/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Your project broke. unbotch finds out why. Below it, a real run: port 8000 is already in use, python.exe is listening on it, run on port 8001 instead.">
+<meta property="og:image:alt" content="Your project broke. unbotch finds out why. Below it, a real run in a black band: port 8000 is already in use, python.exe is listening on it, run on port 8001 instead.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="style.css">
+<link rel="preload" href="fonts/schibsted-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jetbrains-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="bar">
-  <a class="mark" href="#top" id="top">unbotch</a>
+<header class="w top">
+  <a class="logo" href="#top" id="top">unbotch</a>
   <nav aria-label="Links"><a href="https://github.com/pritam-ago/unbotch/blob/main/docs/reference.md">Docs</a><a href="https://github.com/pritam-ago/unbotch">GitHub</a></nav>
 </header>
 
 <main>
-<section class="hero" aria-labelledby="hero-h">
-  <div class="intro">
-    <p class="label">v0.6.0 · macOS, Linux, Windows · MIT · no LLM inside</p>
-    <h1 id="hero-h">Your project broke. <span class="name">unbotch</span> finds out why.</h1>
-    <p class="lede">It reads the error, checks your machine, fixes the setup and runs it again. Nothing is sent anywhere.</p>
-    <div class="get">
-      <div class="tabs" role="tablist" aria-label="Ways to install" data-tabs hidden>
-        <button class="tab" role="tab" id="t-brew" aria-controls="s-brew" aria-selected="true" type="button">Homebrew</button>
-        <button class="tab" role="tab" id="t-script" aria-controls="s-script" aria-selected="false" tabindex="-1" type="button">Script</button>
-        <button class="tab" role="tab" id="t-scoop" aria-controls="s-scoop" aria-selected="false" tabindex="-1" type="button">Scoop</button>
-        <button class="tab" role="tab" id="t-go" aria-controls="s-go" aria-selected="false" tabindex="-1" type="button">Go</button>
-      </div>
-      <div class="panel" id="s-brew" role="tabpanel" aria-labelledby="t-brew">
-        <p class="for"><b class="panel-h">Homebrew: </b>macOS or Linux</p>
-        <div class="cmdline"><pre tabindex="0"><code>brew install pritam-ago/tap/unbotch</code></pre><button class="btn small" type="button" data-copy hidden>Copy<span class="vh"> the Homebrew command</span></button></div>
-      </div>
-      <div class="panel" id="s-script" role="tabpanel" aria-labelledby="t-script">
-        <p class="for"><b class="panel-h">Script: </b>macOS or Linux</p>
-        <div class="cmdline"><pre tabindex="0"><code>curl -fsSL https://raw.githubusercontent.com/pritam-ago/unbotch/main/install.sh | sh</code></pre><button class="btn small" type="button" data-copy hidden>Copy<span class="vh"> the Script command</span></button></div>
-      </div>
-      <div class="panel" id="s-scoop" role="tabpanel" aria-labelledby="t-scoop">
-        <p class="for"><b class="panel-h">Scoop: </b>Windows</p>
-        <div class="cmdline"><pre tabindex="0"><code>scoop bucket add unbotch https://github.com/pritam-ago/scoop-unbotch
-scoop install unbotch/unbotch</code></pre><button class="btn small" type="button" data-copy hidden>Copy<span class="vh"> the Scoop commands</span></button></div>
-      </div>
-      <div class="panel" id="s-go" role="tabpanel" aria-labelledby="t-go">
-        <p class="for"><b class="panel-h">Go: </b>any system, with Go 1.22+</p>
-        <div class="cmdline"><pre tabindex="0"><code>go install github.com/pritam-ago/unbotch@latest</code></pre><button class="btn small" type="button" data-copy hidden>Copy<span class="vh"> the Go command</span></button></div>
-      </div>
-    </div>
-    <p class="cta"><a class="btn primary" href="#install">Get started</a><a class="btn" href="https://github.com/pritam-ago/unbotch/blob/main/docs/how-it-works.md">How it works</a></p>
-  </div>
-  <figure class="readout">
-    <div class="frame">
-      <p class="frame-top">unbotch node server.js</p>
-      <dl>
-        <dt>error</dt><dd class="r-err">Error: listen EADDRINUSE: address already in use 127.0.0.1:8000</dd>
-        <dt>why</dt><dd>port 8000 is already in use</dd>
-        <dt>checked</dt><dd class="r-chk">python.exe (PID 10640) is listening on it</dd>
-        <dt>checked</dt><dd class="r-chk">your code reads the PORT variable (server.js:3)</dd>
-        <dt>fix</dt><dd class="r-fix">run on port 8001 instead</dd>
-        <dt>result</dt><dd class="r-ok">listening on 8001</dd>
-      </dl>
-    </div>
-    <figcaption>Real output, Windows. Some lines are cut.</figcaption>
-  </figure>
-</section>
-
-<section class="sec" id="demo" aria-labelledby="demo-h">
-  <div class="wrap">
-    <p class="label">01 · demo</p>
-    <h2 id="demo-h">One command, on a project with nothing set up</h2>
-    <figure class="demo">
-      <div class="frame">
-        <p class="frame-top">unbotch up</p>
-        <picture><source media="(prefers-reduced-motion: reduce)" srcset="demo-still.png"><img src="demo.gif" width="860" height="872" loading="lazy" decoding="async" alt="unbotch up on a project with no .env: it offers to create one, installs both parts, starts the server, then the client"></picture>
-      </div>
-      <figcaption>unbotch up on try-it/mern: no .env, nothing installed.</figcaption>
-    </figure>
-    <p class="sub">Try the same project, broken on purpose:</p>
-    <div class="narrow"><div class="cmdline"><pre tabindex="0"><code>git clone --depth 1 https://github.com/pritam-ago/unbotch
-cd unbotch/try-it/mern
-unbotch up</code></pre><button class="btn small" type="button" data-copy hidden>Copy<span class="vh"> the demo commands</span></button></div></div>
+<section class="hero w" aria-labelledby="hero-h">
+  <h1 id="hero-h">Your project broke. unbotch finds out why.</h1>
+  <p class="lede">It reads the error, checks your machine, fixes the setup and runs it again. No LLM inside, and nothing leaves your machine. Version 0.6.0 for macOS, Linux and Windows.</p>
+  <div class="get">
+    <div class="cmd" id="hero-cmd"><pre tabindex="0"><code><span class="ln">brew install pritam-ago/tap/unbotch</span></code></pre><button type="button" data-copy hidden>Copy<span class="vh"> the install command</span></button></div>
+    <p class="alt"><a href="#install">Script</a><a href="#install">Scoop</a><a href="#install">Go</a><a href="#install">Downloads</a></p>
   </div>
 </section>
 
-<section class="sec" id="problems" aria-labelledby="problems-h">
-  <div class="wrap">
-    <p class="label">02 · checks</p>
-    <h2 id="problems-h">It checks before it says why</h2>
-    <p class="sub">A rule's guess is only a start. Before it offers a fix, unbotch checks the guess on your machine and shows what it found.</p>
-    <p class="sub note">Three real problems, each run through unbotch 0.4.0 on Windows on 23 December 2026. The output is what it printed; where lines are cut, it says so.</p>
-      <div class="tabs" role="tablist" aria-label="Problems" data-tabs hidden>
-        <button class="tab" role="tab" id="t-port" aria-controls="s-port" aria-selected="true" type="button">Busy port</button>
-        <button class="tab" role="tab" id="t-env" aria-controls="s-env" aria-selected="false" tabindex="-1" type="button">Empty .env value</button>
-        <button class="tab" role="tab" id="t-py" aria-controls="s-py" aria-selected="false" tabindex="-1" type="button">Wrong Python</button>
-      </div>
-    <div class="panel run-panel" id="s-port" role="tabpanel" aria-labelledby="t-port">
-      <h3 class="panel-h">Busy port</h3>
-      <figure class="real">
-        <figcaption><span>Real output</span><span>unbotch -y node server.js</span></figcaption>
-        <pre class="log" tabindex="0"><span class="cmd">&gt; node server.js</span>
-<span class="cut">… 4 lines cut</span>
-Error: listen EADDRINUSE: address already in use :::3210
-<span class="cut">… 22 lines cut</span>
-<span class="why">Why it failed: port 3210 is already in use</span>
-  server.js:3
-       1 | const http = require(&#x27;http&#x27;);
-       2 | const port = process.env.PORT || 3210;
-  &gt;    3 | http.createServer((req, res) =&gt; res.end(&#x27;ok&#x27;)).listen(port, () =&gt; {
-       4 |   console.log(&#x27;shop listening on &#x27; + port);
-  <span class="chk">checked</span>  python.exe (PID 8084) is listening on it
-  <span class="chk">checked</span>  your code reads the PORT variable (server.js:2)
-  <span class="try">try</span>      if you don&#x27;t need it: taskkill /PID 8084 /F
-  diagnosed in 1.808s
+<section class="band" aria-label="Real output: a busy port">
+  <div class="w">
+    <p class="cap"><span>~/shop $ unbotch node server.js</span><span>real output · Windows</span></p>
+<pre tabindex="0"><span class="d">&gt;</span> node server.js
+<span class="e">Error: listen EADDRINUSE: address already in use 127.0.0.1:8000</span>
 
-<span class="fixing">Fixing: run on port 3211 instead</span>
+<span class="s">Why it failed:</span> port 8000 is already in use
+  <span class="k">checked</span>  python.exe (PID 10640) is listening on it
+  <span class="k">checked</span>  your code reads the PORT variable (server.js:3)
+  <span class="d">try</span>      if you don't need it: taskkill /PID 10640 /F
+<span class="s">Fix:</span> run on port 8001 instead
+Apply it and run again? [y/N] y
 
-<span class="cmd">&gt; [PORT=3211] node server.js</span>
-shop listening on 3211
-
-<span class="working">Working. What fixed it:</span>
-  - run on port 3211 instead
-    to make it permanent: stop whatever holds the port, or set PORT yourself</pre>
-      </figure>
-    </div>
-    <div class="panel run-panel" id="s-env" role="tabpanel" aria-labelledby="t-env">
-      <h3 class="panel-h">Empty .env value</h3>
-      <figure class="real">
-        <figcaption><span>Real output: first run, value empty</span><span>unbotch -y node server.js</span></figcaption>
-        <pre class="log env1" tabindex="0"><span class="cmd">&gt; node server.js</span>
-Error: API_KEY is not set
-
-<span class="why">Why it failed: the environment variable API_KEY isn&#x27;t set</span>
-  server.js:1
-  &gt;    1 | const key = process.env.API_KEY;
-       2 | if (!key) {
-  <span class="chk">checked</span>  your .env has API_KEY, but its value is empty
-  <span class="try">try</span>      fill in API_KEY in .env
-  I can only explain this one: the change is yours to make
-  diagnosed in 3ms</pre>
-        <figcaption><span>Real output: second run, value filled in</span><span>unbotch -y node server.js</span></figcaption>
-        <pre class="log env2" tabindex="0"><span class="cmd">&gt; node server.js</span>
-Error: API_KEY is not set
-
-<span class="why">Why it failed: the environment variable API_KEY isn&#x27;t set</span>
-  server.js:1
-  &gt;    1 | const key = process.env.API_KEY;
-       2 | if (!key) {
-  <span class="chk">checked</span>  API_KEY is in your .env file, but nothing loaded that file
-  diagnosed in 2ms
-
-<span class="fixing">Fixing: load .env for this run (2 variables)</span>
-
-<span class="cmd">&gt; [PORT=4000 API_KEY] node server.js</span>
-weather: using your API key, fetching forecast
-
-<span class="working">Working. What fixed it:</span>
-  - load .env for this run (2 variables)
-    to make it permanent: load .env when your app starts (dotenv for Node, python-dotenv, godotenv), or keep starting it with unbotch</pre>
-      </figure>
-    </div>
-    <div class="panel run-panel" id="s-py" role="tabpanel" aria-labelledby="t-py">
-      <h3 class="panel-h">Wrong Python</h3>
-      <figure class="real">
-        <figcaption><span>Real output</span><span>unbotch -y python app.py</span></figcaption>
-        <pre class="log" tabindex="0"><span class="cmd">&gt; python app.py</span>
-Traceback (most recent call last):
-  File &quot;Q:\reports\app.py&quot;, line 1, in &lt;module&gt;
-    from tabulate import tabulate
-ModuleNotFoundError: No module named &#x27;tabulate&#x27;
-
-<span class="why">Why it failed: Python can&#x27;t find the module &quot;tabulate&quot;</span>
-  app.py:1
-  &gt;    1 | from tabulate import tabulate
-       2 | 
-  <span class="chk">checked</span>  it&#x27;s installed in Q:\reports\.venv\Scripts\python.exe, but you ran a different Python
-  diagnosed in 551ms
-
-<span class="fixing">Fixing: run with the project&#x27;s virtual environment</span>
-
-<span class="cmd">&gt; Q:\reports\.venv\Scripts\python.exe app.py</span>
-part    state
-------  -------
-api     up
-worker  up
-
-<span class="working">Working. What fixed it:</span>
-  - run with the project&#x27;s virtual environment
-    to make it permanent: activate the environment before running</pre>
-      </figure>
-    </div>
+<span class="f">Fixing: run on port 8001 instead</span>
+<span class="d">&gt;</span> [PORT=8001] node server.js
+<span class="f">listening on 8001</span></pre>
   </div>
 </section>
 
-<section class="sec" id="score" aria-labelledby="score-h">
-  <div class="wrap">
-    <p class="label">03 · score</p>
-    <h2 id="score-h">How often it's right</h2>
-    <div class="tiles">
-      <div class="tile"><h3>51 of 62</h3><p>Known setup problems, broken on purpose, that it fixed or explained. It was wrong once.</p><p><a class="link" href="https://github.com/pritam-ago/unbotch#what-it-explains">Scores in the README</a> · <a class="link" href="https://github.com/pritam-ago/unbotch/blob/main/docs/problems.md">See the problems</a></p></div>
-      <div class="tile"><h3>10 of 28</h3><p>Problems it never saw, broken on purpose, that it fixed or explained. It was wrong 3 times.</p><p><a class="link" href="https://github.com/pritam-ago/unbotch#what-it-explains">Scores in the README</a> · <a class="link" href="https://github.com/pritam-ago/unbotch/blob/main/docs/problems.md">See the problems</a></p></div>
-      <div class="tile"><h3>13 of 30</h3><p>Public projects it had never seen where unbotch plan was fully right. 15 were partly right, 2 wrong.</p><p><a class="link" href="https://github.com/pritam-ago/unbotch/blob/main/docs/scores/scan-scores.md">All 30 projects and what went wrong</a></p></div>
+<section class="sec w" aria-labelledby="demo-h">
+  <h2 id="demo-h">One command on a project with nothing set up.</h2>
+  <p class="sub">No .env, no node_modules, an Express API and a Vite app. This is the try-it/mern project in the repo, replayed from the recording.</p>
+</section>
+<section class="band" aria-label="unbotch up, replayed from the recording">
+  <div class="w">
+    <p class="cap"><span>~/unbotch/try-it/mern $ unbotch up</span><button class="again" type="button" id="again" hidden>replay</button></p>
+    <div class="replay" id="replay">
+<pre id="tx" tabindex="0"><span class="f">$</span> unbotch up
+
+<span class="s">unbotch up will run these commands</span> (from a scan of this folder (there's no RUN.md), new or changed since you last said yes):
+  client     install  npm install
+  client     run      npm run dev
+  server     install  npm install
+  server     run      npm start
+Run them? [y/N] y
+server: there's no .env, only .env.example. Create .env from it? [y/N] y
+<span class="b">server</span>     <span class="d">check</span>    created .env from .env.example. Fill in its values if they're placeholders
+<span class="b">server</span>     <span class="d">check</span>    <span class="f">✓</span> ok
+<span class="m">client</span>     <span class="d">check</span>    <span class="f">✓</span> ok
+<span class="b">server</span>     <span class="d">install</span>  npm install  <span class="d">(node_modules is missing)</span>
+<span class="m">client</span>     <span class="d">install</span>  npm install  <span class="d">(node_modules is missing)</span>
+<span class="b">server</span>     <span class="d">run</span>      npm start
+<span class="m">client</span>     <span class="d">wait</span>     for server
+<span class="b">server</span> <span class="d">|</span> &gt; npm start
+<span class="b">server</span> <span class="d">|</span>
+<span class="b">server</span> <span class="d">|</span> &gt; try-it-server@1.0.0 start
+<span class="b">server</span> <span class="d">|</span> &gt; node --env-file=.env server.js
+<span class="b">server</span> <span class="d">|</span>
+<span class="b">server</span> <span class="d">|</span> api listening on 4000
+<span class="b">server</span>     <span class="d">ready</span>    <span class="f">✓ http://localhost:4000</span>
+<span class="m">client</span>     <span class="d">run</span>      npm run dev
+<span class="m">client</span> <span class="d">|</span> &gt; npm run dev
+<span class="m">client</span> <span class="d">|</span>
+<span class="m">client</span> <span class="d">|</span> &gt; try-it-client@1.0.0 dev
+<span class="m">client</span> <span class="d">|</span> &gt; vite
+<span class="m">client</span> <span class="d">|</span>
+<span class="m">client</span> <span class="d">|</span>
+<span class="m">client</span> <span class="d">|</span>   VITE v5.4.21  ready in 228 ms
+<span class="m">client</span> <span class="d">|</span>
+<span class="m">client</span> <span class="d">|</span>   ➜  Local:   http://localhost:5173/
+<span class="m">client</span> <span class="d">|</span>   ➜  Network: use --host to expose
+<span class="m">client</span>     <span class="d">ready</span>    <span class="f">✓ http://localhost:5173</span>
+^C
+<span class="s">unbotch up:</span> stopping every part
+<span class="s">unbotch up:</span> everything stopped</pre>
     </div>
-    <h3 class="grid-h">The 30 projects</h3>
-    <p class="sub">unbotch plan was tried on 30 public projects it had never seen, picked before any scan. A plan counts only when every part, command, port, service and setup step is right. 13 of 30 were.</p>
-    <div class="tray-wrap">
-      <div class="tray" id="tray" role="group" aria-label="30 projects; pick one to see its result. Arrow keys move between them.">
-          <button type="button" class="part mid" aria-pressed="false" aria-label="proshop-v2: partly right" data-set="A" data-why="says pnpm, but package-lock.json is there too and the README uses npm"></button>
-          <button type="button" class="part ok" aria-pressed="false" aria-label="mern-tutorial: fully right" data-set="A" data-why=""></button>
-          <button type="button" class="part ok" aria-pressed="false" aria-label="mern-ecommerce: fully right" data-set="A" data-why=""></button>
-          <button type="button" class="part mid" aria-pressed="false" aria-label="mern-chat-app: partly right" data-set="A" data-why="backend port missed; yarn, where the README says npm"></button>
-          <button type="button" class="part ok" aria-pressed="false" aria-label="next-template: fully right" data-set="A" data-why=""></button>
-          <button type="button" class="part ok" aria-pressed="false" aria-label="nextjs-postgres-auth-starter: fully right" data-set="A" data-why=""></button>
-          <button type="button" class="part mid" aria-pressed="false" aria-label="whoami: partly right" data-set="A" data-why="port 80 missed: a flag default"></button>
-          <button type="button" class="part mid" aria-pressed="false" aria-label="go-gin-example: partly right" data-set="A" data-why="MySQL missed; port 8000 in conf/app.ini missed"></button>
-          <button type="button" class="part mid" aria-pressed="false" aria-label="go-rest-api: partly right" data-set="A" data-why="port in config/local.yml missed; README setup missing"></button>
-          <button type="button" class="part mid" aria-pressed="false" aria-label="wild-workouts: partly right" data-set="A" data-why="tools/c4 listed as a part; Firestore unknown; ports from env missing"></button>
-          <button type="button" class="part ok" aria-pressed="false" aria-label="glow: fully right" data-set="A" data-why=""></button>
-          <button type="button" class="part mid" aria-pressed="false" aria-label="go-coffeeshop: partly right" data-set="A" data-why="ports missing; two parts wrongly need PostgreSQL and RabbitMQ"></button>
-          <button type="button" class="part bad" aria-pressed="false" aria-label="fastapi-realworld: wrong" data-set="A" data-why="&quot;only libraries&quot;: the app is made by get_application()"></button>
-          <button type="button" class="part mid" aria-pressed="false" aria-label="django-on-docker: partly right" data-set="A" data-why="&quot;needs&quot; PostgreSQL though its settings fall back to sqlite3"></button>
-          <button type="button" class="part bad" aria-pressed="false" aria-label="bluelog: wrong" data-set="A" data-why="&quot;only libraries&quot;: Flask('bluelog'), so .flaskenv was never read"></button>
-          <button type="button" class="part mid" aria-pressed="false" aria-label="taiga-back: partly right" data-set="A" data-why="RabbitMQ missed; Redis doubtful; tests use pytest"></button>
-          <button type="button" class="part mid" aria-pressed="false" aria-label="gs-rest-service: partly right" data-set="A" data-why="four alternative copies, all listed to start together on 8080"></button>
-          <button type="button" class="part ok" aria-pressed="false" aria-label="jhipster-sample-app: fully right" data-set="A" data-why=""></button>
-          <button type="button" class="part mid" aria-pressed="false" aria-label="spring-boot-mysql tutorial: partly right" data-set="A" data-why="the README's &quot;create the database&quot; step missing"></button>
-          <button type="button" class="part ok" aria-pressed="false" aria-label="commons-lang: fully right" data-set="A" data-why=""></button>
-          <button type="button" class="part ok" aria-pressed="false" aria-label="vercel/chatbot: fully right" data-set="B" data-why=""></button>
-          <button type="button" class="part ok" aria-pressed="false" aria-label="3D developer portfolio: fully right" data-set="B" data-why=""></button>
-          <button type="button" class="part mid" aria-pressed="false" aria-label="Next-js-Boilerplate: partly right" data-set="B" data-why="port 3008 from playwright.config.ts (README: 3000)"></button>
-          <button type="button" class="part ok" aria-pressed="false" aria-label="go-chi/chi: fully right" data-set="B" data-why=""></button>
-          <button type="button" class="part mid" aria-pressed="false" aria-label="benbjohnson/wtf: partly right" data-set="B" data-why="the server has no port; a client and a dev tool listed as parts"></button>
-          <button type="button" class="part ok" aria-pressed="false" aria-label="gofiber/boilerplate: fully right" data-set="B" data-why=""></button>
-          <button type="button" class="part mid" aria-pressed="false" aria-label="flask-celery-example: partly right" data-set="B" data-why="the Celery worker, a second process, is missing"></button>
-          <button type="button" class="part mid" aria-pressed="false" aria-label="cookiecutter: partly right" data-set="B" data-why="used as cookiecutter &lt;template>, not python __main__.py"></button>
-          <button type="button" class="part ok" aria-pressed="false" aria-label="spring-boot-rest-example: fully right" data-set="B" data-why=""></button>
-          <button type="button" class="part ok" aria-pressed="false" aria-label="spring-petclinic-rest: fully right" data-set="B" data-why=""></button>
-      </div>
-      <p class="tray-info" id="tray-info" aria-live="polite">Pick a square to see the project and what went wrong.</p>
-      <p class="legend"><span class="lg ok">fully right: 13</span><span class="lg mid">partly right: 15</span><span class="lg bad">wrong: 2</span></p>
-    </div>
+    <p class="cap low"><a href="demo.gif">Watch the recording</a><span>Try it: git clone --depth 1 https://github.com/pritam-ago/unbotch, then cd unbotch/try-it/mern</span></p>
   </div>
 </section>
 
-<section class="sec" id="compare" aria-labelledby="compare-h">
-  <div class="wrap">
-    <p class="label">04 · compare</p>
-    <h2 id="compare-h">Why not just ask an AI?</h2>
-    <p class="sub">For an error nobody has written a rule for, an AI agent will often do better.</p>
-    <div class="scroll" role="region" aria-labelledby="compare-h" tabindex="0">
-      <table>
-        <thead><tr><td></td><th scope="col">unbotch</th><th scope="col">Pasting the error into a chatbot</th><th scope="col">An AI coding agent</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Looks at your machine</th><td>Yes: who holds the port, which Python ran, what's installed</td><td>No, it guesses from the text</td><td>Yes, by running commands</td></tr>
-          <tr><th scope="row">Speed</th><td>Milliseconds, offline</td><td>Seconds, plus copy and paste</td><td>Tens of seconds</td></tr>
-          <tr><th scope="row">Your code leaves your machine</th><td>Never</td><td>Yes</td><td>Yes</td></tr>
-          <tr><th scope="row">Same error, same answer</th><td>Yes: rules, each with a test</td><td>Not always</td><td>Not always</td></tr>
-          <tr><th scope="row">Changes your code</th><td>Never</td><td>Suggests changes</td><td>Yes</td></tr>
-        </tbody>
-      </table>
+<section class="sec paper" aria-labelledby="score-h">
+  <div class="w">
+    <h2 id="score-h">Scored on problems it had never seen.</h2>
+    <p class="sub">Every problem was broken on purpose and run for real. The misses are counted too.</p>
+    <div class="scores">
+      <div class="sc"><p class="big">51 <span>of 62</span></p><div class="bar"><i style="width:82.3%"></i></div><p>known setup problems fixed or explained. Wrong once.</p></div>
+      <div class="sc"><p class="big">10 <span>of 28</span></p><div class="bar"><i style="width:35.7%"></i></div><p>problems held back from every rule, fixed or explained. Wrong 3 times.</p></div>
+      <div class="sc"><p class="big">13 <span>of 30</span></p><div class="bar"><i style="width:43.3%"></i></div><p>public projects it had never seen where its run plan was fully right.</p></div>
     </div>
+    <p class="more"><a href="https://github.com/pritam-ago/unbotch/blob/main/docs/problems.md">The 100 problems</a><a href="https://github.com/pritam-ago/unbotch/blob/main/docs/scores/scan-scores.md">The 30 projects</a></p>
   </div>
 </section>
 
-<section class="sec" id="install" aria-labelledby="install-h">
-  <div class="wrap">
-    <p class="label">05 · install</p>
-    <h2 id="install-h">Install it and run it</h2>
-    <p class="sub">It's early: version 0.6.0. No LLM inside: plain rules, each with a test, then a check on your machine. Nothing is sent anywhere.</p>
-    <div class="cards">
-      <div class="card dl" id="dl">
-        <h3>Download</h3>
-        <div class="dl-main" id="dl-main" hidden></div>
-        <details class="dl-other" id="dl-other" open>
-          <summary id="dl-other-s">Pick your system</summary>
-          <ul class="dl-list">
-            <li><a class="link" data-dl="windows-amd64" href="https://github.com/pritam-ago/unbotch/releases/latest/download/unbotch-windows-amd64.zip">Windows</a> <span>most PCs, Intel or AMD</span></li>
-            <li><a class="link" data-dl="windows-arm64" href="https://github.com/pritam-ago/unbotch/releases/latest/download/unbotch-windows-arm64.zip">Windows on ARM</a> <span>Snapdragon</span></li>
-            <li><a class="link" data-dl="darwin-arm64" href="https://github.com/pritam-ago/unbotch/releases/latest/download/unbotch-darwin-arm64.tar.gz">Mac with Apple chip</a> <span>M1 or newer</span></li>
-            <li><a class="link" data-dl="darwin-amd64" href="https://github.com/pritam-ago/unbotch/releases/latest/download/unbotch-darwin-amd64.tar.gz">Mac with Intel</a></li>
-            <li><a class="link" data-dl="linux-amd64" href="https://github.com/pritam-ago/unbotch/releases/latest/download/unbotch-linux-amd64.tar.gz">Linux</a> <span>most PCs</span></li>
-            <li><a class="link" data-dl="linux-arm64" href="https://github.com/pritam-ago/unbotch/releases/latest/download/unbotch-linux-arm64.tar.gz">Linux on ARM</a></li>
-          </ul>
-          <p class="dl-sums">Version 0.6.0. <a class="link" href="https://github.com/pritam-ago/unbotch/releases/latest">Release notes and checksums</a></p>
-        </details>
-        <p class="dl-note">It's a terminal tool, so don't double-click it. Run it from a terminal, like this:</p>
-      </div>
-      <div class="card run" id="run-it">
-        <h3>Run it</h3>
-        <div class="tabs os-tabs" id="os-tabs" role="tablist" aria-label="Your system" hidden>
-          <button class="tab" role="tab" id="ot-win" aria-controls="os-win" aria-selected="true" type="button">Windows</button>
-          <button class="tab" role="tab" id="ot-mac" aria-controls="os-mac" aria-selected="false" tabindex="-1" type="button">Mac</button>
-          <button class="tab" role="tab" id="ot-linux" aria-controls="os-linux" aria-selected="false" tabindex="-1" type="button">Linux</button>
-        </div>
-        <div class="os" id="os-win" role="tabpanel" aria-labelledby="ot-win">
-          <h4 class="os-h">Windows</h4>
-          <p class="path"><b>With <a class="link" href="https://scoop.sh">Scoop</a></b>, the easiest way: it puts unbotch on your PATH and checks the download. In a terminal:</p>
-          <div class="cmdline"><pre tabindex="0"><code>scoop bucket add unbotch https://github.com/pritam-ago/scoop-unbotch
-scoop install unbotch/unbotch</code></pre><button class="btn small" type="button" data-copy hidden>Copy<span class="vh"> the Scoop commands</span></button></div>
-          <p class="path">Then run <code>unbotch -v</code>. It answers <code>unbotch 0.6.0</code>. Or, with the .zip from Download:</p>
-          <ol class="steps">
-            <li>Right-click the .zip and choose <b>Extract All</b>.</li>
-            <li>Open the new folder, right-click an empty spot and choose <b>Open in Terminal</b>.</li>
-            <li>Run <code>.\unbotch -v</code>. It answers <code>unbotch 0.6.0</code>.</li>
-          </ol>
-          <p class="path"><b>To run it from any folder</b>, paste this in the same terminal, then open a new one and run <code>unbotch -v</code>:</p>
-          <div class="cmdline"><pre tabindex="0"><code>mkdir ~\bin -Force; move unbotch.exe ~\bin
-[Environment]::SetEnvironmentVariable('Path', [Environment]::GetEnvironmentVariable('Path', 'User') + ";$HOME\bin", 'User')</code></pre><button class="btn small" type="button" data-copy hidden>Copy<span class="vh"> the PATH commands</span></button></div>
-          <p class="path">Windows may warn you, because the file isn't signed.</p>
-        </div>
-        <div class="os" id="os-mac" role="tabpanel" aria-labelledby="ot-mac">
-          <h4 class="os-h">Mac</h4>
-          <p class="path"><b>With <a class="link" href="https://brew.sh">Homebrew</a></b>:</p>
-          <div class="cmdline"><pre tabindex="0"><code>brew install pritam-ago/tap/unbotch</code></pre><button class="btn small" type="button" data-copy hidden>Copy<span class="vh"> the Homebrew command</span></button></div>
-          <p class="path"><b>Or in one line</b>: it checks the download against the release's checksums and puts unbotch in <code>~/.local/bin</code>. In Terminal:</p>
-          <div class="cmdline"><pre tabindex="0"><code>curl -fsSL https://raw.githubusercontent.com/pritam-ago/unbotch/main/install.sh | sh</code></pre><button class="btn small" type="button" data-copy hidden>Copy<span class="vh"> the install script command</span></button></div>
-          <p class="path">Then run <code>unbotch -v</code>. Or, with the .tar.gz from Download:</p>
-          <ol class="steps">
-            <li>Double-click the .tar.gz in Downloads. That only unpacks it (Safari may have done it already).</li>
-            <li>Open <b>Terminal</b>, type <code>cd</code> and a space, drag the new folder into the window and press Return.</li>
-            <li>Run <code>./unbotch -v</code>. It answers <code>unbotch 0.6.0</code>.</li>
-          </ol>
-          <p class="path"><b>If macOS blocks it</b>, because the file isn't signed: click Done. Open System Settings › Privacy &amp; Security, scroll down to Security and click <b>Open Anyway</b> (it's there for about an hour), then enter your login password. Run <code>./unbotch -v</code> again and click <b>Open</b>.</p>
-          <p class="path"><b>To run it from any folder:</b></p>
-          <div class="cmdline"><pre tabindex="0"><code>sudo mkdir -p /usr/local/bin &amp;&amp; sudo mv unbotch /usr/local/bin/</code></pre><button class="btn small" type="button" data-copy hidden>Copy<span class="vh"> the move command</span></button></div>
-        </div>
-        <div class="os" id="os-linux" role="tabpanel" aria-labelledby="ot-linux">
-          <h4 class="os-h">Linux</h4>
-          <p class="path"><b>With <a class="link" href="https://brew.sh">Homebrew</a></b>:</p>
-          <div class="cmdline"><pre tabindex="0"><code>brew install pritam-ago/tap/unbotch</code></pre><button class="btn small" type="button" data-copy hidden>Copy<span class="vh"> the Homebrew command</span></button></div>
-          <p class="path"><b>Or in one line</b>: it checks the download against the release's checksums and puts unbotch in <code>~/.local/bin</code>. In Terminal:</p>
-          <div class="cmdline"><pre tabindex="0"><code>curl -fsSL https://raw.githubusercontent.com/pritam-ago/unbotch/main/install.sh | sh</code></pre><button class="btn small" type="button" data-copy hidden>Copy<span class="vh"> the install script command</span></button></div>
-          <p class="path">Then run <code>unbotch -v</code>. Or, with the .tar.gz from Download:</p>
-          <ol class="steps">
-            <li>Right-click the .tar.gz and choose <b>Extract Here</b>, or run <code>tar -xzf unbotch-*.tar.gz</code>.</li>
-            <li>Open a terminal in the new folder, or <code>cd</code> into it.</li>
-            <li>Run <code>./unbotch -v</code>. It answers <code>unbotch 0.6.0</code>.</li>
-          </ol>
-          <p class="path"><b>To run it from any folder:</b></p>
-          <div class="cmdline"><pre tabindex="0"><code>sudo mv unbotch /usr/local/bin/</code></pre><button class="btn small" type="button" data-copy hidden>Copy<span class="vh"> the move command</span></button></div>
-        </div>
-      </div>
-      <div class="card go">
-        <h3>Or with Go 1.22+</h3>
-        <div class="cmdline"><pre tabindex="0"><code>go install github.com/pritam-ago/unbotch@latest</code></pre><button class="btn small" type="button" data-copy hidden>Copy<span class="vh"> the Go command</span></button></div>
-      </div>
-      <div class="card then">
-        <h3>Then</h3>
-        <dl class="mini">
-          <dt>unbotch app.py</dt><dd>run it; if it fails, diagnose, fix, run again</dd>
-          <dt>unbotch up</dt><dd>start every Node and Go part, in order</dd>
-          <dt>unbotch plan</dt><dd>how to run this project, from its files</dd>
-          <dt>unbotch -n app.py</dt><dd>only diagnose</dd>
-        </dl>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="sec" id="limits" aria-labelledby="limits-h">
-  <div class="wrap">
-    <p class="label">06 · limits</p>
-    <h2 id="limits-h">What it can't do yet</h2>
-    <ul class="cant">
-      <li>Start a service without asking. unbotch up offers to start MongoDB, PostgreSQL, MySQL or Redis when a project needs one.</li>
-      <li>Run parts that aren't Node or Go with unbotch up.</li>
-      <li>Always read a project right: 13 of 30, above.</li>
-      <li>Notice a wrong answer, or recognise every error. It never edits your code.</li>
-    </ul>
-  </div>
+<section class="sec w" id="install" aria-labelledby="install-h">
+  <h2 id="install-h">Install it.</h2>
+  <table class="ways">
+    <tr><th scope="row">Homebrew<small>macOS, Linux</small></th><td><pre tabindex="0"><code>brew install pritam-ago/tap/unbotch</code></pre></td><td class="c"><button type="button" class="copy" data-copy hidden>Copy<span class="vh"> the Homebrew command</span></button></td></tr>
+    <tr><th scope="row">Script<small>checks the checksum</small></th><td><pre tabindex="0"><code>curl -fsSL https://raw.githubusercontent.com/pritam-ago/unbotch/main/install.sh | sh</code></pre></td><td class="c"><button type="button" class="copy" data-copy hidden>Copy<span class="vh"> the install script command</span></button></td></tr>
+    <tr><th scope="row">Scoop<small>Windows</small></th><td><pre tabindex="0"><code>scoop bucket add unbotch https://github.com/pritam-ago/scoop-unbotch
+scoop install unbotch/unbotch</code></pre></td><td class="c"><button type="button" class="copy" data-copy hidden>Copy<span class="vh"> the Scoop commands</span></button></td></tr>
+    <tr><th scope="row">Go<small>1.22 or newer</small></th><td><pre tabindex="0"><code>go install github.com/pritam-ago/unbotch@latest</code></pre></td><td class="c"><button type="button" class="copy" data-copy hidden>Copy<span class="vh"> the Go command</span></button></td></tr>
+  </table>
+  <p class="dl">Or a binary:
+    <a data-dl="windows-amd64" href="https://github.com/pritam-ago/unbotch/releases/latest/download/unbotch-windows-amd64.zip">Windows</a>
+    <a data-dl="windows-arm64" href="https://github.com/pritam-ago/unbotch/releases/latest/download/unbotch-windows-arm64.zip">Windows on ARM</a>
+    <a data-dl="darwin-arm64" href="https://github.com/pritam-ago/unbotch/releases/latest/download/unbotch-darwin-arm64.tar.gz">Mac, Apple chip</a>
+    <a data-dl="darwin-amd64" href="https://github.com/pritam-ago/unbotch/releases/latest/download/unbotch-darwin-amd64.tar.gz">Mac, Intel</a>
+    <a data-dl="linux-amd64" href="https://github.com/pritam-ago/unbotch/releases/latest/download/unbotch-linux-amd64.tar.gz">Linux</a>
+    <a data-dl="linux-arm64" href="https://github.com/pritam-ago/unbotch/releases/latest/download/unbotch-linux-arm64.tar.gz">Linux on ARM</a>
+  </p>
+  <p class="dl">They aren't signed yet, so Windows and macOS may warn you. <a href="https://github.com/pritam-ago/unbotch#install">Steps for each system</a> · <a href="https://github.com/pritam-ago/unbotch/releases/latest">Release notes and checksums</a></p>
+  <dl class="then">
+    <dt><code>unbotch app.py</code></dt><dd>run it; if it fails, diagnose, fix, run again</dd>
+    <dt><code>unbotch up</code></dt><dd>start every Node and Go part, in order</dd>
+    <dt><code>unbotch plan</code></dt><dd>how to run this project, from its files</dd>
+    <dt><code>unbotch -n app.py</code></dt><dd>only diagnose</dd>
+  </dl>
 </section>
 </main>
+
 <footer class="foot">
-  <p>MIT licence · <a class="link" href="https://github.com/pritam-ago/unbotch/issues">Report a missed error</a> · <a class="link" href="https://github.com/pritam-ago/unbotch">GitHub</a> · v0.6.0</p>
+  <div class="w">
+    <span>MIT licence · v0.6.0</span>
+    <a href="https://github.com/pritam-ago/unbotch/issues">Report a missed error</a>
+    <a href="https://github.com/pritam-ago/unbotch#what-it-cant-do">What it can't do yet</a>
+    <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/how-it-works.md">How it works</a>
+    <a href="https://github.com/pritam-ago/unbotch">GitHub</a>
+  </div>
 </footer>
 <p class="vh" id="copied" aria-live="polite"></p>
-<script src="download.js"></script>
 <script src="sections.js"></script>
 </body>
 </html>

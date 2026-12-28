@@ -1,82 +1,89 @@
-// Tabs, Copy buttons and the 30-project grid. Without JS every panel shows, one after another.
-// The install steps' own tabs, and the visitor's system (data-os on <html>), come from download.js.
+// The visitor's system, the Copy buttons and the replay of `unbotch up`.
+// Without JS: the install command is Homebrew, every command is selectable, and the whole run shows, still.
 (function () {
   'use strict';
   var d = document;
   var $$ = function (s, el) { return Array.prototype.slice.call((el || d).querySelectorAll(s)); };
 
-  // ---------- tabs ----------
-  $$('[data-tabs]').forEach(function (list) {
-    var tabs = $$('.tab', list);
-    function pick(tab, focus) {
-      tabs.forEach(function (t) {
-        var on = t === tab, panel = d.getElementById(t.getAttribute('aria-controls'));
-        t.setAttribute('aria-selected', on ? 'true' : 'false');
-        t.tabIndex = on ? 0 : -1;
-        panel.hidden = !on;
-        panel.setAttribute('data-tabbed', '');
-      });
-      if (focus) tab.focus();
-    }
-    tabs.forEach(function (t, i) {
-      t.addEventListener('click', function () { pick(t); });
-      t.addEventListener('keydown', function (e) {
-        var n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
-        if (n === undefined) return;
-        e.preventDefault();
-        pick(tabs[(n + tabs.length) % tabs.length], true);
-      });
-    });
-    var scoop = d.documentElement.getAttribute('data-os') === 'win' && list.querySelector('#t-scoop');
-    pick(scoop || tabs[0]);
-    list.hidden = false;
-  });
+  // ---------- the visitor's system ----------
+  var ua = navigator.userAgent || '', uad = navigator.userAgentData;
+  var plat = (uad && uad.platform) || navigator.platform || '';
+  var os = '';
+  if (/Android|iPhone|iPad|iPod/i.test(ua) || (/Mac/i.test(plat) && navigator.maxTouchPoints > 1)) os = '';
+  else if (/Win/i.test(plat)) os = 'windows';
+  else if (/Mac/i.test(plat)) os = 'darwin';
+  else if (/Linux|X11/i.test(plat) && !/CrOS/.test(ua)) os = 'linux';
+  if (os === 'windows') {
+    var code = d.querySelector('#hero-cmd code');
+    code.innerHTML = '<span class="ln">scoop bucket add unbotch https://github.com/pritam-ago/scoop-unbotch</span><span class="ln">scoop install unbotch/unbotch</span>';
+  }
+  function mark(arch) { $$('[data-dl]').forEach(function (a) { a.classList.toggle('mine', a.getAttribute('data-dl') === os + '-' + arch); }); }
+  if (os) mark(os === 'darwin' ? 'arm64' : 'amd64');
+  if (os === 'windows' && uad && uad.getHighEntropyValues) uad.getHighEntropyValues(['architecture']).then(function (v) { if (v.architecture === 'arm') mark('arm64'); }, function () {});
 
   // ---------- copy ----------
   var msg = d.getElementById('copied');
   $$('[data-copy]').forEach(function (btn) {
-    var code = btn.parentNode.querySelector('code'), label = btn.firstChild, timer;
-    function say(short, long) {
-      label.nodeValue = short; msg.textContent = long;
+    var row = btn.closest('.cmd, tr'), code = row.querySelector('code'), label = btn.firstChild, timer;
+    function text() { return $$('.ln', code).length ? $$('.ln', code).map(function (l) { return l.textContent; }).join('\n') : code.textContent; }
+    function say(s) {
+      label.nodeValue = s; msg.textContent = s;
       clearTimeout(timer);
-      timer = setTimeout(function () { label.nodeValue = 'Copy'; msg.textContent = ''; }, 2000);
+      timer = setTimeout(function () { label.nodeValue = 'Copy'; msg.textContent = ''; }, 1800);
     }
     function select() {
-      var r = d.createRange(), s = getSelection();
-      r.selectNodeContents(code); s.removeAllRanges(); s.addRange(r);
-      say('Selected', 'Selected: press Ctrl+C (or Cmd+C) to copy.');
+      var r = d.createRange(), sel = getSelection();
+      r.selectNodeContents(code); sel.removeAllRanges(); sel.addRange(r);
+      say('Selected');
     }
     btn.hidden = false;
     btn.addEventListener('click', function () {
-      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(code.textContent).then(function () { say('Copied', 'Copied'); }, select);
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text()).then(function () { say('Copied'); }, select);
       else select();
     });
   });
 
-  // ---------- the 30 projects (from docs/scores/scan-scores.md) ----------
-  var tray = d.getElementById('tray'), info = d.getElementById('tray-info'), parts = $$('.part', tray);
-  tray.setAttribute('data-live', '');
-  function cols() { return getComputedStyle(tray).gridTemplateColumns.split(' ').length; }
-  parts.forEach(function (b, i) {
-    var lab = b.getAttribute('aria-label'), k = lab.lastIndexOf(': '), why = b.getAttribute('data-why');
-    function show() {
-      parts.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-      var n = d.createElement('b');
-      n.textContent = lab.slice(0, k);
-      info.textContent = '';
-      info.appendChild(n);
-      info.appendChild(d.createTextNode(' (set ' + b.getAttribute('data-set') + '): ' + lab.slice(k + 2) + (why ? '. ' + why + '.' : '.')));
+  // ---------- the replay ----------
+  var box = d.getElementById('replay'), tx = d.getElementById('tx'), again = d.getElementById('again');
+  if (!box || !window.IntersectionObserver || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var lines = tx.innerHTML.split('\n');
+  var CUR = '<span class="cur"></span>';
+  var run = 0;
+  box.setAttribute('data-live', '');
+  show('<span class="f">$</span> ' + CUR);
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function show(h) { tx.innerHTML = h; }
+  function play() {
+    var me = ++run, done = [];
+    box.setAttribute('data-live', '');
+    again.hidden = false;
+    function out(extra) { show(done.join('\n') + (done.length ? '\n' : '') + (extra || '')); }
+    var i = 0;
+    function next() {
+      if (me !== run) return;
+      if (i >= lines.length) { out('<span class="f">$</span> ' + CUR); return; }
+      var h = lines[i++];
+      if (i === 1) { // the command, typed
+        var cmd = 'unbotch up', k = 0;
+        return (function type() {
+          if (me !== run) return;
+          if (k <= cmd.length) { out('<span class="f">$</span> ' + cmd.slice(0, k++) + CUR); return wait(k === 1 ? 600 : 70).then(type); }
+          done.push(h); out(); return wait(500).then(next);
+        })();
+      }
+      var ask = h.lastIndexOf('[y/N] y');
+      if (ask > -1 && ask === h.length - 7) { // a question, answered
+        out(h.slice(0, -1) + CUR);
+        return wait(900).then(function () { if (me !== run) return; done.push(h); out(); return wait(250).then(next); });
+      }
+      var pause = /ready|\^C/.test(h) ? 700 : 0;
+      return wait(pause).then(function () { if (me !== run) return; done.push(h); out(CUR); return wait(110).then(next); });
     }
-    b.addEventListener('click', show);
-    b.addEventListener('mouseenter', show);
-    // One Tab stop for the whole grid; arrow keys move between squares.
-    b.tabIndex = i ? -1 : 0;
-    b.addEventListener('focus', function () { parts.forEach(function (x) { x.tabIndex = x === b ? 0 : -1; }); show(); });
-    b.addEventListener('keydown', function (e) {
-      var n = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols(), ArrowUp: -cols(), Home: -i, End: parts.length - 1 - i }[e.key];
-      if (n === undefined) return;
-      e.preventDefault();
-      if (parts[i + n]) parts[i + n].focus();
-    });
-  });
+    next();
+  }
+  var io = new IntersectionObserver(function (es) {
+    if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); play(); }
+  }, { threshold: 0.35 });
+  io.observe(box);
+  again.addEventListener('click', play);
 })();
