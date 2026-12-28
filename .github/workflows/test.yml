@@ -70,6 +70,23 @@ jobs:
           UNBOTCH_BREAK_OUT: ${{ runner.temp }}/held.md
       - run: Get-Content "$env:RUNNER_TEMP/held.md" | Add-Content $env:GITHUB_STEP_SUMMARY
         if: always()
+      # The site's error pages must say what these scores say: fails on a newly fixed or
+      # explained problem with no page, or a page that now claims more or less than its score.
+      - run: python tools/errorpages/build.py . --check "$env:RUNNER_TEMP/score.md" "$env:RUNNER_TEMP/held.md"
+        if: always()
+  error-pages:
+    # site/errors/ and site/sitemap.xml are built by tools/errorpages: fails if they weren't
+    # rebuilt after a change to tools/errorpages/errors.py or docs/problems.md.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 tools/errorpages/build.py .
+      - run: |
+          if [ -n "$(git status --porcelain -- site)" ]; then
+            git status --short -- site
+            echo "::error::The error pages are out of date. Run python3 tools/errorpages/build.py . and commit site/."
+            exit 1
+          fi
   test:
     strategy:
       fail-fast: false

@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Builds site/errors/ (one page per error unbotch fixed or explained in the break test),
-site/errors/index.html and site/sitemap.xml. Run from the repo root: python3 tools/errorpages/build.py ."""
+site/errors/index.html and site/sitemap.xml. Run from the repo root: python3 tools/errorpages/build.py .
+
+With --check SCORE.md [SCORE.md...] it builds nothing. It reads the break test's score tables
+(UNBOTCH_BREAK_OUT) and fails if the pages no longer match them: a problem now fixed or explained
+that has no page, or a page that claims more or less than its score."""
 import html, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from errors import E
@@ -8,6 +12,42 @@ from errors import E
 repo = sys.argv[1]
 BASE = "https://pritam-ago.github.io/unbotch/"
 FIXED = {n for n, e in E.items() if e["does"].startswith("Fixes it")}
+
+
+def check(paths):
+    scores = {}
+    for p in paths:
+        if not os.path.exists(p):
+            print(f"::warning::no score file at {p}, so its problems weren't checked")
+            continue
+        for line in open(p, encoding="utf-8"):
+            m = re.match(r"\|\s*(\d+)\s*\|[^|]*\|\s*([A-Z' ]+?)\s*\|", line)
+            if m:
+                scores[int(m.group(1))] = m.group(2)
+    if not scores:
+        print("::warning::no scores found, nothing checked")
+        return 0
+    bad = []
+    for n, s in sorted(scores.items()):
+        if s in ("FIXED", "EXPLAINED") and n not in E:
+            bad.append(f"problem {n} is now {s} but has no error page: add its cause, fix and what unbotch does to tools/errorpages/errors.py, then run python3 tools/errorpages/build.py .")
+    for n in sorted(E):
+        s = scores.get(n)
+        page = "FIXED" if n in FIXED else "EXPLAINED"
+        if s is None or s in ("NOT RUN", "NOT REPRODUCED"):
+            print(f"::warning::problem {n} has a page but was {s or 'not scored'} in this run")
+        elif s in ("WRONG", "DOESN'T KNOW"):
+            bad.append(f"problem {n} has a page that says unbotch {page.lower()} it, but it scored {s}: fix the rule, or take the page out of tools/errorpages/errors.py")
+        elif s != page:
+            bad.append(f"problem {n}'s page says {page} but it scored {s}: update its 'does' text in tools/errorpages/errors.py")
+    for b in bad:
+        print(f"::error::{b}")
+    print(f"checked {len(scores)} scores against {len(E)} pages: {len(bad)} out of step")
+    return 1 if bad else 0
+
+
+if "--check" in sys.argv:
+    sys.exit(check(sys.argv[sys.argv.index("--check") + 1:]))
 
 # Fuller titles where docs/problems.md keeps only a fragment of the message.
 TITLE = {
