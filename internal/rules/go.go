@@ -19,7 +19,7 @@ func goRules(t *Target, r *Result) *checks.Diagnosis {
 		return &checks.Diagnosis{Cause: "go.mod and go.sum are out of step with your code", Fixes: []checks.Fix{tidy}}
 	}
 	if m := checks.Find(`no required module provides package ([^\s;:]+)`, r.Out); m != nil {
-		tidy.Desc = "go mod tidy (adds "+m[1]+" to go.mod and downloads it)"
+		tidy.Desc = "go mod tidy (adds " + m[1] + " to go.mod and downloads it)"
 		d := &checks.Diagnosis{Cause: "your code imports " + m[1] + ", but go.mod doesn't list it", Fixes: []checks.Fix{tidy}}
 		d.Advise("make sure the import path is spelled right before downloading it")
 		return d
