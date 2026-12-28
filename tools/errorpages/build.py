@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""Builds site/errors/ (one page per error unbotch fixed or explained in the break test),
+site/errors/index.html and site/sitemap.xml. Run from the repo root: python3 tools/errorpages/build.py ."""
+import html, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from errors import E
+
+repo = sys.argv[1]
+BASE = "https://pritam-ago.github.io/unbotch/"
+FIXED = {n for n, e in E.items() if e["does"].startswith("Fixes it")}
+
+# Fuller titles where docs/problems.md keeps only a fragment of the message.
+TITLE = {
+    19: "'X' is not recognized as an internal or external command",
+    59: "The table 'main.X' does not exist in the current database",
+    72: "pull access denied for <image>, repository does not exist or may require 'docker login'",
+    78: "connect ECONNREFUSED ::1:<port>",
+    79: "dial tcp: lookup <host>: no such host",
+    90: "Cannot find module '@repo/<package>'",
+}
+
+rows, sec = {}, None
+for line in open(os.path.join(repo, "docs/problems.md"), encoding="utf-8"):
+    if line.startswith("## "):
+        sec = line[3:].strip()
+    m = re.match(r"\|\s*(\d+)\s*\|", line)
+    if m:
+        cols = [c.strip() for c in line.strip().strip("|").split("|")]
+        rows[int(cols[0])] = dict(section=sec, problem=cols[1], text=cols[2].strip("`"))
+
+def esc(s):
+    return html.escape(s, quote=True)
+
+def inline(s):
+    out, parts = [], s.split("`")
+    for i, p in enumerate(parts):
+        out.append(f"<code>{esc(p)}</code>" if i % 2 else esc(p))
+    return "".join(out)
+
+HEAD = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<link rel="canonical" href="{url}">
+<link rel="icon" href="{up}favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{up}apple-touch-icon.png">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#e7e4df" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171513" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{base}og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="{up}fonts/schibsted-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{up}style.css">
+</head>
+<body>
+<header class="w top">
+  <a class="logo" href="{up}">unbotch</a>
+  <nav aria-label="Links"><a href="{up}errors/">Errors</a><a href="https://github.com/pritam-ago/unbotch/blob/main/docs/reference.md">Docs</a><a href="https://github.com/pritam-ago/unbotch">GitHub</a></nav>
+</header>
+<main>
+"""
+
+FOOT = """</main>
+<footer class="foot">
+  <div class="w">
+    <span>MIT licence · v0.6.0</span>
+    <a href="{up}#install">Install unbotch</a>
+    <a href="https://github.com/pritam-ago/unbotch/issues">Report a missed error</a>
+    <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/problems.md">How it was scored</a>
+    <a href="https://github.com/pritam-ago/unbotch">GitHub</a>
+  </div>
+</footer>
+</body>
+</html>
+"""
+
+def title_of(n):
+    return TITLE.get(n, rows[n]["text"])
+
+out_dir = os.path.join(repo, "site/errors")
+os.makedirs(out_dir, exist_ok=True)
+by_sec = {}
+for n in sorted(E):
+    by_sec.setdefault(rows[n]["section"], []).append(n)
+
+for n in sorted(E):
+    e, r = E[n], rows[n]
+    t = title_of(n)
+    url = f"{BASE}errors/{e['slug']}/"
+    first = e["cause"].split(". ")[0].rstrip(".") + "."
+    desc = f"{first} How to fix it by hand, and what unbotch does about it."
+    fixed = n in FIXED
+    verdict = "unbotch fixes this" if fixed else "unbotch explains this"
+    steps = "\n".join(f"    <li>{inline(s)}</li>" for s in e["fix"])
+    related = [m for m in by_sec[r["section"]] if m != n][:6]
+    rel = "\n".join(f'    <li><a href="../{E[m]["slug"]}/"><code>{esc(title_of(m))}</code></a></li>' for m in related)
+    body = f"""<article class="err w">
+  <p class="kicker"><a href="../">Errors</a> · {esc(r['section'])}</p>
+  <h1><code>{esc(t)}</code></h1>
+  <p class="lede">{esc(r['problem'])}.</p>
+</article>
+
+<section class="band" aria-label="The error">
+  <div class="w">
+    <p class="cap"><span>what you see</span></p>
+<pre tabindex="0"><span class="e">{esc(t)}</span></pre>
+  </div>
+</section>
+
+<section class="err w">
+  <h2>Why it happens</h2>
+  <p>{inline(e['cause'])}</p>
+
+  <h2>Fix it by hand</h2>
+  <ol class="steps">
+{steps}
+  </ol>
+
+  <h2>{verdict}</h2>
+  <p>{inline(re.sub(r'^(Fixes|Explains) it\. ', '', e['does']))}</p>
+  <p class="note">Run your project through it, for example <code>unbotch npm start</code> or <code>unbotch go run .</code>. {"It asks before it changes anything. " if fixed else "For this one it tells you the cause, and the fix is yours to make. "}This was checked by breaking a project on purpose and running it for real; <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/problems.md">the scoring</a> lists the misses too. No LLM, and nothing leaves your machine.</p>
+  <p class="go"><a href="../../#install">Install unbotch</a></p>
+</section>
+"""
+    if rel:
+        body += f"""
+<section class="err w rel">
+  <h2>Related errors</h2>
+  <ul>
+{rel}
+  </ul>
+</section>
+"""
+    d = os.path.join(out_dir, e["slug"])
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
+        f.write(HEAD.format(title=esc(f"{t}: cause and fix"), desc=esc(desc), url=url, up="../../", base=BASE))
+        f.write(body)
+        f.write(FOOT.format(up="../../"))
+
+# Index of all error pages
+lists = []
+for s, ns in by_sec.items():
+    items = "\n".join(f'    <li><a href="{E[n]["slug"]}/"><code>{esc(title_of(n))}</code></a><span>{"fixes" if n in FIXED else "explains"}</span></li>' for n in ns)
+    lists.append(f'  <h2>{esc(s)}</h2>\n  <ul class="list">\n{items}\n  </ul>')
+idx = f"""<article class="err w">
+  <h1>Errors unbotch knows.</h1>
+  <p class="lede">{len(E)} setup errors from Node, Go, Docker and databases. Each page has the cause, the fix by hand, and what unbotch does. Only errors it fixed or explained when tested are listed.</p>
+</article>
+<section class="err w">
+{chr(10).join(lists)}
+</section>
+"""
+with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
+    f.write(HEAD.format(title="Errors unbotch knows: causes and fixes", desc=esc(f"{len(E)} common setup errors from Node, Go, Docker and databases, with the cause, the fix by hand, and what unbotch does."), url=BASE + "errors/", up="../", base=BASE))
+    f.write(idx)
+    f.write(FOOT.format(up="../"))
+
+urls = [BASE, BASE + "errors/"] + [f"{BASE}errors/{E[n]['slug']}/" for n in sorted(E)]
+with open(os.path.join(repo, "site/sitemap.xml"), "w", encoding="utf-8") as f:
+    f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
+    for u in urls:
+        f.write(f"  <url><loc>{u}</loc></url>\n")
+    f.write("</urlset>\n")
+print(len(E), "pages,", len(FIXED), "fixed")

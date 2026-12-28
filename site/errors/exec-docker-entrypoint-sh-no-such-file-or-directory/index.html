@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>exec /usr/local/bin/docker-entrypoint.sh: no such file or directory: cause and fix</title>
+<meta name="description" content="The file is there, but its first line ends in a Windows line ending (CRLF), so Linux looks for an interpreter called `sh\r` and can&#x27;t find it. How to fix it by hand, and what unbotch does about it.">
+<link rel="canonical" href="https://pritam-ago.github.io/unbotch/errors/exec-docker-entrypoint-sh-no-such-file-or-directory/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#e7e4df" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171513" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:title" content="exec /usr/local/bin/docker-entrypoint.sh: no such file or directory: cause and fix">
+<meta property="og:description" content="The file is there, but its first line ends in a Windows line ending (CRLF), so Linux looks for an interpreter called `sh\r` and can&#x27;t find it. How to fix it by hand, and what unbotch does about it.">
+<meta property="og:url" content="https://pritam-ago.github.io/unbotch/errors/exec-docker-entrypoint-sh-no-such-file-or-directory/">
+<meta property="og:image" content="https://pritam-ago.github.io/unbotch/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../../fonts/schibsted-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="w top">
+  <a class="logo" href="../../">unbotch</a>
+  <nav aria-label="Links"><a href="../../errors/">Errors</a><a href="https://github.com/pritam-ago/unbotch/blob/main/docs/reference.md">Docs</a><a href="https://github.com/pritam-ago/unbotch">GitHub</a></nav>
+</header>
+<main>
+<article class="err w">
+  <p class="kicker"><a href="../">Errors</a> · Docker</p>
+  <h1><code>exec /usr/local/bin/docker-entrypoint.sh: no such file or directory</code></h1>
+  <p class="lede">Docker: an entrypoint script has Windows line endings.</p>
+</article>
+
+<section class="band" aria-label="The error">
+  <div class="w">
+    <p class="cap"><span>what you see</span></p>
+<pre tabindex="0"><span class="e">exec /usr/local/bin/docker-entrypoint.sh: no such file or directory</span></pre>
+  </div>
+</section>
+
+<section class="err w">
+  <h2>Why it happens</h2>
+  <p>The file is there, but its first line ends in a Windows line ending (CRLF), so Linux looks for an interpreter called <code>sh\r</code> and can&#x27;t find it.</p>
+
+  <h2>Fix it by hand</h2>
+  <ol class="steps">
+    <li>Convert the script to LF: <code>dos2unix docker-entrypoint.sh</code>, or change the line ending in your editor.</li>
+    <li>Stop it coming back: add <code>*.sh text eol=lf</code> to .gitattributes.</li>
+  </ol>
+
+  <h2>unbotch explains this</h2>
+  <p>It says the script usually has Windows line endings, and names the script.</p>
+  <p class="note">Run your project through it, for example <code>unbotch npm start</code> or <code>unbotch go run .</code>. For this one it tells you the cause, and the fix is yours to make. This was checked by breaking a project on purpose and running it for real; <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/problems.md">the scoring</a> lists the misses too. No LLM, and nothing leaves your machine.</p>
+  <p class="go"><a href="../../#install">Install unbotch</a></p>
+</section>
+
+<section class="err w rel">
+  <h2>Related errors</h2>
+  <ul>
+    <li><a href="../cannot-connect-to-the-docker-daemon-is-the-docker-daemon-running/"><code>Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?</code></a></li>
+    <li><a href="../open-pipe-dockerdesktoplinuxengine-the-system-cannot-find-the-file-specified/"><code>open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified</code></a></li>
+    <li><a href="../docker-bind-failed-port-is-already-allocated/"><code>Bind for 0.0.0.0:5432 failed: port is already allocated</code></a></li>
+    <li><a href="../docker-ports-are-not-available-exposing-port-tcp/"><code>ports are not available: exposing port TCP</code></a></li>
+    <li><a href="../docker-pull-access-denied/"><code>pull access denied for &lt;image&gt;, repository does not exist or may require &#x27;docker login&#x27;</code></a></li>
+  </ul>
+</section>
+</main>
+<footer class="foot">
+  <div class="w">
+    <span>MIT licence · v0.6.0</span>
+    <a href="../../#install">Install unbotch</a>
+    <a href="https://github.com/pritam-ago/unbotch/issues">Report a missed error</a>
+    <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/problems.md">How it was scored</a>
+    <a href="https://github.com/pritam-ago/unbotch">GitHub</a>
+  </div>
+</footer>
+</body>
+</html>

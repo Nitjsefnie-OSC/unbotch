@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EACCES: permission denied, mkdir: cause and fix</title>
+<meta name="description" content="The program tried to write to a folder your user can&#x27;t write to. How to fix it by hand, and what unbotch does about it.">
+<link rel="canonical" href="https://pritam-ago.github.io/unbotch/errors/eacces-permission-denied-mkdir/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#e7e4df" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171513" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:title" content="EACCES: permission denied, mkdir: cause and fix">
+<meta property="og:description" content="The program tried to write to a folder your user can&#x27;t write to. How to fix it by hand, and what unbotch does about it.">
+<meta property="og:url" content="https://pritam-ago.github.io/unbotch/errors/eacces-permission-denied-mkdir/">
+<meta property="og:image" content="https://pritam-ago.github.io/unbotch/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../../fonts/schibsted-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="w top">
+  <a class="logo" href="../../">unbotch</a>
+  <nav aria-label="Links"><a href="../../errors/">Errors</a><a href="https://github.com/pritam-ago/unbotch/blob/main/docs/reference.md">Docs</a><a href="https://github.com/pritam-ago/unbotch">GitHub</a></nav>
+</header>
+<main>
+<article class="err w">
+  <p class="kicker"><a href="../">Errors</a> · Permissions</p>
+  <h1><code>EACCES: permission denied, mkdir</code></h1>
+  <p class="lede">No permission to write a folder (EACCES).</p>
+</article>
+
+<section class="band" aria-label="The error">
+  <div class="w">
+    <p class="cap"><span>what you see</span></p>
+<pre tabindex="0"><span class="e">EACCES: permission denied, mkdir</span></pre>
+  </div>
+</section>
+
+<section class="err w">
+  <h2>Why it happens</h2>
+  <p>The program tried to write to a folder your user can&#x27;t write to. A common case is <code>npm install -g</code> into a system folder.</p>
+
+  <h2>Fix it by hand</h2>
+  <ol class="steps">
+    <li>Don&#x27;t use sudo. Use a Node version manager (nvm, fnm), which puts global packages in your home folder.</li>
+    <li>Or point npm&#x27;s global folder at your home: <code>npm config set prefix ~/.npm-global</code>, and add its bin folder to PATH.</li>
+  </ol>
+
+  <h2>unbotch explains this</h2>
+  <p>It names the file or folder it was refused.</p>
+  <p class="note">Run your project through it, for example <code>unbotch npm start</code> or <code>unbotch go run .</code>. For this one it tells you the cause, and the fix is yours to make. This was checked by breaking a project on purpose and running it for real; <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/problems.md">the scoring</a> lists the misses too. No LLM, and nothing leaves your machine.</p>
+  <p class="go"><a href="../../#install">Install unbotch</a></p>
+</section>
+
+<section class="err w rel">
+  <h2>Related errors</h2>
+  <ul>
+    <li><a href="../eperm-operation-not-permitted-rename/"><code>EPERM: operation not permitted, rename</code></a></li>
+    <li><a href="../cannot-be-loaded-because-running-scripts-is-disabled-on-this-system/"><code>cannot be loaded because running scripts is disabled on this system</code></a></li>
+  </ul>
+</section>
+</main>
+<footer class="foot">
+  <div class="w">
+    <span>MIT licence · v0.6.0</span>
+    <a href="../../#install">Install unbotch</a>
+    <a href="https://github.com/pritam-ago/unbotch/issues">Report a missed error</a>
+    <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/problems.md">How it was scored</a>
+    <a href="https://github.com/pritam-ago/unbotch">GitHub</a>
+  </div>
+</footer>
+</body>
+</html>

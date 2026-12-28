@@ -115,6 +115,29 @@ button { font: inherit; cursor: pointer; }
 .foot span { padding: 6px 0; }
 .foot a:hover { color: var(--t-err); }
 
+
+/* Error pages */
+.err { padding-top: 40px; padding-bottom: 8px; max-width: 860px; margin-left: auto; margin-right: auto; }
+.err h1 { font-size: clamp(26px, 4vw, 44px); line-height: 1.15; overflow-wrap: anywhere; }
+.err h1 code { font-weight: 600; letter-spacing: -.02em; }
+.err h2 { font-size: clamp(22px, 2.6vw, 30px); margin-top: 44px; margin-bottom: 12px; }
+.err p + p { margin-top: 14px; }
+.err code { font-size: .92em; overflow-wrap: anywhere; }
+.kicker { font: 13px/1.5 var(--mono); color: var(--soft); margin-bottom: 18px; }
+.kicker a { color: var(--soft); }
+.steps { padding-left: 1.3em; margin: 0; }
+.steps li { margin: 8px 0; padding-left: 4px; }
+.note { color: var(--soft); font-size: 16px; }
+.go { margin-top: 22px; font-weight: 600; }
+.go a { color: var(--brick); }
+.rel ul, .list { list-style: none; padding: 0; margin: 0; }
+.rel li, .list li { border-top: 1px solid var(--rule); padding: 10px 0; display: flex; justify-content: space-between; gap: 16px; }
+.rel li:last-child, .list li:last-child { border-bottom: 1px solid var(--rule); }
+.list span { color: var(--soft); font-size: 14px; flex: none; }
+.err + .band { margin-top: 32px; }
+.band + .err { padding-top: 12px; }
+main > .err:last-child { padding-bottom: 76px; }
+
 @media (max-width: 640px) {
   .band pre { font-size: 12.5px; white-space: pre-wrap; }
   .cmd pre { font-size: 14px; padding: 13px 14px; }
