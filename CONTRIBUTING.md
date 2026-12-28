@@ -9,6 +9,9 @@ asked about), please [open an issue](https://github.com/pritam-ago/unbotch/issue
 agree on it before you spend the time. Small rules and fixes can go straight to a
 pull request.
 
+Adding a language or framework? [docs/adding-a-language.md](docs/adding-a-language.md)
+lists every piece and where it lives.
+
 ## What makes a good rule
 
 - **It starts from real error text**, copied from a real run, not written from

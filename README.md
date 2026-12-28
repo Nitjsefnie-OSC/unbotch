@@ -175,6 +175,23 @@ Packages declared but not installed, a `.env` nothing loaded, a busy port, the
 wrong Python, missing linker flags, steps like `npm rebuild`. For Python,
 JavaScript, TypeScript, Go, Java, C, C++ and basic Rust.
 
+## What it covers
+
+| Language | Diagnoses errors | `unbotch plan` reads | `unbotch up` starts |
+| --- | --- | --- | --- |
+| JavaScript, TypeScript | Yes, most rules | Next.js, Vite, Create React App, Express, NestJS, Fastify, Koa, Angular, Vue, Nuxt, Svelte, Gatsby; npm, yarn, pnpm, Bun | Yes |
+| Go | Yes, most rules | Main packages and the services they use | Yes |
+| Python | Yes | Django, FastAPI, Flask; pip, uv, Poetry, Pipenv | Not yet |
+| Java, Kotlin | Some | Maven, Gradle, Spring Boot | Not yet |
+| C, C++ | Crashes and builds | CMake, a Makefile run target | Not yet |
+| Rust | Basic | Cargo | Not yet |
+| Ruby, PHP, .NET, Deno | Not yet | Not yet | Not yet |
+
+Services `unbotch up` can start: MongoDB, PostgreSQL, MySQL, Redis, and what a compose file
+lists. Want one of the "not yet"s? [Adding a language](docs/adding-a-language.md) lists the
+pieces, and the [issues labelled by language](https://github.com/pritam-ago/unbotch/issues?q=is%3Aopen+label%3Atracking)
+say what's being worked on.
+
 ## What it explains
 
 Crashes in your code, with the exact line, and setup problems it can't safely
