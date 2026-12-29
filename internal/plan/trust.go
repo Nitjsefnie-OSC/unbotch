@@ -95,7 +95,11 @@ func AskTrust(pl *Plan, folder, text, source string) bool {
 		for _, f := range p.fields() {
 			switch f[0] {
 			case "install", "setup", "build", "test", "run":
-				term.Say(fmt.Sprintf("  %-10s %-8s %s", p.Name, f[0], printable(f[1])))
+				note := ""
+				if f[0] == "install" && strings.HasPrefix(f[1], "pip ") {
+					note = term.Dim("  (into a virtual environment; .venv is made if there's none)")
+				}
+				term.Say(fmt.Sprintf("  %-10s %-8s %s", p.Name, f[0], printable(f[1])) + note)
 			}
 		}
 	}

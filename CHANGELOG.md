@@ -9,6 +9,12 @@ What changed in each release of unbotch. The format follows
 
 ### Added
 
+- `unbotch up` runs Python, Java and Rust parts too. A Python part runs in its virtual environment,
+  and gets a new .venv when it has none; uv, Poetry and Pipenv projects use their own. Maven and
+  Gradle wrappers work on Windows, and when they lost their executable bit.
+- When its port is busy, `unbotch up` can move a Spring Boot, Django, Flask or uvicorn part to
+  another one, without its code reading PORT.
+- `unbotch up` says how to install uv, Poetry or Pipenv when a project needs one that's missing.
 - The website's footer and the README name the author, Vikas Pritam (coldpacket), with a link to
   his site.
 - `unbotch plan` lists a service as `optional`, with why, when the project runs without it: Redis

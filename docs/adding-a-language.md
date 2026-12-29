@@ -53,16 +53,17 @@ against a project's README, on projects chosen before any scan.
 
 ## 4. up
 
-`partKind` in `internal/up/up.go` decides from the run command whether `unbotch up`
-can start a part. Today that's Node (including Bun) and Go, and every other part is
-skipped with a note. Adding a kind there is the small part. The rest is what `up` does
+`partKind` in `internal/up/languages.go` decides from the run command whether `unbotch up`
+can start a part. Today that's Node (including Bun), Go, Python, Java and Rust, and every
+other part is skipped with a note. Adding a kind to `kindOf` is the small part. The rest is what `up` does
 before the run command for that kind:
 
 - check the tool is installed (`upcheck.go`, where Node has its own check);
 - decide when the install step can be skipped (`upsteps.go`, which looks for
   `node_modules`, or a Go build's state);
 - for Python and the like, run inside the project's virtual environment.
-  `pipInstall` in `internal/rules/python.go` already makes a `.venv` when there isn't one.
+  `usePython` and `makeVenv` in `languages.go` do that, and `getReady` is where a new
+  language changes a command for this machine.
 
 Tests for `up` live beside it in `internal/up/`. Many start real programs, so keep the
 example projects tiny, like the ones in `testdata/`.

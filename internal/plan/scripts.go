@@ -20,7 +20,7 @@ var (
 	pmCommand = regexp.MustCompile(`\b(?:npm|pnpm|yarn|bun)(?:\s+run(?:-script)?)?\s+([\w:.@/-]+)`)
 	// elsewhere is a command that reaches scripts in other folders of the project.
 	elsewhere = regexp.MustCompile(`(?:^|\s)(?:--prefix|--workspaces?|--filter|-w|-ws|-C|-F|--cwd|-r|cd)[\s=]|\b(?:turbo|nx|lerna|concurrently|npm-run-all|run-p|run-s)\b`)
-	fileToRun = regexp.MustCompile(`[\w./\\-]+\.(?:sh|bash|ps1|cmd|bat)\b`)
+	fileToRun = regexp.MustCompile(`[\w./\\-]+\.(?:sh|bash|ps1|cmd|bat)\b|(?:\.\.?/)+(?:mvnw|gradlew)\b`)
 	makeRun   = regexp.MustCompile(`(?:^|[\s;&|(])make\b`)
 )
 
