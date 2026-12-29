@@ -18,7 +18,35 @@ import (
 // Each rule was written from real error text, which its test repeats: more_rules_test.go has most.
 type rule func(t *Target, r *Result) *checks.Diagnosis
 
+// Diagnose works out why the program stopped. See crash.go for how the error it stopped on is
+// told from one it only mentioned.
 func Diagnose(t *Target, r *Result) *checks.Diagnosis {
+	d := findCause(t, r)
+	if d == nil {
+		return unknown(t, r)
+	}
+	for _, c := range programSuggests(r.Out) {
+		if ranAlready(c, t.Cmd) {
+			continue // "`npm ci` can only install packages when ..." names what failed: it's not advice
+		}
+		d.Advise("the program itself suggests: %s%s", c, dockerCost(c))
+	}
+	if d.File == "" {
+		d.File, d.Line = Where(t, r)
+	}
+	if pkg, dir := outsideModule(r.Out); pkg != "" && (t.Lang == "node" || t.Lang == "") {
+		d.Check("Node loaded %s from %s, outside this project. A stray node_modules there can hide a missing install", pkg, dir)
+	}
+	if d.Likely { // the fix would be for a problem that may not be the one that stopped it: ask first
+		for i := range d.Fixes {
+			d.Fixes[i].Safe = false
+		}
+	}
+	return d
+}
+
+// firstMatch is what the first rule that knows the error in r says, or nil.
+func firstMatch(t *Target, r *Result) *checks.Diagnosis {
 	rules := []rule{notFound, watchLimit, npmScriptRule, nodeTooOld, portRule, envFileRule, envRule, mongooseUndefinedRule, composeNameRule, patternRules, ipv6Local, refused, dbRules, netRules, dockerRules, infraRules}
 	switch t.Lang {
 	case "python":
@@ -39,21 +67,13 @@ func Diagnose(t *Target, r *Result) *checks.Diagnosis {
 	rules = append(rules, missingFile, system)
 	for _, f := range rules {
 		if d := f(t, r); d != nil {
-			for _, c := range programSuggests(r.Out) {
-				if ranAlready(c, t.Cmd) {
-					continue // "`npm ci` can only install packages when ..." names what failed: it's not advice
-				}
-				d.Advise("the program itself suggests: %s%s", c, dockerCost(c))
-			}
-			if d.File == "" {
-				d.File, d.Line = Where(t, r)
-			}
-			if pkg, dir := outsideModule(r.Out); pkg != "" && (t.Lang == "node" || t.Lang == "") {
-				d.Check("Node loaded %s from %s, outside this project. A stray node_modules there can hide a missing install", pkg, dir)
-			}
 			return d
 		}
 	}
+	return nil
+}
+
+func unknown(t *Target, r *Result) *checks.Diagnosis {
 	d := &checks.Diagnosis{Cause: "I don't recognise this error, so I won't guess"}
 	d.File, d.Line = Where(t, r)
 	if d.File != "" {
@@ -280,8 +300,7 @@ func envRule(t *Target, r *Result) *checks.Diagnosis {
 			}
 			_, inFile := env[w]
 			if !inFile { // must be used as a variable in the source, else it's just a loud word
-				f, _, _ := checks.Grep(regexp.MustCompile(`(?:env\.|env\[["']|[Ee]nv\(["']|environ\.get\(["']|environ\[["'])` + w + `\b`))
-				inFile = f != ""
+				inFile = r.usedInCode(w)
 			}
 			if inFile {
 				name = w
@@ -337,6 +356,20 @@ func envRule(t *Target, r *Result) *checks.Diagnosis {
 	d.Check("it isn't in a .env file here either")
 	d.Advise("run it like this: unbotch %s=value %s", name, strings.Join(t.Cmd, " "))
 	return d
+}
+
+// usedInCode says whether the project's code reads the environment variable name. It reads the
+// whole project, so the answer is kept for the other rules and parts of the same output.
+func (r *Result) usedInCode(name string) bool {
+	used, ok := r.inCode[name]
+	if !ok {
+		f, _, _ := checks.Grep(regexp.MustCompile(`(?:env\.|env\[["']|[Ee]nv\(["']|environ\.get\(["']|environ\[["'])` + name + `\b`))
+		used = f != ""
+		if r.inCode != nil {
+			r.inCode[name] = used
+		}
+	}
+	return used
 }
 
 var portServices = map[string]string{"5432": "PostgreSQL", "3306": "MySQL", "6379": "Redis", "27017": "MongoDB",

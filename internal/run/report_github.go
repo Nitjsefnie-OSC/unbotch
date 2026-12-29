@@ -22,6 +22,8 @@ func githubText(t *rules.Target, r *rules.Result, d *checks.Diagnosis, version s
 	unknown := strings.HasPrefix(d.Cause, "I don't recognise")
 	if unknown {
 		b.WriteString("unbotch doesn't recognise this error, so it won't guess. The output below is the best clue.\n")
+	} else if d.Likely {
+		fmt.Fprintf(&b, "**Likely, not certain: %s**\n", d.Cause)
 	} else {
 		fmt.Fprintf(&b, "**%s**\n", d.Cause)
 	}
@@ -34,11 +36,14 @@ func githubText(t *rules.Target, r *rules.Result, d *checks.Diagnosis, version s
 		}
 		fmt.Fprintf(&b, "\nAt `%s:%d`: `%s`\n", filepath.ToSlash(name), d.Line, strings.ReplaceAll(rules.SrcLine(d.File, d.Line), "`", "'"))
 	}
-	if len(d.Checks)+len(d.Advice)+len(d.Fixes) > 0 {
+	if len(d.Checks)+len(d.Advice)+len(d.Fixes)+len(d.Earlier) > 0 {
 		b.WriteString("\n")
 	}
 	for _, c := range d.Checks {
 		fmt.Fprintf(&b, "- checked: %s\n", c)
+	}
+	if d.Earlier != "" {
+		fmt.Fprintf(&b, "- %s\n", d.EarlierNote())
 	}
 	for _, a := range d.Advice {
 		if !unknown {

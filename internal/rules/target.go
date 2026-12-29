@@ -39,6 +39,7 @@ type Result struct {
 	Py          *PyCrash
 	Live        *checks.Diagnosis // a problem with a fix, found while it ran
 	Restart     bool              // we stopped it to apply live's fix
+	inCode      map[string]bool   // environment variables looked for in the code, and whether they're there
 }
 
 type PyCrash struct {

@@ -305,10 +305,12 @@ func runBreak(t *testing.T, c breakCase) breakResult {
 	}
 	raw, _ := out.Snapshot()
 	text := checks.Ansi.ReplaceAllString(string(raw), "")
+	text = strings.ReplaceAll(text, "Why it failed (likely, not certain): ", "Why it failed: ")
 	why := regexp.MustCompile(`(?s)Why it failed: .*`).FindString(text)
 	if i := strings.Index(why, "\n> "); i > 0 {
 		why = why[:i] // the first diagnosis only
 	}
+	why = regexp.MustCompile(`(?m)^  earlier  .*$`).ReplaceAllString(why, "") // told, but not as the cause: no points for it
 	low := strings.ToLower(why)
 	applied := strings.Contains(text, "Fixing: ")
 	cause := firstLine(strings.TrimPrefix(why, "Why it failed: "))

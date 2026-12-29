@@ -249,7 +249,11 @@ func Print(w io.Writer, r Result, colour bool) {
 	switch {
 	case r.Diagnosis != nil:
 		d := r.Diagnosis
-		fmt.Fprintln(w, paint(term.Red, "What it means: ")+d.Cause)
+		if d.Likely {
+			fmt.Fprintln(w, paint(term.Yellow, "What it means (likely, not certain): ")+d.Cause)
+		} else {
+			fmt.Fprintln(w, paint(term.Red, "What it means: ")+d.Cause)
+		}
 		said = append(said, d.Cause)
 		if d.File != "" && checks.Exists(d.File) {
 			name := d.File
@@ -261,6 +265,9 @@ func Print(w io.Writer, r Result, colour bool) {
 		for _, c := range d.Checks {
 			fmt.Fprintln(w, "  "+paint(term.Mint, "checked  "+c))
 			said = append(said, c)
+		}
+		if d.Earlier != "" {
+			fmt.Fprintln(w, "  "+paint(term.Dim, d.EarlierNote()))
 		}
 		for _, a := range d.Advice {
 			fmt.Fprintln(w, "  "+paint(term.Accent, "try      "+a))
