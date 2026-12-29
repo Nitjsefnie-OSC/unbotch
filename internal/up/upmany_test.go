@@ -265,3 +265,28 @@ func TestUpNothingPreparedForPartsThatWontRun(t *testing.T) {
 		t.Errorf("exit %d, built %v:\n%s", code, m, out)
 	}
 }
+
+// A build that fails in a folder its script goes to is explained from that folder, like a failed run.
+func TestUpExplainsFailedBuild(t *testing.T) {
+	if !checks.Has("npm") {
+		t.Skip("npm not installed")
+	}
+	runmd := "# x\n\n## web\n- folder: .\n- build: npm run build\n- run: node run.js\n"
+	dir := testkit.Setup(t, map[string]string{
+		"RUN.md":               runmd,
+		"package.json":         `{"scripts":{"build":"cd client && npm run build"}}`,
+		"client/package.json":  `{"scripts":{"build":"node build.js"}}`,
+		"client/tsconfig.json": `{"compilerOptions":{"paths":{"@/*":["./*"]}}}`,
+		"client/build.js":      "console.error(\"./app/page.tsx\\nModule not found: Can't resolve '@/lib/api'\"); process.exit(1)\n",
+	})
+	t.Setenv("UNBOTCH_CONFIG_DIR", t.TempDir())
+	if err := plan.Trust(dir, plan.TrustHash(dir, runmd)); err != nil {
+		t.Fatal(err)
+	}
+	out, code, _ := testkit.RunIn(t, dir, "up")
+	for _, want := range []string{`the import "@/lib/api" points at lib/api, which doesn't exist`, "tsconfig.json maps @/* to ./*", "in client", "so it won't run"} {
+		if !strings.Contains(out, want) || code == 0 {
+			t.Errorf("exit %d, want %q in:\n%s", code, want, out)
+		}
+	}
+}

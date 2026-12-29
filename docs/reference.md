@@ -154,6 +154,8 @@ build, test, run, ready.
   the parts that wait for this one are skipped before their install and build. Values that both .env and
   .env.example leave empty are listed by name, and it waits for you to fill
   them in. A part whose check warned says `check  1 warning`, not `check ok`.
+- **Failed steps.** A build or test that fails is explained like a failed run, from the folder it
+  failed in. A failed install or build stops the part; a failed test only warns.
 - **First-time setup.** Three things it can do for you, each asked first. A secret the app
   makes up for itself (JWT_SECRET, SESSION_SECRET, SECRET_KEY, NEXTAUTH_SECRET and the like)
   that .env and its example leave empty gets a random value, made on this computer and never

@@ -68,6 +68,13 @@ What changed in each release of unbotch. The format follows
 
 ### Fixed
 
+- A failed build or test in `unbotch up` gets the same explanation as a failed run. Before, only a
+  few install problems were explained there.
+- An `@/` import of a file that .gitignore keeps out of git says so, with the line. A `lib/` line
+  meant for Python does this to a web app's lib folder. The alias is also looked up in the
+  web app's own folder when a root script starts it.
+- A root script that starts only dev servers, like `concurrently` with `next dev` and nodemon, is no
+  longer preceded by a production build of them.
 - When a port is busy and nothing was done about it, `unbotch up` says how to free it, like the
   `Stop-Service` line for a Windows service, and which line of .env sets the port.
 - `unbotch up` offers another port when Go code reads PORT through a helper like
