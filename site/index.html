@@ -147,6 +147,17 @@ scoop install unbotch/unbotch</code></pre></td><td class="c"><button type="butto
     <dt><code>unbotch -n app.py</code></dt><dd>only diagnose</dd>
   </dl>
 </section>
+
+<section class="sec w" id="ci" aria-labelledby="ci-h">
+  <h2 id="ci-h">In CI too.</h2>
+  <p class="sub">The GitHub Action runs a step, and when it fails, writes why in the job summary and marks the line that broke. No token or permissions, and a step that passes adds nothing. It explains setup failures, like an out-of-date lock file or a missing environment variable, not a failing test.</p>
+  <table class="ways">
+    <tr><th scope="row">GitHub Actions<small>Linux, macOS runners</small></th><td><pre tabindex="0"><code>- uses: pritam-ago/unbotch-action@v1
+  with:
+    run: npm test</code></pre></td><td class="c"><button type="button" class="copy" data-copy hidden>Copy<span class="vh"> the GitHub Actions step</span></button></td></tr>
+  </table>
+  <p class="more"><a href="https://github.com/marketplace/actions/unbotch">On the GitHub Marketplace</a></p>
+</section>
 </main>
 
 <footer class="foot">
