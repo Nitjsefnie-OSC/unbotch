@@ -14,6 +14,10 @@ import (
 
 // Real output from dev servers that keep running after an error.
 var liveErrors = []struct{ name, out, want string }{
+	// next dev (Next.js 16.5.3) logs these and keeps serving.
+	{"next image host", "⨯ Error: Invalid src prop (https://cdn.example.com/a.png) on `next/image`, hostname \"cdn.example.com\" is not configured under images in your `next.config.js`\nSee more info: https://nextjs.org/docs/messages/next-image-unconfigured-host\n GET / 500 in 292ms\n", "cdn.example.com isn't listed"},
+	{"next alias", "⨯ ./app/page.js:3:1\nModule not found: Can't resolve '@/lib/utils'\n", "@/ path alias"},
+	{"next fs in the browser", "⨯ ./lib/read.js:1:1\nModule not found: Can't resolve 'fs'\n", `Node's "fs" module`},
 	{"nodemon crash", "/app/server.js:3\n    throw new Error('boom')\n    ^\n\nError: boom\n    at Object.<anonymous> (/app/server.js:3:11)\n[nodemon] app crashed - waiting for file changes before starting...\n", "nodemon"},
 	{"vite import", "3:14:07 PM [vite] Internal server error: Failed to resolve import \"./Hedaer\" from \"src/App.jsx\". Does the file exist?\n  Plugin: vite:import-analysis\n  File: /app/src/App.jsx:2:19\n", "can't build"},
 	{"webpack", "Failed to compile.\n\nModule not found: Error: Can't resolve './Hedaer' in '/app/src'\nERROR in ./src/App.js 5:0-30\n", "can't build"},
