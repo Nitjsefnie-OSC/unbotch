@@ -15,7 +15,7 @@ var hashComment = regexp.MustCompile(`(?m)^\s*#.*$`)
 // gemServices are gems that need a service to do their work. A Rails app often has the redis gem
 // for production only, so it isn't here.
 var gemServices = []struct{ gem, svc string }{{"sidekiq", "redis"}, {"resque", "redis"}, {"mongoid", "mongodb"}, {"mongo", "mongodb"},
-	{"bunny", "rabbitmq"}, {"ruby-kafka", "kafka"}, {"rdkafka", "kafka"}, {"searchkick", "elasticsearch"}, {"elasticsearch-rails", "elasticsearch"}, {"meilisearch-rails", "meilisearch"}}
+	{"bunny", "rabbitmq"}, {"ruby-kafka", "kafka"}, {"rdkafka", "kafka"}, {"elasticsearch-rails", "elasticsearch"}, {"meilisearch-rails", "meilisearch"}}
 
 var sqlAdapters = map[string]string{"postgresql": "postgres", "postgis": "postgres", "pgsql": "postgres", "pg": "postgres",
 	"mysql2": "mysql", "trilogy": "mysql", "mysql": "mysql", "mariadb": "mysql"}
@@ -45,8 +45,20 @@ func scanRuby(root, dir string) ([]*Part, bool) {
 			p.Setup = []string{"ruby bin/rails db:create db:migrate"}
 		}
 		p.guess("setup", "Rails's database tasks")
-		if m := checks.Find(`(?m)^\s*adapter:\s*["']?(\w+)`, readIn(root, dir, "config/database.yml")); m != nil {
-			p.needFrom(sqlAdapters[m[1]], filepath.ToSlash(filepath.Join(dir, "config/database.yml"))+" "+m[1])
+		found := false
+		for _, f := range []string{"config/database.yml", "config/database.yml.sample", "config/database.yml.example"} {
+			// adapter: mysql2, or adapter: <%= ENV['DATABASE_ADAPTER'] || "mysql2" %>
+			if m := checks.Find(`(?m)^\s*adapter:\s*(?:["']?(\w+)|<%=.*["'](\w+)["']\s*\)?\s*%>)`, readIn(root, dir, f)); m != nil {
+				p.needFrom(sqlAdapters[m[1]+m[2]], filepath.ToSlash(filepath.Join(dir, f))+" "+m[1]+m[2])
+				found = true
+				break
+			}
+		}
+		for _, g := range []string{"pg", "mysql2", "trilogy"} {
+			if !found && has(g) && !has("sqlite3") {
+				p.needPkg(sqlAdapters[g], "gem "+g)
+				found = true
+			}
 		}
 	case ExistsIn(root, dir, "_config.yml") && (has("jekyll") || has("github-pages")):
 		p.Run, p.Port, p.role = "bundle exec jekyll serve", 4000, "frontend"
@@ -120,6 +132,9 @@ func scanPHP(root, dir string) ([]*Part, bool) {
 			p.Test = "php artisan test"
 			p.guess("test", "a tests folder")
 		}
+		if f, l, m := GrepIn(root, dir, 3, []string{".php"}, regexp.MustCompile(`^\s*'default'\s*=>\s*env\('DB_CONNECTION',\s*'(\w+)'\)`)); f != "" && !laravelPicksDB(filepath.Join(root, dir)) {
+			p.needFrom(sqlAdapters[m[1]], fmt.Sprintf("%s:%d", f, l))
+		}
 		env, from := laravelSettings(filepath.Join(root, dir))
 		for _, k := range checks.SortedKeys(env) {
 			if svc := laravelService(k, env[k]); svc != "" {
@@ -137,9 +152,9 @@ func scanPHP(root, dir string) ([]*Part, bool) {
 	default:
 		return nil, regexp.MustCompile(`"type"\s*:\s*"(?:library|\w+-(?:plugin|bundle|module))"|"autoload"\s*:`).MatchString(composer) && !strings.Contains(composer, `"type": "project"`)
 	}
-	if p.Test == "" && composer != "" && (ExistsIn(root, dir, "phpunit.xml") || ExistsIn(root, dir, "phpunit.xml.dist")) && strings.Contains(composer, "phpunit") {
+	if p.Test == "" && composer != "" && (ExistsIn(root, dir, "phpunit.xml") || ExistsIn(root, dir, "phpunit.xml.dist") || ExistsIn(root, dir, "phpunit.dist.xml")) && strings.Contains(composer, "phpunit") {
 		p.Test = "php vendor/bin/phpunit"
-		p.guess("test", "phpunit.xml")
+		p.guess("test", "PHPUnit's settings file")
 	}
 	if !strings.Contains(p.Run, "artisan") {
 		if f, l, m := GrepIn(root, dir, 3, []string{".php"}, regexp.MustCompile(`\bnew\s+\\?(mysqli)\s*\(|\bmysqli_(connect)\s*\(|["'](mysql|pgsql):\w+=`)); f != "" {
@@ -152,6 +167,31 @@ func scanPHP(root, dir string) ([]*Part, bool) {
 		envNeeds(root, dir, p)
 	}
 	return []*Part{p}, false
+}
+
+// laravelPicksDB: its .env, or the example, says which database, so the config's default doesn't count.
+func laravelPicksDB(dir string) bool {
+	env, _ := laravelSettings(dir)
+	return env != nil
+}
+
+var (
+	nodeRun    = regexp.MustCompile(`^(?:npm|pnpm|yarn|bun)\b`)
+	rubyPHPRun = regexp.MustCompile(`^(?:ruby|bundle|rails|php)\b`)
+)
+
+// buildsAssets: p is the package.json scripts of a Ruby or PHP app in the same folder. They build
+// its CSS and JavaScript, and share its .env without talking to its database.
+func buildsAssets(p *Part, all []*Part) bool {
+	if !nodeRun.MatchString(p.Run) {
+		return false
+	}
+	for _, q := range all {
+		if q != p && q.Folder == p.Folder && rubyPHPRun.MatchString(q.Run) {
+			return true
+		}
+	}
+	return false
 }
 
 // hasAppKey: Laravel's .env has its key. Making another would lock the app out of what the

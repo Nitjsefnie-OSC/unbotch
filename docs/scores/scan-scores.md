@@ -145,6 +145,7 @@ own process.
 | Set A, after its 17 fixes (re-judged quickly) | seen | about 12 of 20 |
 | Set B, scanned once, no fixes after | **unseen** | **6 of 10** (4 of 10 if creating .env counted as setup) |
 | Set C, larger projects, scanned once | **unseen** | **1 of 10** |
+| Set D, Ruby and PHP, scanned once | **unseen** | **4 of 10** |
 
 ## Unseen set C: larger projects, chosen before scanning
 
@@ -183,6 +184,27 @@ their ports, drivers and helper packages sit further from where a scan looks fir
 
 General fixes followed for every row except parts of wiki's, so set C now counts as seen.
 Each has a small test in internal/plan/realplans_test.go. The next score needs new projects.
+
+## Unseen set D: Ruby and PHP, chosen before scanning
+
+Ten known Rails, Laravel and Symfony projects, picked by name before `unbotch plan` had seen any
+of them, and scanned once with the code at 5b73d9b. Judged by reading each project's own files, not by
+running them.
+
+| Project | Commit | Result | What was wrong |
+|---|---|---|---|
+| mastodon/mastodon | aa68118 | right | |
+| forem/forem | e249916 | right | |
+| monicahq/monica | f2c5ab2 | right | |
+| firefly-iii/firefly-iii | 37a3ffe | right | |
+| chatwoot/chatwoot | efb09ab | partly | Elasticsearch as a need: a search gem it can run without |
+| lobsters/lobsters | 3e3dd89 | partly | nothing says config/database.yml has to be copied from its sample |
+| huginn/huginn | 9f08167 | partly | MySQL missing: its adapter is behind a setting |
+| BookStackApp/BookStack | 173fd86 | partly | MySQL missing: only the config names it |
+| koel/koel | ced42e9 | partly | the JavaScript part was said to need MySQL |
+| symfony/demo | 2057831 | partly | no test command: phpunit.dist.xml wasn't known |
+
+General fixes followed for every row except lobsters's, so set D now counts as seen.
 
 ## Seen set: the projects the first fixes were made for
 

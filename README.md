@@ -243,8 +243,8 @@ answer needs, not that a person judged it.
   older: Node and Go only).
 - Always read a project right: on 30 public projects it had never seen, its plan
   was fully right for 13. With 30 projects, the true rate could be anywhere from
-  27% to 61%. On 10 larger ones it was fully right for 1, before the fixes that
-  followed.
+  27% to 61%. On 10 larger ones it was fully right for 1, and on 10 Ruby and PHP
+  ones for 4, before the fixes that followed.
 - Notice a wrong answer, or recognise every error. It never edits your code.
 
 ## How it works

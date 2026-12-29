@@ -675,6 +675,11 @@ func partPorts(parts []*Part) []int {
 func placeNeeds(root string, pl *Plan) {
 	ports := partPorts(pl.Parts)
 	for _, p := range pl.Parts {
+		if buildsAssets(p, pl.Parts) {
+			p.Needs, p.Remote = nil, nil
+			delete(p.Why, "needs")
+			continue
+		}
 		located := map[string]bool{}
 		for _, n := range FindNeeds(root, p.Folder, nil, ports) {
 			located[n.Service] = true
@@ -731,6 +736,9 @@ func NeedsOf(p *UpPart, all []*UpPart) []Need {
 	var parts []*Part
 	for _, q := range all {
 		parts = append(parts, q.Part)
+	}
+	if len(p.Needs) == 0 && buildsAssets(p.Part, parts) {
+		return nil
 	}
 	var names []string
 	for _, n := range p.Needs {

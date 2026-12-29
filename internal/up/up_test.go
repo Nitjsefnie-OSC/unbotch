@@ -21,7 +21,7 @@ func trapProject(t *testing.T) string {
 	return testkit.Setup(t, map[string]string{
 		"RUN.md": "# Shop\n\n## web\n- folder: web\n- install: npm install\n- run: npm run dev\n- port: 5173\n- after: api\n\n" +
 			"## api\n- folder: api\n- install: go mod download\n- setup: " + touch + "\n- build: go build ./...\n- test: go test ./...\n- run: go run .\n- port: 8080\n\n" +
-			"## ml\n- folder: ml\n- install: pip install -r requirements.txt\n- run: python serve.py\n\n## site\n- folder: site\n- run: rails server\n",
+			"## ml\n- folder: ml\n- install: pip install -r requirements.txt\n- run: python serve.py\n\n## site\n- folder: site\n- run: mix phx.server\n",
 		"web/package.json": `{"scripts":{"preinstall":"` + strings.ReplaceAll(touch, `"`, `\"`) + `","dev":"vite"}}`,
 		"api/go.mod":       "module api\n\ngo 1.22\n",
 		"api/main.go":      "package main\n\nimport \"os\"\n\nfunc main() { os.WriteFile(\"ran\", nil, 0o644) }\n",
