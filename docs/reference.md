@@ -181,6 +181,16 @@ unbotch-report.md: system, tool versions, command, error and diagnosis. Secrets
 and personal details are taken out (.env values, tokens, passwords in URLs, your
 name in paths). Read it before you share it. unbotch never sends it anywhere.
 
+`--out file` writes the report somewhere else. It keeps the program's normal output too,
+whatever the tool, since `go test` and `pytest` print their failures there.
+
+In GitHub Actions, `unbotch report --github <command>` writes why the step failed to the
+step's job summary (after anything earlier steps wrote) and prints one `::error` annotation,
+on the line that broke when it's in the checkout. A step that passes adds nothing, and an
+error unbotch doesn't recognise gets no annotation. The exit code is the command's own.
+A shell step works too: in `bash -ec "cd web && npm ci && npm test"`, unbotch looks at each
+command in turn, so the rules for `npm ci` still apply.
+
 ## What it can't do
 - Notice a wrong answer. If the program exits normally, unbotch stays quiet.
 - Edit your source code. It never does.

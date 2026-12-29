@@ -75,8 +75,8 @@ jobs:
       - run: python tools/errorpages/build.py . --check "$env:RUNNER_TEMP/score.md" "$env:RUNNER_TEMP/held.md"
         if: always()
   error-pages:
-    # site/errors/ and site/sitemap.xml are built by tools/errorpages: fails if they weren't
-    # rebuilt after a change to tools/errorpages/errors.py or docs/problems.md.
+    # site/errors/, the doc pages (docs/*.md and two README sections) and site/sitemap.xml are
+    # built by tools/errorpages: fails if they weren't rebuilt after a change to their sources.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -84,7 +84,7 @@ jobs:
       - run: |
           if [ -n "$(git status --porcelain -- site)" ]; then
             git status --short -- site
-            echo "::error::The error pages are out of date. Run python3 tools/errorpages/build.py . and commit site/."
+            echo "::error::The site pages are out of date. Run python3 tools/errorpages/build.py . and commit site/."
             exit 1
           fi
   test:

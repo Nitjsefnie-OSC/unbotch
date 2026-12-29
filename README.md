@@ -119,8 +119,8 @@ may block it. The steps for each system are below.
 **Windows**, with the .zip:
 
 1. Right-click the .zip and choose **Extract All**.
-2. Open the new folder, right-click an empty spot and choose **Open in Terminal**.
-3. Run `.\unbotch -v`. It answers `unbotch 0.6.0`.
+2. Open the new folder, then the `unbotch-v0.7.0-windows-amd64` folder inside it (`arm64` on ARM). Right-click an empty spot there and choose **Open in Terminal**.
+3. Run `.\unbotch -v`. It answers `unbotch 0.7.0`.
 
 To run it from any folder, paste this in the same terminal, then open a new one and run `unbotch -v`:
 
@@ -133,7 +133,7 @@ Windows may warn you, because the file isn't signed.
 
 1. Double-click the .tar.gz in Downloads. That only unpacks it (Safari may have done it already).
 2. Open **Terminal**, type `cd` and a space, drag the new folder into the window and press Return.
-3. Run `./unbotch -v`. It answers `unbotch 0.6.0`.
+3. Run `./unbotch -v`. It answers `unbotch 0.7.0`.
 
 If macOS blocks it, because the file isn't signed: click Done. Open System Settings › Privacy &
 Security, scroll down to Security and click **Open Anyway** (it's there for about an hour), then
@@ -147,7 +147,7 @@ To run it from any folder:
 
 1. Right-click the .tar.gz and choose **Extract Here**, or run `tar -xzf unbotch-*.tar.gz`.
 2. Open a terminal in the new folder, or `cd` into it.
-3. Run `./unbotch -v`. It answers `unbotch 0.6.0`.
+3. Run `./unbotch -v`. It answers `unbotch 0.7.0`.
 
 To run it from any folder:
 
@@ -157,7 +157,7 @@ Or with Go 1.22+:
 
     go install github.com/pritam-ago/unbotch@latest
 
-Status: early. The latest release is 0.6.0: [release notes and checksums](https://github.com/pritam-ago/unbotch/releases/latest).
+Status: early. The latest release is 0.7.0: [release notes and checksums](https://github.com/pritam-ago/unbotch/releases/latest).
 
 ## Main commands
 
@@ -168,6 +168,19 @@ Status: early. The latest release is 0.6.0: [release notes and checksums](https:
     unbotch report app.py       write unbotch-report.md to share, secrets removed
 
 `-y` applies safe fixes without asking; `-n` only diagnoses.
+
+## Use it in CI
+
+The [unbotch GitHub Action](https://github.com/marketplace/actions/unbotch) runs a step, and
+when it fails, writes why in the job summary and marks the line that broke. It needs no token
+or permissions, and a step that passes adds nothing:
+
+    - uses: pritam-ago/unbotch-action@v1
+      with:
+        run: npm test
+
+It explains setup failures, like an out-of-date lock file or a missing environment variable,
+not a failing test. It runs on Linux and macOS runners.
 
 ## What it fixes
 
@@ -239,4 +252,7 @@ with the error text, and it can become a rule.
 - [Scores](docs/scores/README.md): 30 plans and three runs on real projects, judged
 - [Problems](docs/problems.md): 100 common setup problems, and what unbotch does
 - [Contributing](CONTRIBUTING.md): adding a rule
+- [Changelog](CHANGELOG.md): what changed in each release
+- [Security](SECURITY.md): reporting a problem privately
+- [Code of conduct](CODE_OF_CONDUCT.md)
 - License: MIT

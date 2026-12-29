@@ -13,10 +13,23 @@
   else if (/Win/i.test(plat)) os = 'windows';
   else if (/Mac/i.test(plat)) os = 'darwin';
   else if (/Linux|X11/i.test(plat) && !/CrOS/.test(ua)) os = 'linux';
-  if (os === 'windows') {
-    var code = d.querySelector('#hero-cmd code');
-    code.innerHTML = '<span class="ln">scoop bucket add unbotch https://github.com/pritam-ago/scoop-unbotch</span><span class="ln">scoop install unbotch/unbotch</span>';
+  // ---------- the install switcher (Homebrew, Script, Scoop, Go) ----------
+  var WAYS = {
+    brew: ['brew install pritam-ago/tap/unbotch'],
+    script: ['curl -fsSL https://raw.githubusercontent.com/pritam-ago/unbotch/main/install.sh | sh'],
+    scoop: ['scoop bucket add unbotch https://github.com/pritam-ago/scoop-unbotch', 'scoop install unbotch/unbotch'],
+    go: ['go install github.com/pritam-ago/unbotch@latest']
+  };
+  var heroCode = d.querySelector('#hero-cmd code'), tabs = d.querySelector('.ways-tabs');
+  function pick(way) {
+    heroCode.innerHTML = WAYS[way].map(function (l) { return '<span class="ln">' + l + '</span>'; }).join('');
+    if (tabs) $$('[data-way]', tabs).forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-way') === way ? 'true' : 'false'); });
   }
+  if (tabs) {
+    tabs.hidden = false;
+    $$('[data-way]', tabs).forEach(function (b) { b.addEventListener('click', function () { pick(b.getAttribute('data-way')); }); });
+  }
+  if (os === 'windows') pick('scoop');
   function mark(arch) { $$('[data-dl]').forEach(function (a) { a.classList.toggle('mine', a.getAttribute('data-dl') === os + '-' + arch); }); }
   if (os) mark(os === 'darwin' ? 'arm64' : 'amd64');
   if (os === 'windows' && uad && uad.getHighEntropyValues) uad.getHighEntropyValues(['architecture']).then(function (v) { if (v.architecture === 'arm') mark('arm64'); }, function () {});
@@ -24,7 +37,7 @@
   // ---------- copy ----------
   var msg = d.getElementById('copied');
   $$('[data-copy]').forEach(function (btn) {
-    var row = btn.closest('.cmd, tr'), code = row.querySelector('code'), label = btn.firstChild, timer;
+    var row = btn.closest('.cmd, tr, .step'), code = row.querySelector('code'), label = btn.firstChild, timer;
     function text() { return $$('.ln', code).length ? $$('.ln', code).map(function (l) { return l.textContent; }).join('\n') : code.textContent; }
     function say(s) {
       label.nodeValue = s; msg.textContent = s;

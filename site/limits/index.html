@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What it can't do yet · unbotch</title>
+<meta name="description" content="What unbotch doesn&#x27;t do: what it never changes, what it can&#x27;t run yet, and where it gets things wrong.">
+<link rel="canonical" href="https://pritam-ago.github.io/unbotch/limits/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#e7e4df" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171513" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:title" content="What it can't do yet · unbotch">
+<meta property="og:description" content="What unbotch doesn&#x27;t do: what it never changes, what it can&#x27;t run yet, and where it gets things wrong.">
+<meta property="og:url" content="https://pritam-ago.github.io/unbotch/limits/">
+<meta property="og:image" content="https://pritam-ago.github.io/unbotch/og-2026-12-29.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://pritam-ago.github.io/unbotch/og-2026-12-29.png">
+<link rel="preload" href="../fonts/schibsted-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css?v=7">
+</head>
+<body>
+<header class="w top">
+  <a class="logo" href="../">unbotch</a>
+  <nav aria-label="Links"><a href="../errors/">Errors</a><a href="../docs/">Docs</a><a href="https://github.com/pritam-ago/unbotch">GitHub</a></nav>
+</header>
+<main>
+<article class="doc w">
+  <p class="kicker"><a href="../">unbotch</a> · from <a href="https://github.com/pritam-ago/unbotch#what-it-cant-do">README.md</a></p>
+  <h1>What it can&#x27;t do yet</h1>
+<ul><li>Start a service without asking. <code>unbotch up</code> offers to start what a project needs: with the project&#x27;s compose file, or a new container for MongoDB, PostgreSQL, MySQL or Redis. The question names everything that will start, including what those depend on. Ctrl+C at any moment, even while they start, stops what it started.</li><li>Replace or remove a container or volume. A container that exists but can&#x27;t work as it is, like one on another port, is left alone, and unbotch says what you can do. A command it suggests that could replace one carries a warning saying what would be lost. When it ends, it stops what it started and nothing else.</li><li>Run parts that aren&#x27;t Node or Go with <code>unbotch up</code>.</li><li>Always read a project right: on 30 public projects it had never seen, its plan was fully right for 13.</li><li>Notice a wrong answer, or recognise every error. It never edits your code.</li></ul>
+</article>
+</main>
+<footer class="foot">
+  <div class="w">
+    <span>MIT licence · v0.7.0</span>
+    <a href="../#install">Install unbotch</a>
+    <a href="https://github.com/pritam-ago/unbotch/issues">Report a missed error</a>
+    <a href="../problems/">How it was scored</a>
+    <a href="https://github.com/pritam-ago/unbotch">GitHub</a>
+  </div>
+</footer>
+</body>
+</html>

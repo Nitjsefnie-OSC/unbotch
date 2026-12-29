@@ -14,34 +14,70 @@
 <meta property="og:title" content="unbotch: your project broke, it finds out why">
 <meta property="og:description" content="Runs your project. When it fails, it works out why, checks the guess on your machine, fixes the setup and runs it again. No LLM inside.">
 <meta property="og:url" content="https://pritam-ago.github.io/unbotch/">
-<meta property="og:image" content="https://pritam-ago.github.io/unbotch/og.png">
+<meta property="og:image" content="https://pritam-ago.github.io/unbotch/og-2026-12-29.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Your project broke. unbotch finds out why. Below it, a real run in a black band: port 8000 is already in use, python.exe is listening on it, run on port 8001 instead.">
+<meta property="og:image:alt" content="unbotch: finds out why your project won't run, then fixes it. Below it, a real run in a black band: port 8000 is already in use, python.exe is listening on it, run on port 8001 instead.">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://pritam-ago.github.io/unbotch/og-2026-12-29.png">
 <link rel="preload" href="fonts/schibsted-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jetbrains-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <header class="w top">
   <a class="logo" href="#top" id="top">unbotch</a>
-  <nav aria-label="Links"><a href="errors/">Errors</a><a href="https://github.com/pritam-ago/unbotch/blob/main/docs/reference.md">Docs</a><a href="https://github.com/pritam-ago/unbotch">GitHub</a></nav>
+  <nav aria-label="Links"><a href="errors/">Errors</a><a href="docs/">Docs</a><a href="https://github.com/pritam-ago/unbotch">GitHub</a></nav>
 </header>
 
 <main>
 <section class="hero w" aria-labelledby="hero-h">
-  <h1 id="hero-h"><span>Your project broke.</span> <span>unbotch finds out why.</span></h1>
-  <p class="lede">It reads the error, checks your machine, fixes the setup and runs it again. No LLM inside, and nothing leaves your machine. Version 0.6.0 for macOS, Linux and Windows.</p>
-  <div class="get">
-    <div class="cmd" id="hero-cmd"><pre tabindex="0"><code><span class="ln">brew install pritam-ago/tap/unbotch</span></code></pre><button type="button" data-copy hidden>Copy<span class="vh"> the install command</span></button></div>
-    <p class="alt"><a href="#install">Script</a><a href="#install">Scoop</a><a href="#install">Go</a><a href="#install">Downloads</a></p>
+  <div class="hero-l">
+    <p class="rel"><a href="#report"><b>v0.7.0</b> It explains failed CI steps now →</a></p>
+    <h1 id="hero-h"><span>Your project broke.</span> <span>unbotch finds out <em>why.</em></span></h1>
+    <p class="lede">It reads the error, checks your machine, fixes the setup and runs it again. No LLM inside, and nothing leaves your machine. For macOS, Linux and Windows.</p>
+    <div class="get">
+      <div class="cmd" id="hero-cmd"><pre tabindex="0"><code><span class="ln">brew install pritam-ago/tap/unbotch</span></code></pre><button type="button" data-copy hidden>Copy<span class="vh"> the install command</span></button></div>
+      <div class="getbar">
+        <div class="ways-tabs" role="tablist" aria-label="Ways to install" hidden><button type="button" role="tab" aria-selected="true" data-way="brew">Homebrew</button><button type="button" role="tab" aria-selected="false" data-way="script">Script</button><button type="button" role="tab" aria-selected="false" data-way="scoop">Scoop</button><button type="button" role="tab" aria-selected="false" data-way="go">Go</button></div>
+        <a class="view" href="https://github.com/pritam-ago/unbotch/blob/main/install.sh">View install script ↗</a>
+      </div>
+    </div>
+    <p class="ctas"><a class="btn pri" href="#run">See a real run →</a><a class="btn" href="docs/">Read the docs</a></p>
+  </div>
+  <figure class="hero-r panel" aria-labelledby="score-h">
+    <figcaption><b id="score-h">Scored on problems it had never seen</b><span>out of each set, higher is better</span></figcaption>
+    <table class="chart">
+      <tr><th scope="row">Known setup problems<small>fixed or explained · wrong once</small></th><td><div class="bar"><i style="width:82.3%"></i></div></td><td class="v"><b>51</b> of 62</td></tr>
+      <tr><th scope="row">Held back from every rule<small>fixed or explained · wrong 3 times</small></th><td><div class="bar"><i style="width:35.7%"></i></div></td><td class="v"><b>10</b> of 28</td></tr>
+      <tr><th scope="row">Public projects it hadn't seen<small>run plan fully right</small></th><td><div class="bar"><i style="width:43.3%"></i></div></td><td class="v"><b>13</b> of 30</td></tr>
+    </table>
+    <p class="fine">Every problem was run through unbotch. Some were caused for real, like a port actually held; the rest replay their real error text. Misses are counted. <a href="problems/">The 100 problems</a> · <a href="projects/">The 30 projects</a></p>
+  </figure>
+</section>
+
+<section class="strip" aria-label="What it covers">
+  <div class="w">
+    <p><span class="lab">reads errors from</span> JavaScript <i>·</i> TypeScript <i>·</i> Python <i>·</i> Go <i>·</i> Java <i>·</i> C, C++ <i>·</i> Rust</p>
+    <p><span class="lab">starts</span> MongoDB <i>·</i> PostgreSQL <i>·</i> MySQL <i>·</i> Redis <i>·</i> Compose files</p>
   </div>
 </section>
 
-<section class="band" aria-label="Real output: a busy port">
-  <div class="w">
-    <p class="cap"><span>~/shop $ unbotch node server.js</span><span>real output · Windows</span></p>
+<section class="sec w" id="run" aria-labelledby="run-h">
+  <h2 id="run-h">Three commands. <span>Most broken setups need one.</span></h2>
+
+  <article class="row" id="app">
+    <div class="row-l">
+      <h3 class="tt"><span>unbotch</span> app.py</h3>
+      <p>Runs your program. When it fails, it works out why, checks the guess on your machine, fixes the setup and runs it again.</p>
+      <p class="inst"><span class="lab">instead of</span> <s>searching the error</s> <s>reading the whole log</s></p>
+      <pre class="mini-term" tabindex="0"><span class="f">$</span> unbotch node server.js
+<span class="f">$</span> unbotch python app.py
+<span class="f">$</span> unbotch -n app.py   <span class="d"># only diagnose</span></pre>
+      <a class="more-l" href="how-it-works/">How it works →</a>
+    </div>
+    <div class="term" aria-label="Real output: a busy port">
+      <p class="cap"><span>~/shop $ unbotch node server.js</span><span>real output · Windows</span></p>
 <pre tabindex="0"><span class="d">&gt;</span> node server.js
 <span class="e">Error: listen EADDRINUSE: address already in use 127.0.0.1:8000</span>
 
@@ -55,17 +91,22 @@ Apply it and run again? [y/N] y
 <span class="f">Fixing: run on port 8001 instead</span>
 <span class="d">&gt;</span> [PORT=8001] node server.js
 <span class="f">listening on 8001</span></pre>
-  </div>
-</section>
+    </div>
+  </article>
 
-<section class="sec w" aria-labelledby="demo-h">
-  <h2 id="demo-h">One command on a project with nothing set up.</h2>
-  <p class="sub">No .env, no node_modules, an Express API and a Vite app. This is the try-it/mern project in the repo, replayed from the recording.</p>
-</section>
-<section class="band" aria-label="unbotch up, replayed from the recording">
-  <div class="w">
-    <p class="cap"><span>~/unbotch/try-it/mern $ unbotch up</span><button class="again" type="button" id="again" hidden>replay</button></p>
-    <div class="replay" id="replay">
+  <article class="row" id="up">
+    <div class="row-l">
+      <h3 class="tt"><span>unbotch</span> up</h3>
+      <p>Starts every Node and Go part of a project, in order, from a scan of the folder. It asks before it runs anything or creates a file.</p>
+      <p class="inst"><span class="lab">instead of</span> <s>the README's setup steps</s> <s>four terminals</s></p>
+      <pre class="mini-term" tabindex="0"><span class="f">$</span> unbotch up
+<span class="f">$</span> unbotch up api   <span class="d"># one part</span>
+<span class="f">$</span> unbotch plan     <span class="d"># how it would run it</span></pre>
+      <a class="more-l" href="https://github.com/pritam-ago/unbotch/tree/main/try-it/mern">Try it on try-it/mern →</a>
+    </div>
+    <div class="term" aria-label="unbotch up, replayed from the recording">
+      <p class="cap"><span>~/unbotch/try-it/mern</span><button class="again" type="button" id="again" hidden>replay</button></p>
+      <div class="replay" id="replay">
 <pre id="tx" tabindex="0"><span class="f">$</span> unbotch up
 
 <span class="s">unbotch up will run these commands</span> (from a scan of this folder (there's no RUN.md), new or changed since you last said yes):
@@ -104,26 +145,67 @@ server: there's no .env, only .env.example. Create .env from it? [y/N] y
 ^C
 <span class="s">unbotch up:</span> stopping every part
 <span class="s">unbotch up:</span> everything stopped</pre>
+      </div>
+      <p class="cap low"><a href="demo.gif">Watch the recording</a><span>replayed from the recording · no .env, no node_modules</span></p>
     </div>
-    <p class="cap low"><a href="demo.gif">Watch the recording</a><span>Try it: git clone --depth 1 https://github.com/pritam-ago/unbotch, then cd unbotch/try-it/mern</span></p>
-  </div>
+  </article>
+
+  <article class="row" id="report">
+    <div class="row-l">
+      <h3 class="tt"><span>unbotch</span> report</h3>
+      <p>In GitHub Actions it writes why a step failed to the job summary and marks the line that broke. No token or permissions, and a step that passes adds nothing.</p>
+      <p class="inst"><span class="lab">explains</span> setup failures, like a stale lock file or a missing variable, not failing tests</p>
+      <div class="mini-term step"><pre tabindex="0"><code>- uses: pritam-ago/unbotch-action@v1
+  with:
+    run: python3 app/settings.py</code></pre><button type="button" class="copy" data-copy hidden>Copy<span class="vh"> the GitHub Actions step</span></button></div>
+      <a class="more-l" href="https://github.com/marketplace/actions/unbotch">On the GitHub Marketplace →</a>
+    </div>
+    <div class="term" aria-label="Real output: a failed step in GitHub Actions">
+      <p class="cap"><span>run: python3 app/settings.py</span><span>real output · unbotch report --github</span></p>
+<pre tabindex="0"><span class="d"># the step's log</span>
+<span class="e">KeyError: 'DATABASE_URL'</span>
+<span class="k">::error<wbr> file=app/settings.py,line=4,title=unbotch::</span><wbr>the environment variable DATABASE_URL isn't set
+
+<span class="d"># the job summary</span>
+<span class="s">unbotch: why this step failed</span>
+
+<span class="s">the environment variable DATABASE_URL isn't set</span>
+
+At app/settings.py:4: DATABASE_URL = os.environ["DATABASE_URL"]
+<span class="d">-</span> checked: it isn't in a .env file here either
+<span class="d">-</span> try: run it like this: unbotch DATABASE_URL=value python3 app/settings.py
+<span class="d">▸ Command, system and the last 6 lines of output</span></pre>
+    </div>
+  </article>
 </section>
 
-<section class="sec paper" aria-labelledby="score-h">
+<section class="sec paper" id="errors" aria-labelledby="err-h">
   <div class="w">
-    <h2 id="score-h">Scored on problems it had never seen.</h2>
-    <p class="sub">Every problem was broken on purpose and run for real. The misses are counted too.</p>
-    <div class="scores">
-      <div class="sc"><p class="big">51 <span>of 62</span></p><div class="bar"><i style="width:82.3%"></i></div><p>known setup problems fixed or explained. Wrong once.</p></div>
-      <div class="sc"><p class="big">10 <span>of 28</span></p><div class="bar"><i style="width:35.7%"></i></div><p>problems held back from every rule, fixed or explained. Wrong 3 times.</p></div>
-      <div class="sc"><p class="big">13 <span>of 30</span></p><div class="bar"><i style="width:43.3%"></i></div><p>public projects it had never seen where its run plan was fully right.</p></div>
-    </div>
-    <p class="more"><a href="errors/">The 64 errors it knows</a><a href="https://github.com/pritam-ago/unbotch/blob/main/docs/problems.md">The 100 problems</a><a href="https://github.com/pritam-ago/unbotch/blob/main/docs/scores/scan-scores.md">The 30 projects</a></p>
+    <h2 id="err-h">64 errors it knows. <span>Each has a page.</span></h2>
+    <figure class="panel wide">
+<!-- errors-chart:start -->
+    <figcaption><b>The errors it knows, by kind</b><span><i class="key k1"></i>caused for real in the test <i class="key k2"></i>its real error text replayed</span></figcaption>
+    <table class="chart kinds">
+      <tr><th scope="row">Databases<small>explains 15</small></th><td><div class="bar two" title="4 caused for real, 11 replayed"><i style="width:26.7%"></i><u style="width:73.3%"></u></div></td><td class="v"><b>15</b></td></tr>
+      <tr><th scope="row">Packages<small>fixes 3, explains 8</small></th><td><div class="bar two" title="6 caused for real, 5 replayed"><i style="width:40.0%"></i><u style="width:33.3%"></u></div></td><td class="v"><b>11</b></td></tr>
+      <tr><th scope="row">Versions<small>fixes 2, explains 7</small></th><td><div class="bar two" title="7 caused for real, 2 replayed"><i style="width:46.7%"></i><u style="width:13.3%"></u></div></td><td class="v"><b>9</b></td></tr>
+      <tr><th scope="row">Docker<small>explains 6</small></th><td><div class="bar two" title="0 caused for real, 6 replayed"><i style="width:0.0%"></i><u style="width:40.0%"></u></div></td><td class="v"><b>6</b></td></tr>
+      <tr><th scope="row">Network<small>explains 6</small></th><td><div class="bar two" title="3 caused for real, 3 replayed"><i style="width:20.0%"></i><u style="width:20.0%"></u></div></td><td class="v"><b>6</b></td></tr>
+      <tr><th scope="row">Ports<small>fixes 2, explains 3</small></th><td><div class="bar two" title="3 caused for real, 2 replayed"><i style="width:20.0%"></i><u style="width:13.3%"></u></div></td><td class="v"><b>5</b></td></tr>
+      <tr><th scope="row">.env<small>fixes 2, explains 2</small></th><td><div class="bar two" title="4 caused for real, 0 replayed"><i style="width:26.7%"></i><u style="width:0.0%"></u></div></td><td class="v"><b>4</b></td></tr>
+      <tr><th scope="row">Permissions<small>explains 3</small></th><td><div class="bar two" title="0 caused for real, 3 replayed"><i style="width:0.0%"></i><u style="width:20.0%"></u></div></td><td class="v"><b>3</b></td></tr>
+      <tr><th scope="row">TypeScript<small>explains 2</small></th><td><div class="bar two" title="0 caused for real, 2 replayed"><i style="width:0.0%"></i><u style="width:13.3%"></u></div></td><td class="v"><b>2</b></td></tr>
+      <tr><th scope="row">Monorepos<small>fixes 1, explains 1</small></th><td><div class="bar two" title="2 caused for real, 0 replayed"><i style="width:13.3%"></i><u style="width:0.0%"></u></div></td><td class="v"><b>2</b></td></tr>
+      <tr><th scope="row">Windows<small>explains 1</small></th><td><div class="bar two" title="1 caused for real, 0 replayed"><i style="width:6.7%"></i><u style="width:0.0%"></u></div></td><td class="v"><b>1</b></td></tr>
+    </table>
+    <p class="fine">From the break test: 30 caused for real and 34 replayed. It fixes 10 and explains 54, each with the cause and the fix by hand. <a href="errors/">All 64 errors</a></p>
+<!-- errors-chart:end -->
+    </figure>
   </div>
 </section>
 
 <section class="sec w" id="install" aria-labelledby="install-h">
-  <h2 id="install-h">Install it.</h2>
+  <div class="hrow"><h2 id="install-h">Install it.</h2><p class="hmeta"><span>v0.7.0</span><a href="https://github.com/pritam-ago/unbotch/releases/latest">Release notes and checksums</a></p></div>
   <table class="ways">
     <tr><th scope="row">Homebrew<small>macOS, Linux</small></th><td><pre tabindex="0"><code>brew install pritam-ago/tap/unbotch</code></pre></td><td class="c"><button type="button" class="copy" data-copy hidden>Copy<span class="vh"> the Homebrew command</span></button></td></tr>
     <tr><th scope="row">Script<small>checks the checksum</small></th><td><pre tabindex="0"><code>curl -fsSL https://raw.githubusercontent.com/pritam-ago/unbotch/main/install.sh | sh</code></pre></td><td class="c"><button type="button" class="copy" data-copy hidden>Copy<span class="vh"> the install script command</span></button></td></tr>
@@ -139,7 +221,8 @@ scoop install unbotch/unbotch</code></pre></td><td class="c"><button type="butto
     <a data-dl="linux-amd64" href="https://github.com/pritam-ago/unbotch/releases/latest/download/unbotch-linux-amd64.tar.gz">Linux</a>
     <a data-dl="linux-arm64" href="https://github.com/pritam-ago/unbotch/releases/latest/download/unbotch-linux-arm64.tar.gz">Linux on ARM</a>
   </p>
-  <p class="dl">They aren't signed yet, so Windows and macOS may warn you. <a href="https://github.com/pritam-ago/unbotch#steps-for-each-system">Steps for each system</a> · <a href="https://github.com/pritam-ago/unbotch/releases/latest">Release notes and checksums</a></p>
+  <p class="dl">They aren't signed yet, so Windows and macOS may warn you. <a href="install/">Steps for each system</a></p>
+  <h3 class="mini">the main commands</h3>
   <dl class="then">
     <dt><code>unbotch app.py</code></dt><dd>run it; if it fails, diagnose, fix, run again</dd>
     <dt><code>unbotch up</code></dt><dd>start every Node and Go part, in order</dd>
@@ -151,15 +234,15 @@ scoop install unbotch/unbotch</code></pre></td><td class="c"><button type="butto
 
 <footer class="foot">
   <div class="w">
-    <span>MIT licence · v0.6.0</span>
+    <span>MIT licence · v0.7.0</span>
     <a href="errors/">Errors it knows</a>
     <a href="https://github.com/pritam-ago/unbotch/issues">Report a missed error</a>
-    <a href="https://github.com/pritam-ago/unbotch#what-it-cant-do">What it can't do yet</a>
-    <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/how-it-works.md">How it works</a>
+    <a href="limits/">What it can't do yet</a>
+    <a href="how-it-works/">How it works</a>
     <a href="https://github.com/pritam-ago/unbotch">GitHub</a>
   </div>
 </footer>
 <p class="vh" id="copied" aria-live="polite"></p>
-<script src="sections.js"></script>
+<script src="sections.js?v=7"></script>
 </body>
 </html>

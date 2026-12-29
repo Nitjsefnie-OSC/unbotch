@@ -167,7 +167,8 @@ func InstallWhy(out, cmd string) *installFailure {
 			Risk: "it installs them anyway: a package whose peer is missing or the wrong version may not work"}
 	case strings.Contains(out, "can only install packages when your package.json and package-lock.json"):
 		return &installFailure{Cause: "package-lock.json doesn't match package.json, and npm ci won't change it",
-			Way: strings.Replace(cmd, "npm ci", "npm install", 1), Risk: "it updates package-lock.json to match"}
+			Way: strings.Replace(cmd, "npm ci", "npm install", 1), Risk: "it updates package-lock.json to match",
+			Advice: []string{"once npm install has updated package-lock.json, commit it, so npm ci works again (in CI too)"}}
 	case strings.Contains(out, "Your lockfile needs to be updated, but yarn was run with `--frozen-lockfile`"):
 		return &installFailure{Cause: "yarn.lock doesn't match package.json, and yarn was told not to change it",
 			Way: strings.TrimSpace(strings.Replace(cmd, " --frozen-lockfile", "", 1)), Risk: "it updates yarn.lock to match"}

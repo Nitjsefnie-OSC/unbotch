@@ -38,6 +38,9 @@ func Resolve(args []string) (*rules.Target, error) {
 	}
 	t.Cmd = args
 	t.Lang = checks.LangOfCmd(args)
+	if s := shellScript(args); t.Lang == "" && s != "" {
+		t.Lang = shellLang(s) // bash -c "npm ci && npm test" is a Node project's step
+	}
 	return t, nil
 }
 
