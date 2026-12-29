@@ -141,6 +141,12 @@ func scanPython(root, dir string) ([]*Part, bool) {
 				break
 			}
 		}
+		if lib := ExistsIn(root, dir, "pyproject.toml") || ExistsIn(root, dir, "setup.py"); p.Run == "" && !lib {
+			if f, why := loneScript(root, dir, ".py"); f != "" { // a script with a requirements.txt, no __main__ guard
+				p.Run = "python " + f
+				p.guess("run", why)
+			}
+		}
 		if p.Run == "" {
 			return nil, ExistsIn(root, dir, "pyproject.toml") || ExistsIn(root, dir, "setup.py")
 		}

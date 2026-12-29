@@ -7,7 +7,31 @@ What changed in each release of unbotch. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Projects just made with a starter command now run with a plain `unbotch`: Vite (React, Vue,
+  Svelte, vanilla), Create React App, Angular, Next.js, Nuxt, SvelteKit, Astro and React Router.
+  Before they were installed, unbotch only said to run `npm install`; now it offers to, as it
+  already did on Windows.
+- Flask and FastAPI apps that only define their app, as in each one's first tutorial page, are
+  served (`python -m flask --app app run`, `python -m uvicorn main:app --reload`) instead of
+  run with `python app.py`, which ended at once and was reported as working.
+- `unbotch plan` reads more small projects: Express's hello world (no start script, so
+  `node index.js`), Astro's port (4321), React Router's and Parcel's dev servers, a port set in
+  lower case (`const port = 3000`, `port: ... || '3001'` in vite.config), a Python script with a
+  requirements.txt and no `__main__`, and a folder with only one script.
+- A folder that is only a web page (index.html) gets how to open or serve it, and a folder above
+  the project (`frontend/` inside it) gets the `cd` to make, instead of "I can't tell how to run
+  this folder".
+- Spring Boot with Gradle starts with `bootRun`, and "Task 'run' not found" in a Spring Boot
+  project offers it. Gradle's "Cannot find a Java installation" names the Java release
+  build.gradle asks for and the two ways on.
+
 ### Fixed
+
+- `python -m flask` and `python -m uvicorn` without the package installed (`python3: No module
+  named flask`) are now recognised, and uvicorn's reloader, which keeps running when the app
+  can't import a package, is diagnosed while it runs.
 
 - A bare `unbotch` in a folder with nothing it knows how to run shows its help and exits 0,
   instead of an error with exit code 2 (winget's check runs it like that). In a project folder

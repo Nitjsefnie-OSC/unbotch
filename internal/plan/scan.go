@@ -38,7 +38,11 @@ func ScanProject(root string) *Plan {
 			}
 		}
 	}
+	if len(pl.Parts) == 0 && len(pl.Libraries) == 0 {
+		looseRoot(root, pl)
+	}
 	switch {
+	case len(pl.Parts) == 0 && len(pl.Libraries) == 0 && pl.Text != "": // a web page: looseRoot said so
 	case len(pl.Parts) == 0 && len(pl.Libraries) == 0:
 		pl.Text = "I found nothing to run here."
 	case len(pl.Parts) == 0:
@@ -260,3 +264,54 @@ func linkParts(pl *Plan) {
 // ---- Java ----
 
 // ---- Rust and C ----
+
+// looseRoot reads a folder with no project files at all, as people learning to code often have:
+// one script (hello.py, script.js), or a web page that only needs a browser.
+func looseRoot(root string, pl *Plan) {
+	page := ExistsIn(root, ".", "index.html")
+	for _, l := range []struct{ ext, cmd string }{{".py", "python "}, {".js", "node "}} {
+		if l.ext == ".js" && page {
+			continue // a page's scripts run in the browser, not in Node
+		}
+		if f, why := loneScript(root, ".", l.ext); f != "" {
+			if o, _ := loneScript(root, ".", map[string]string{".py": ".js", ".js": ".py"}[l.ext]); o != "" && !page {
+				continue // a .py and a .js: which one is the program isn't clear
+			}
+			p := &Part{Name: partName(".", filepath.Base(root)), Folder: ".", Run: l.cmd + f}
+			p.guess("run", why)
+			pl.Parts = append(pl.Parts, p)
+			return
+		}
+	}
+	if page {
+		pl.Text = "This is a web page (index.html) with nothing to start: open index.html in a browser.\n" +
+			"If it loads files with fetch() or uses JavaScript modules, serve the folder instead:\n" +
+			"python -m http.server 8000, then open http://localhost:8000"
+	}
+}
+
+// loneScript is the one file with ext in dir, leaving out tests and config files, and where the
+// guess came from; "" when there's none, or several and none is called main or app.
+func loneScript(root, dir, ext string) (string, string) {
+	var found []string
+	es, _ := os.ReadDir(filepath.Join(root, dir))
+	for _, e := range es {
+		n := e.Name()
+		if e.IsDir() || filepath.Ext(n) != ext || strings.HasPrefix(n, "test_") || strings.Contains(n, ".test.") ||
+			strings.Contains(n, ".config.") || n == "setup.py" || n == "conftest.py" || n == "manage.py" {
+			continue
+		}
+		found = append(found, n)
+	}
+	if len(found) == 1 {
+		return found[0], found[0] + ", the only " + map[string]string{".py": "Python", ".js": "JavaScript"}[ext] + " file here"
+	}
+	for _, n := range []string{"main" + ext, "app" + ext} {
+		for _, f := range found {
+			if f == n {
+				return n, n + ", the usual name for the file a program starts from"
+			}
+		}
+	}
+	return "", ""
+}

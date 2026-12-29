@@ -73,7 +73,8 @@ func pythonRules(t *Target, r *Result) *checks.Diagnosis {
 		}
 		return d
 	}
-	if m := checks.Find(`(?:ModuleNotFoundError|ImportError): No module named '?([\w.]+)'?`, r.Out); m != nil {
+	// python -m flask says it without the exception's name: "/usr/bin/python3: No module named flask".
+	if m := checks.Find(`(?:ModuleNotFoundError|ImportError|python[\w.]*): No module named '?([\w.]+)'?`, r.Out); m != nil {
 		top := strings.Split(m[1], ".")[0]
 		d := &checks.Diagnosis{Cause: fmt.Sprintf("Python can't find the module %q", m[1])}
 		if f := checks.FindFile(top + ".py"); f != "" {
