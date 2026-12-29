@@ -14,7 +14,7 @@ Everything unbotch does, in detail. The [README](../README.md) is the short vers
     unbotch setup [folder]      (experimental) install what this project needs and this machine lacks
     unbotch plan [folder]       how to run this project, worked out from its files
     unbotch init [folder]       write that as RUN.md
-    unbotch up [part]           start the project's Node and Go parts, in order
+    unbotch up [part]           start the project's parts, in order
     unbotch services            the containers unbotch up made: list, logs, stop, start
     unbotch report app.py       run it once and write unbotch-report.md to share
 
@@ -117,19 +117,25 @@ fully right for 1, before the fixes that followed. Check what it writes.
 [scan-scores.md](scores/scan-scores.md) has every project and what went wrong.
 
 ## up
-`unbotch up` starts a project's Node and Go parts from RUN.md (or from a scan when
-there's none). For each part, one short line per step: check, install, setup,
+`unbotch up` starts a project's Node, Go, Python, Java and Rust parts from RUN.md (or
+from a scan when there's none). For each part, one short line per step: check, install, setup,
 build, test, run, ready.
 
 - **Trust first.** The first time, and whenever RUN.md or a script its commands
   lead to changes (npm scripts and install hooks, shell scripts, makefiles), it
   shows every command and those scripts, and asks. The answer is kept in your config folder, never in the
   project. -y doesn't skip this.
+- **Python.** Commands run in the active virtual environment, else the part's or the
+  project's own (.venv, venv or env). When there's none, `pip install` gets a new .venv
+  in the part's folder. uv, Poetry and Pipenv projects use the one their tool keeps.
+- **Java.** On Windows `./mvnw` and `./gradlew` run as mvnw.cmd and gradlew.bat, and
+  elsewhere a wrapper that isn't executable runs through sh. A Spring Boot part skips the
+  separate build step, since running it builds it.
 - **Checks.** Tools on PATH, ports free (and who holds them), two parts on one
   port, a missing .env when there's a .env.example (offered, never overwritten),
   and what each part needs (below). A busy
   port gets the same fixes as plain unbotch: another port if the code reads
-  PORT, or stopping its owner. When another part points at the busy port,
+  PORT or its framework takes one (Spring Boot, Django, Flask, uvicorn), or stopping its owner. When another part points at the busy port,
   stopping the owner is offered first, and the move second, with a warning.
   These are always asked, even with -y. Values that both .env and
   .env.example leave empty are listed by name, and it waits for you to fill

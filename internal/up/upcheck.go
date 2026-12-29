@@ -3,6 +3,7 @@ package up
 import (
 	"fmt"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
@@ -36,6 +37,15 @@ func checkPart(p *plan.UpPart, all []*plan.UpPart, taken map[int]string) string 
 			continue
 		}
 		seen[f[0]] = true
+		if p.Kind == "python" && fromPackages[f[0]] {
+			if p.Venv == "" || checks.Has("python") || checks.Has("python3") || checks.Has("py") {
+				if p.Venv != "" || checks.Has(f[0]) {
+					continue // the virtual environment has it
+				}
+			} else {
+				return "Python isn't installed, or isn't on your PATH"
+			}
+		}
 		if !checks.Has(f[0]) {
 			if f[0] == "pnpm" || f[0] == "yarn" {
 				root := p.Root
@@ -50,6 +60,9 @@ func checkPart(p *plan.UpPart, all []*plan.UpPart, taken map[int]string) string 
 				if node != "" {
 					how += ", for Node " + node
 				}
+				return f[0] + " isn't installed, or isn't on your PATH. To install it: " + how
+			}
+			if how := toolInstall(f[0], runtime.GOOS); how != "" {
 				return f[0] + " isn't installed, or isn't on your PATH. To install it: " + how
 			}
 			return f[0] + " isn't installed, or isn't on your PATH"
@@ -188,6 +201,27 @@ func fixBusyPort(p *plan.UpPart, all []*plan.UpPart, port int, main bool, d *che
 						p.Warnings += len(warnings) // they still point at the old port
 						return nil
 					}}, warnings: warnings}
+				if len(warnings) == 0 {
+					offers = append([]offer{move}, offers...)
+				} else {
+					offers = append(offers, move)
+				}
+			}
+		}
+	}
+	if len(offers) == len(d.Fixes) && main { // the code doesn't read PORT, but its framework may take one
+		if free := freeFor(port, all, taken); free > 0 {
+			if how, apply := movePort(p, free); how != "" {
+				var warnings []string
+				for _, m := range pointsAt(p, all, port) {
+					warnings = append(warnings, fmt.Sprintf("%s points at port %d: it would still use the old port", m, port))
+				}
+				move := offer{Fix: checks.Fix{Desc: fmt.Sprintf("run on port %d instead, %s", free, how), Apply: func() error {
+					apply()
+					p.Port = free
+					p.Warnings += len(warnings)
+					return nil
+				}}, warnings: warnings}
 				if len(warnings) == 0 {
 					offers = append([]offer{move}, offers...)
 				} else {

@@ -350,11 +350,15 @@ func (r *running) watchReady() {
 	}
 	var start time.Time // when its own program started: building it doesn't count
 	told := false
+	slow := slowPort
+	if r.Kind == "java" { // Maven and Gradle look like the program while they download and build it
+		slow *= 3
+	}
 	for {
 		if start.IsZero() && programRunning(r.c.Process.Pid) {
 			start = time.Now()
 		}
-		if !told && !start.IsZero() && time.Since(start) >= slowPort {
+		if !told && !start.IsZero() && time.Since(start) >= slow {
 			told = true
 			r.mu.Lock()
 			last := r.lastErr
@@ -363,7 +367,7 @@ func (r *running) watchReady() {
 			if last != "" {
 				msg = "last error: " + last
 			}
-			plan.UpSay(r.UpPart, "wait", term.Yellow(fmt.Sprintf("port %d hasn't opened after %s of running; ", r.Port, slowPort))+msg)
+			plan.UpSay(r.UpPart, "wait", term.Yellow(fmt.Sprintf("port %d hasn't opened after %s of running; ", r.Port, slow))+msg)
 		}
 		if checks.Listening(fmt.Sprintf("127.0.0.1:%d", r.Port)) || checks.Listening(fmt.Sprintf("[::1]:%d", r.Port)) {
 			plan.UpSay(r.UpPart, "ready", term.Green(fmt.Sprintf("http://localhost:%d", r.Port)))
@@ -382,7 +386,7 @@ func (r *running) watchReady() {
 // notTheProgram are the processes that start a part's program, or build it, but aren't it.
 var notTheProgram = map[string]bool{"unbotch": true, "cmd": true, "conhost": true, "sh": true, "bash": true,
 	"dash": true, "zsh": true, "go": true, "compile": true, "link": true, "asm": true, "cgo": true, "vet": true,
-	"gcc": true, "cc": true, "cc1": true, "collect2": true, "ld": true, "as": true}
+	"gcc": true, "cc": true, "cargo": true, "rustc": true, "rustup": true, "build-script-build": true, "cc1": true, "collect2": true, "ld": true, "as": true}
 
 // programRunning says whether root's tree holds the part's own program yet: a process that
 // isn't unbotch, a shell, or a build tool.

@@ -162,7 +162,7 @@ Status: early. The latest release is 0.8.0: [release notes and checksums](https:
 ## Main commands
 
     unbotch [file or command]   run it; if it fails, diagnose, fix, run again
-    unbotch up [part]           start every Node and Go part of a project, in order
+    unbotch up [part]           start every part of a project, in order
     unbotch plan                how to run this project, worked out from its files
     unbotch init                write that plan as RUN.md
     unbotch report app.py       write unbotch-report.md to share, secrets removed
@@ -198,10 +198,10 @@ JavaScript, TypeScript, Go, Java, C, C++ and basic Rust.
 | --- | --- | --- | --- |
 | JavaScript, TypeScript | Yes, most rules | Next.js, Vite, Create React App, Express, NestJS, Fastify, Koa, Angular, Vue, Nuxt, Svelte, Gatsby; npm, yarn, pnpm, Bun | Yes |
 | Go | Yes, most rules | Main packages and the services they use | Yes |
-| Python | Yes | Django, FastAPI, Flask; pip, uv, Poetry, Pipenv | Not yet |
-| Java, Kotlin | Some | Maven, Gradle, Spring Boot | Not yet |
+| Python | Yes | Django, FastAPI, Flask; pip, uv, Poetry, Pipenv | From 0.9 |
+| Java, Kotlin | Some | Maven, Gradle, Spring Boot | From 0.9 |
 | C, C++ | Crashes and builds | CMake, a Makefile run target | Not yet |
-| Rust | Basic | Cargo | Not yet |
+| Rust | Basic | Cargo | From 0.9 |
 | Ruby, PHP, .NET, Deno | Not yet | Not yet | Not yet |
 
 Services `unbotch up` can start in a container of its own: MongoDB, PostgreSQL, MySQL, Redis,
@@ -237,7 +237,8 @@ answer needs, not that a person judged it.
   you can do. A command it suggests that could replace one carries a warning
   saying what would be lost. When it ends, it stops what it started and nothing
   else.
-- Run parts that aren't Node or Go with `unbotch up`.
+- Run parts that aren't Node, Go, Python, Java or Rust with `unbotch up` (0.8.0 and
+  older: Node and Go only).
 - Always read a project right: on 30 public projects it had never seen, its plan
   was fully right for 13. With 30 projects, the true rate could be anywhere from
   27% to 61%. On 10 larger ones it was fully right for 1, before the fixes that
