@@ -21,7 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://pritam-ago.github.io/unbotch/og-2026-12-29.png">
 <link rel="preload" href="../fonts/schibsted-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../style.css?v=7">
+<link rel="stylesheet" href="../style.css?v=8">
 </head>
 <body>
 <header class="w top">
@@ -29,10 +29,13 @@
   <nav aria-label="Links"><a href="../errors/">Errors</a><a href="../docs/">Docs</a><a href="https://github.com/pritam-ago/unbotch">GitHub</a></nav>
 </header>
 <main>
-<article class="doc w">
-  <p class="kicker"><a href="../">unbotch</a> · from <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/reference.md">docs/reference.md</a></p>
-  <h1>Reference</h1>
+<article class="doc w has-toc">
+  <header class="doc-h">
+    <p class="kicker"><a href="../">unbotch</a> · from <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/reference.md">docs/reference.md</a></p>
+    <h1>Reference</h1>
+  </header>
   <nav class="toc" aria-label="On this page"><span class="lab">on this page</span><a href="#use">Use</a><a href="#what-it-fixes-itself">What it fixes itself</a><a href="#what-it-asks-about-first-even-with--y">What it asks about first, even with -y</a><a href="#what-it-explains-for-you-to-fix">What it explains, for you to fix</a><a href="#while-a-program-keeps-running">While a program keeps running</a><a href="#plan-and-init">plan and init</a><a href="#up">up</a><a href="#report">report</a><a href="#what-it-cant-do">What it can&#x27;t do</a><a href="#good-to-know">Good to know</a><a href="#build-and-test">Build and test</a><a href="#adding-a-rule">Adding a rule</a><a href="#how-it-looks">How it looks</a></nav>
+  <div class="doc-b">
 <p>Everything unbotch does, in detail. The <a href="https://github.com/pritam-ago/unbotch">README</a> is the short version.</p>
 <h2 id="use">Use</h2>
 <pre class="code" tabindex="0"><code>unbotch                     detect the project in this folder and run it
@@ -90,6 +93,7 @@ go test -p 1 ./...</code></pre>
 <p>Colours match the website: orange for what to do next, mint for what was checked or is ready, red for what failed, yellow for what needs a look, and sage for details. Normal text keeps the terminal&#x27;s own colour, so it reads on dark and light backgrounds. In <code>unbotch up</code> each part has its own label colour, in RUN.md&#x27;s order, and finished steps get a ✓ or ✕ (+ or x where those can&#x27;t show), so nothing rests on colour alone. A program&#x27;s own output is never recoloured.</p>
 <ul><li>Full colour where the terminal supports it, then 256, then 16 colours.</li><li>No colour in a pipe or a file, in CI, with <code>NO_COLOR</code>, or for <code>TERM=dumb</code>. <code>unbotch report</code> never has any.</li><li><code>UNBOTCH_THEME=caddy</code> (the default), <code>basic</code> (the 16 classic colours) or <code>none</code>.</li><li>Every colour reaches a contrast of 4.5:1 against the background. No shade does that on white and on the dark greys terminals use, so there are three sets: for a dark background, for a light one, and, when unbotch can&#x27;t tell, one that reaches 4.5:1 on white and on black (on dark grey it&#x27;s about 3.1 to 4.3:1). It knows the background when the terminal sets <code>COLORFGBG</code> (rxvt, Konsole, iTerm2 and others), or when you say: <code>UNBOTCH_BACKGROUND=dark</code> or <code>light</code>.</li><li><code>unbotch -v</code> and <code>-h</code> show Caddy, the robot from the website, only in a terminal. Piped, they print what they always have.</li></ul>
 <p>Screenshots, dark ones with <code>UNBOTCH_BACKGROUND=dark</code> and light ones with <code>light</code>: <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/screenshots/error-dark.png">error</a> (<a href="https://github.com/pritam-ago/unbotch/blob/main/docs/screenshots/error-light.png">light</a>), <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/screenshots/fix-dark.png">fix</a> (<a href="https://github.com/pritam-ago/unbotch/blob/main/docs/screenshots/fix-light.png">light</a>), <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/screenshots/up-dark.png">unbotch up</a> (<a href="https://github.com/pritam-ago/unbotch/blob/main/docs/screenshots/up-light.png">light</a>), <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/screenshots/version-dark.png">unbotch -v</a> (<a href="https://github.com/pritam-ago/unbotch/blob/main/docs/screenshots/version-light.png">light</a>).</p>
+  </div>
 </article>
 </main>
 <footer class="foot">

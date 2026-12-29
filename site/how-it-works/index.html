@@ -21,7 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://pritam-ago.github.io/unbotch/og-2026-12-29.png">
 <link rel="preload" href="../fonts/schibsted-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../style.css?v=7">
+<link rel="stylesheet" href="../style.css?v=8">
 </head>
 <body>
 <header class="w top">
@@ -29,10 +29,13 @@
   <nav aria-label="Links"><a href="../errors/">Errors</a><a href="../docs/">Docs</a><a href="https://github.com/pritam-ago/unbotch">GitHub</a></nav>
 </header>
 <main>
-<article class="doc w">
-  <p class="kicker"><a href="../">unbotch</a> · from <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/how-it-works.md">docs/how-it-works.md</a></p>
-  <h1>How unbotch works</h1>
+<article class="doc w has-toc">
+  <header class="doc-h">
+    <p class="kicker"><a href="../">unbotch</a> · from <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/how-it-works.md">docs/how-it-works.md</a></p>
+    <h1>How unbotch works</h1>
+  </header>
   <nav class="toc" aria-label="On this page"><span class="lab">on this page</span><a href="#1-maingo-the-front-door">1. main.go: the front door</a><a href="#2-rundetectgo-what-to-run">2. run/detect.go: what to run</a><a href="#3-runrungo-running-the-program">3. run/run.go: running the program</a><a href="#4-runwatchgo-and-runlivego-while-it-runs">4. run/watch.go and run/live.go: while it runs</a><a href="#5-rulesdiagnosego-the-rules">5. rules/diagnose.go: the rules</a><a href="#6-rulespythongo-nodego-and-the-rest-rules-per-language">6. rules/python.go, node.go and the rest: rules per language</a><a href="#7-checksprobego-stopgo-and-bind_go-ports-and-processes">7. checks/probe.go, stop.go and bind_*.go: ports and processes</a><a href="#8-checksdiagnosisgo-and-term-what-you-see">8. checks/diagnosis.go and term: what you see</a><a href="#9-runreportgo-unbotch-report">9. run/report.go: unbotch report</a><a href="#10-planplango-and-scango-unbotch-plan-and-init">10. plan/plan.go and scan.go: unbotch plan and init</a><a href="#11-termaskgo-questions">11. term/ask.go: questions</a><a href="#12-unbotch-up">12. unbotch up</a><a href="#13-services-what-a-part-needs-and-starting-them">13. Services: what a part needs, and starting them</a><a href="#14-when-it-runs-and-when-no-rule-knows">14. When it runs, and when no rule knows</a><a href="#15-tests">15. Tests</a></nav>
+  <div class="doc-b">
 <p>A walk through the code in the order it runs, for someone new to Go. Each Go idea is explained the first time it shows up.</p>
 <p>The code is in packages. In Go, a package is a folder, and every file in it can use every other file&#x27;s names directly, as if they were one big file. main.go is alone in the top folder; the rest is under <code>internal/</code>, which Go lets only unbotch import:</p>
 <ul><li><strong>term</strong>: what you see and answer in a terminal: colours, questions, the Windows console;</li><li><strong>checks</strong>: ports, processes, files and tools, and what a <code>Diagnosis</code> and a <code>Fix</code> are;</li><li><strong>plan</strong>: reading a project, what it needs, RUN.md, trust;</li><li><strong>services</strong>: starting and stopping databases;</li><li><strong>rules</strong>: reading errors, one file per language or tool;</li><li><strong>run</strong>: picking the command, running it, watching it, the fix loop, the report;</li><li><strong>up</strong>: unbotch up;</li><li><strong>testkit</strong>: what the tests share. It&#x27;s never in the program.</li></ul>
@@ -100,6 +103,7 @@
 <h2 id="15-tests">15. Tests</h2>
 <p>Go idea: <strong>tests</strong>. Files ending in <code>_test.go</code> are only built by <code>go test</code>. Each <code>func TestXxx(t *testing.T)</code> is a test; <code>t.Errorf</code> marks it failed and carries on, and <code>t.Fatalf</code> stops it.</p>
 <ul><li><code>testkit.Main</code>, called by every package&#x27;s <code>TestMain</code>, puts a stand-in docker that always fails first on PATH, so no test reaches a real Docker. docker_hidden_test.go fails if a package leaves it out. <code>testkit.Bin</code> builds the real unbotch once per package. Many tests run it on a small made-up project (<code>testkit.Setup</code> writes the files into a temp folder) and check its output, like a user would see it.</li><li><code>cases</code> is a table of broken programs with what the output must and mustn&#x27;t say.</li><li>more_rules_test.go feeds real error text straight to <code>Diagnose</code>.</li><li>scan_test.go and scanfix_test.go scan made-up projects.</li><li>loop_test.go answers questions through a terminal reading a string, and gives the loop a fake <code>Runner</code>, so it can be tested without running programs.</li><li>prove_test.go starts the two projects in <code>testdata/</code> with unbotch up, in the situations that go wrong, and checks that nothing is left behind after each stop.</li><li>console_windows_test.go and console_ctrlc_windows_test.go run unbotch in a real Windows console: a pseudo console (<code>CreatePseudoConsole</code>, in conpty_windows_test.go), answered by typing, Ctrl+C included. They check every question with yes and no, colours (also with escape codes off, as in a classic window), and Ctrl+C with npm and pnpm.</li><li>needs_test.go and services*_test.go use made-up projects and a fake docker (internal/testkit/testdata/fakedocker) that logs every call. realservices_linux_test.go runs real databases, and a made-up project with a compose file, only in CI on Linux.</li><li>break_test.go breaks one thing per case and scores unbotch: FIXED, EXPLAINED, DOESN&#x27;T KNOW or WRONG. It runs only in CI, since it answers questions itself.</li><li>Tests never depend on this machine. They use ports they just found free, and stop only processes they started themselves.</li></ul>
+  </div>
 </article>
 </main>
 <footer class="foot">

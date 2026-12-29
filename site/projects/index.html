@@ -21,7 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://pritam-ago.github.io/unbotch/og-2026-12-29.png">
 <link rel="preload" href="../fonts/schibsted-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../style.css?v=7">
+<link rel="stylesheet" href="../style.css?v=8">
 </head>
 <body>
 <header class="w top">
@@ -29,10 +29,13 @@
   <nav aria-label="Links"><a href="../errors/">Errors</a><a href="../docs/">Docs</a><a href="https://github.com/pritam-ago/unbotch">GitHub</a></nav>
 </header>
 <main>
-<article class="doc w">
-  <p class="kicker"><a href="../">unbotch</a> · from <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/scores/scan-scores.md">docs/scores/scan-scores.md</a></p>
-  <h1>The 30 projects</h1>
+<article class="doc w has-toc">
+  <header class="doc-h">
+    <p class="kicker"><a href="../">unbotch</a> · from <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/scores/scan-scores.md">docs/scores/scan-scores.md</a></p>
+    <h1>The 30 projects</h1>
+  </header>
   <nav class="toc" aria-label="On this page"><span class="lab">on this page</span><a href="#unseen-set-a-chosen-before-scanning">Unseen set A: chosen before scanning</a><a href="#unseen-set-b-chosen-before-scanning-scored-once">Unseen set B: chosen before scanning, scored once</a><a href="#seen-set-the-projects-the-first-fixes-were-made-for">Seen set: the projects the first fixes were made for</a><a href="#summary">Summary</a><a href="#the-21-general-fixes-the-scan-led-to">The 21 general fixes the scan led to</a><a href="#project-by-project">Project by project</a></nav>
+  <div class="doc-b">
 <p><strong>Seen and unseen.</strong> The first set below (20 projects) is <em>seen</em>: the fixes were made for those projects, so their score flatters the scanner. The real measure is the <em>unseen</em> sets in the next section, chosen and committed before any scan.</p>
 <h2 id="unseen-set-a-chosen-before-scanning">Unseen set A: chosen before scanning</h2>
 <p>Picked and committed on 2026-12-23, before any of them was cloned or scanned. They&#x27;ll be scored with the code exactly as it is at this commit, with no changes, and that&#x27;s the real score. Then general fixes may follow, and a third set (B) of 10 new projects is scored once, with no fixes after it.</p>
@@ -40,13 +43,13 @@
 <ul><li>every runnable part is found, and nothing extra;</li><li>install, run and port are right for each part;</li><li>the needed services are all there, and none is made up;</li><li>the one-time setup steps the README lists are there.</li></ul>
 <p>A plan that misses only a setup step counts as <strong>not</strong> fully right. Otherwise it&#x27;s <strong>partly right</strong>, or <strong>wrong</strong> if a part is missing or its run command is wrong.</p>
 <p>MERN or Next.js:</p>
-<ol><li>bradtraversy/proshop-v2</li><li>bradtraversy/mern-tutorial</li><li>burakorkmez/mern-ecommerce</li><li>piyush-eon/mern-chat-app</li><li>shadcn-ui/next-template</li><li>vercel/nextjs-postgres-auth-starter</li></ol>
+<ol class="cols"><li>bradtraversy/proshop-v2</li><li>bradtraversy/mern-tutorial</li><li>burakorkmez/mern-ecommerce</li><li>piyush-eon/mern-chat-app</li><li>shadcn-ui/next-template</li><li>vercel/nextjs-postgres-auth-starter</li></ol>
 <p>Go:</p>
-<ol start="7"><li>traefik/whoami</li><li>eddycjy/go-gin-example</li><li>qiangxue/go-rest-api</li><li>ThreeDotsLabs/wild-workouts-go-ddd-example</li><li>charmbracelet/glow</li><li>thangchung/go-coffeeshop</li></ol>
+<ol start="7" class="cols"><li>traefik/whoami</li><li>eddycjy/go-gin-example</li><li>qiangxue/go-rest-api</li><li>ThreeDotsLabs/wild-workouts-go-ddd-example</li><li>charmbracelet/glow</li><li>thangchung/go-coffeeshop</li></ol>
 <p>Python:</p>
-<ol start="13"><li>nsidnev/fastapi-realworld-example-app</li><li>testdrivenio/django-on-docker</li><li>greyli/bluelog</li><li>taigaio/taiga-back</li></ol>
+<ol start="13" class="cols"><li>nsidnev/fastapi-realworld-example-app</li><li>testdrivenio/django-on-docker</li><li>greyli/bluelog</li><li>taigaio/taiga-back</li></ol>
 <p>Java:</p>
-<ol start="17"><li>spring-guides/gs-rest-service</li><li>jhipster/jhipster-sample-app</li><li>callicoder/spring-boot-mysql-rest-api-tutorial</li><li>apache/commons-lang</li></ol>
+<ol start="17" class="cols"><li>spring-guides/gs-rest-service</li><li>jhipster/jhipster-sample-app</li><li>callicoder/spring-boot-mysql-rest-api-tutorial</li><li>apache/commons-lang</li></ol>
 <p>Replaced before scanning, without looking at their contents: helloflask/bluelog (gone; its author&#x27;s greyli/bluelog instead), square/okhttp (it now resolves to another owner&#x27;s repository), and saleor/saleor (very large; taigaio/taiga-back instead).</p>
 <h3 id="set-a-result-7-of-20-fully-right-unseen-no-code-changes">Set A result: 7 of 20 fully right (unseen, no code changes)</h3>
 <p>Scanned with the code at commit 5a38381, exactly as committed with the list above. <strong>This is the real score: 7 fully right, 11 partly right, 2 wrong.</strong> The seen set&#x27;s 13 of 20 was flattered by fixes made for those projects.</p>
@@ -55,7 +58,7 @@
 <h2 id="unseen-set-b-chosen-before-scanning-scored-once">Unseen set B: chosen before scanning, scored once</h2>
 <p>After set A&#x27;s score, the scanner got 17 general fixes (each with its own made-up test in scanfix_test.go, seen failing first). Set A is <em>seen</em> from then on. Set B is 10 more new projects, listed here and committed before any of them was cloned. They&#x27;ll be scanned once, with the code at this commit, judged by the same rule as set A, and there will be <strong>no fixes after it</strong>.</p>
 <p><strong>Gate for Task 9</strong>: if fewer than 5 of these 10 are fully right (a plan missing only a setup step counts as not right), unbotch up won&#x27;t be started.</p>
-<ol><li>vercel/chatbot (Next.js; was vercel/ai-chatbot)</li><li>adrianhajdin/project_3D_developer_portfolio (Vite, React)</li><li>ixartz/Next-js-Boilerplate (Next.js)</li><li>go-chi/chi (Go)</li><li>benbjohnson/wtf (Go; instead of pocketbase/pocketbase, archived and very large)</li><li>gofiber/boilerplate (Go)</li><li>miguelgrinberg/flask-celery-example (Python)</li><li>cookiecutter/cookiecutter (Python)</li><li>khoubyari/spring-boot-rest-example (Java)</li><li>spring-petclinic/spring-petclinic-rest (Java)</li></ol>
+<ol class="cols"><li>vercel/chatbot (Next.js; was vercel/ai-chatbot)</li><li>adrianhajdin/project_3D_developer_portfolio (Vite, React)</li><li>ixartz/Next-js-Boilerplate (Next.js)</li><li>go-chi/chi (Go)</li><li>benbjohnson/wtf (Go; instead of pocketbase/pocketbase, archived and very large)</li><li>gofiber/boilerplate (Go)</li><li>miguelgrinberg/flask-celery-example (Python)</li><li>cookiecutter/cookiecutter (Python)</li><li>khoubyari/spring-boot-rest-example (Java)</li><li>spring-petclinic/spring-petclinic-rest (Java)</li></ol>
 <h3 id="set-b-result-6-of-10-fully-right-unseen-scanned-once-no-fixes-after">Set B result: 6 of 10 fully right (unseen, scanned once, no fixes after)</h3>
 <p>Scanned once with the code at commit c56d795. <strong>6 fully right, 4 partly right, 0 wrong.</strong> The gate for unbotch up (5 of 10) is passed.</p>
 <p><strong>One judgement decides the gate, so it&#x27;s stated here.</strong> Creating a <code>.env</code> file is counted as configuration, not as a setup step: Task 7 defined setup as one-time steps like migrations and seed data, unbotch up checks <code>.env</code> on its own, and set A was judged the same way. If a README&#x27;s &quot;create a .env file&quot; counted as a setup step, the chatbot and the 3D portfolio would fail, and set B would score <strong>4 of 10, under the gate</strong>.</p>
@@ -96,6 +99,7 @@
 <p><strong>spring-projects/spring-petclinic</strong> (3be767b). Right. <code>./mvnw spring-boot:run</code> on 8080, nothing needed. Before fix 14 it &quot;needed&quot; MySQL and PostgreSQL, which are optional profiles next to the default in-memory H2.</p>
 <p><strong>gothinkster/spring-boot-realworld-example-app</strong> (ee17e31). Right from the start. <code>./gradlew bootRun</code> on 8080, SQLite, as the README says.</p>
 <p><strong>google/gson</strong> (e44a74a). Right: libraries only. Before fix 15 the example and benchmark <code>main()</code> methods in <code>extras</code> and <code>metrics</code> made them parts.</p>
+  </div>
 </article>
 </main>
 <footer class="foot">

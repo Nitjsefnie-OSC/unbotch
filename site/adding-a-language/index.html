@@ -21,7 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://pritam-ago.github.io/unbotch/og-2026-12-29.png">
 <link rel="preload" href="../fonts/schibsted-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../style.css?v=7">
+<link rel="stylesheet" href="../style.css?v=8">
 </head>
 <body>
 <header class="w top">
@@ -29,10 +29,13 @@
   <nav aria-label="Links"><a href="../errors/">Errors</a><a href="../docs/">Docs</a><a href="https://github.com/pritam-ago/unbotch">GitHub</a></nav>
 </header>
 <main>
-<article class="doc w">
-  <p class="kicker"><a href="../">unbotch</a> · from <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/adding-a-language.md">docs/adding-a-language.md</a></p>
-  <h1>Adding a language</h1>
+<article class="doc w has-toc">
+  <header class="doc-h">
+    <p class="kicker"><a href="../">unbotch</a> · from <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/adding-a-language.md">docs/adding-a-language.md</a></p>
+    <h1>Adding a language</h1>
+  </header>
   <nav class="toc" aria-label="On this page"><span class="lab">on this page</span><a href="#1-detect">1. Detect</a><a href="#2-rules">2. Rules</a><a href="#3-plan">3. plan</a><a href="#4-up">4. up</a><a href="#5-score">5. Score</a><a href="#and-a-try-it-example">And a try-it example</a></nav>
+  <div class="doc-b">
 <p>A language in unbotch has up to five pieces. Each one is useful on its own, so a language can land one small pull request at a time. Open a &quot;new language&quot; issue first, so the pieces get a tracking issue and nobody builds the same one twice.</p>
 <div class="tbl"><table><thead><tr><th>Piece</th><th>What it does</th><th>Where</th></tr></thead><tbody><tr><td>1. Detect</td><td>Knows a command or file belongs to the language</td><td><code>internal/checks/tools.go</code></td></tr><tr><td>2. Rules</td><td>Turns its errors into a cause and, when safe, a fix</td><td><code>internal/rules/&lt;lang&gt;.go</code></td></tr><tr><td>3. plan</td><td>Reads a project&#x27;s files: how to install, set up, run and test it, its port, the services it needs</td><td><code>internal/plan/scan_&lt;lang&gt;.go</code></td></tr><tr><td>4. up</td><td>Starts its parts with <code>unbotch up</code></td><td><code>internal/up/</code></td></tr><tr><td>5. Score</td><td>A problem list and break cases, so progress is measured, not guessed</td><td><code>docs/</code>, <code>break_test.go</code></td></tr></tbody></table></div>
 <p>The README&#x27;s coverage table shows which pieces each language has today.</p>
@@ -54,6 +57,7 @@
 <p>Each problem it then fixes or explains gets its page on the site, from <code>tools/errorpages/errors.py</code> (CONTRIBUTING step 6).</p>
 <h2 id="and-a-try-it-example">And a try-it example</h2>
 <p>A tiny project broken on purpose, under <code>try-it/&lt;lang&gt;/</code>, so people can see it work in a minute. <code>try-it/python</code> and <code>try-it/mern</code> show the size.</p>
+  </div>
 </article>
 </main>
 <footer class="foot">

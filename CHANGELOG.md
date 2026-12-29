@@ -36,6 +36,9 @@ What changed in each release of unbotch. The format follows
   for each system and what it can't do yet.
 - The error pages and the errors index use the home page's layout: the error beside the title,
   the cause and the fix by hand side by side, and the errors grouped by kind with the chart.
+- Fewer empty gaps on the site: the errors index puts its chart under the heading, doc pages use
+  the full width with a side list of sections or other docs, short lists show in columns, and
+  the footer sits at the bottom of short pages.
 
 ## [0.7.0] - 2026-12-29
 
