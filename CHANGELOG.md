@@ -21,6 +21,10 @@ What changed in each release of unbotch. The format follows
   takes the access keys in the app's .env, and gets the buckets it names. `unbotch plan` knows
   ClickHouse's and Qdrant's Node and Python clients and their addresses.
 - A compose file that pulls minio/minio or minio/mc is told those images are gone from Docker Hub.
+- `unbotch up` does more of the first-time setup, asking first: it fills in an empty JWT_SECRET,
+  SESSION_SECRET, SECRET_KEY or the like in .env with a random value, copies a config file that
+  git ignores from its sample (config/database.yml from database.yml.sample), and asks about all
+  the one-time setup steps in one question.
 - When two parts share a .env, `unbotch up` asks about it once.
 - When its port is busy, `unbotch up` can move a Spring Boot, Django, Flask, uvicorn, Rails, Rack,
   Jekyll, Laravel or `php -S` part to

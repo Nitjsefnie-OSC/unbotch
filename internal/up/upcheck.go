@@ -114,6 +114,7 @@ func checkPart(p *plan.UpPart, all []*plan.UpPart, taken map[int]string) string 
 				p.Warn(term.Yellow("no "+tgt+": ") + "the app may miss its settings")
 			}
 		}
+		makeSecrets(p, env, tgt, leftEmpty(all, env, example))
 		if names := leftEmpty(all, env, example); len(names) > 0 {
 			list := strings.Join(names, ", ")
 			if term.Questions.Wait(p.Name + ": fill in " + list + " in " + tgt + ", then press Enter") {
@@ -124,6 +125,10 @@ func checkPart(p *plan.UpPart, all []*plan.UpPart, taken map[int]string) string 
 				p.Warn(term.Yellow("empty in "+tgt+": "+list) + ". Fill them in if the app needs them")
 			}
 		}
+	}
+
+	if !sharesFolder(p, all) {
+		offerConfigs(p)
 	}
 
 	// Services: what it needs, where the app and compose disagree, and what isn't answering.
@@ -159,6 +164,19 @@ func checkPart(p *plan.UpPart, all []*plan.UpPart, taken map[int]string) string 
 		p.Warn(term.Yellow(notAnswering(n)+". ") + services.HowToStart(p.Dir, n))
 	}
 	return ""
+}
+
+// sharesFolder: a part before p in the list has the same folder, so its files were asked about.
+func sharesFolder(p *plan.UpPart, all []*plan.UpPart) bool {
+	for _, q := range all {
+		if q == p {
+			return false
+		}
+		if filepath.Clean(q.Dir) == filepath.Clean(p.Dir) {
+			return true
+		}
+	}
+	return false
 }
 
 func envAsked(all []*plan.UpPart, env string) bool {
