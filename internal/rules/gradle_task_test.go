@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/pritam-ago/unbotch/internal/checks"
 	"github.com/pritam-ago/unbotch/internal/testkit"
 	"github.com/pritam-ago/unbotch/internal/testkit/upkit"
 )
@@ -38,7 +39,7 @@ func TestPythonDashMNoModule(t *testing.T) {
 		"app.py": "from flask import Flask\n\napp = Flask(__name__)\n"}))
 	d := Diagnose(&Target{Lang: "python", Cmd: []string{"python3", "-m", "flask", "--app", "app", "run"}},
 		&Result{Exit: 1, Out: "/usr/bin/python3: No module named flask\n"})
-	if d == nil || !strings.Contains(d.Cause, `"flask"`) || len(d.Fixes) != 1 || !d.Fixes[0].Safe {
+	if d == nil || !strings.Contains(d.Cause, `"flask"`) || len(d.Fixes) != 1 || d.Fixes[0].Does != checks.Installs {
 		t.Errorf("want the requirements install:\n%s", upkit.DiagText(d))
 	}
 }

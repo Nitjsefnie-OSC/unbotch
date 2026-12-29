@@ -177,7 +177,7 @@ func TestLiveReloaderMissingModule(t *testing.T) {
 		"  File \"/tmp/try/fastapi-hello/main.py\", line 1, in <module>\n    from fastapi import FastAPI\n" +
 		"ModuleNotFoundError: No module named 'fastapi'\n"
 	d := liveDiagnosis(&rules.Target{Lang: "python", Cmd: []string{"python3", "-m", "uvicorn", "main:app", "--reload"}}, out)
-	if d == nil || !strings.Contains(d.Cause, "fastapi") || len(d.Fixes) == 0 || !d.Fixes[0].Safe {
+	if d == nil || !strings.Contains(d.Cause, "fastapi") || len(d.Fixes) == 0 || d.Fixes[0].Does != checks.Installs {
 		t.Fatalf("want the requirements install while it runs:\n%s", upkit.DiagText(d))
 	}
 }

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -198,7 +199,7 @@ func TestRuleDockerPortAllocated(t *testing.T) {
 	p := strconv.Itoa(testkit.FreePort(t))
 	out := "Error response from daemon: driver failed programming external connectivity on endpoint shop-db-1: Bind for 0.0.0.0:" + p + " failed: port is already allocated\n"
 	d := Diagnose(&Target{Cmd: []string{"docker", "compose", "up"}}, &Result{Exit: 1, Out: out})
-	if !strings.Contains(d.Cause, "port "+p+" was busy a moment ago") {
+	if !strings.Contains(d.Cause, "port "+p+" was taken, but it's free") {
 		t.Errorf("%+v", d)
 	}
 }
@@ -240,7 +241,8 @@ func TestWatchLimitAndVendoringSafety(t *testing.T) {
 	out := "Error: ENOSPC: System limit for number of file watchers reached, watch '/home/me/shop/src'\n    at FSWatcher.<computed> (node:internal/fs/watchers:247:19)\n"
 	tg := &Target{Lang: "node", Cmd: []string{"npm", "run", "dev"}}
 	d := Diagnose(tg, &Result{Exit: 1, Out: out})
-	if strings.Contains(d.Cause, "disk is full") || len(d.Fixes) == 0 || !d.Fixes[0].Safe {
+	// Only Linux can check its limit. Elsewhere nothing confirms the cause, so the fix is asked about.
+	if strings.Contains(d.Cause, "disk is full") || len(d.Fixes) == 0 || d.Fixes[0].Safe != (runtime.GOOS == "linux") {
 		t.Fatalf("want a safe polling fix, got %q %+v", d.Cause, d.Fixes)
 	}
 	if err := d.Fixes[0].Apply(); err != nil || !tg.HasEnv("CHOKIDAR_USEPOLLING") || !tg.HasEnv("WATCHPACK_POLLING") {

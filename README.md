@@ -170,7 +170,7 @@ Status: early. The latest release is 0.7.0: [release notes and checksums](https:
     unbotch explain "error..."  what an error means, with no program to run
     unbotch setup [folder]      install what a project needs, through your package manager
 
-`-y` applies safe fixes without asking; `-n` only diagnoses. `--learn` is beginner mode: it
+`-y` applies fixes that change only this run, like a port or a variable, without asking (installs still ask); `-n` only diagnoses. `--learn` is beginner mode: it
 adds a plain line for each word that may be new, like PATH, a port or a lockfile.
 
 ## Use it in CI

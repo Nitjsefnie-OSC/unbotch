@@ -94,8 +94,21 @@ What changed in each release of unbotch. The format follows
   one letter off in package.json, npm run from the folder above the project, and a typed
   command one letter off (`nmp`, `pyhton`), with a fix to run the right one.
 
+### Changed
+
+- `-y` no longer installs packages without asking. `npm install` and `pip install` download code
+  and can run install scripts, so they're asked about, with a line that says so, as are
+  `npm rebuild` and `prisma generate`. `-y` still applies fixes that change only this run, like
+  a free port or a variable from .env. ([#80](https://github.com/pritam-ago/unbotch/issues/80))
+- `-y` also asks when a cause is only likely, or when nothing on this machine could be checked for
+  it. ([#77](https://github.com/pritam-ago/unbotch/issues/77))
+
 ### Fixed
 
+- unbotch no longer says what it didn't see. A port that is free now is no longer said to have
+  been "busy a moment ago": it says the error reports it taken, and that it's free here now.
+- Another port through PORT isn't offered when the command, its npm script or a settings file
+  (Vite, Nuxt, Angular, webpack, Spring) sets the port itself: it names the place to change.
 - A problem the program coped with is no longer blamed for the crash that came after it. When a
   program prints "port 3000 is in use, using 3001 instead" and then stops on another error, the
   cause is the error it stopped on, and the earlier line is only mentioned, with no fix offered

@@ -33,7 +33,7 @@ func cantStop(o *owner) string {
 
 // stopFix offers to stop o and everything it started. It isn't Safe, so it is always asked.
 func stopFix(port int, o *owner) Fix {
-	return Fix{Desc: fmt.Sprintf("stop %s (PID %d) and the programs it started", o.name, o.pid),
+	return Fix{Desc: fmt.Sprintf("stop %s (PID %d) and the programs it started", o.name, o.pid), Does: "ends another program on this computer",
 		Apply: func() error { return stopOwner(port, o) }}
 }
 

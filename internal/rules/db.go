@@ -35,7 +35,7 @@ func dbRules(t *Target, r *Result) *checks.Diagnosis {
 		d := &checks.Diagnosis{Cause: "the database has no table " + m[1] + m[2] + m[3] + m[4] + " yet, so the migrations probably haven't run"}
 		if cmd := migrateCommand(); cmd != nil {
 			d.Check("this project migrates with: %s", strings.Join(cmd, " "))
-			d.Fixes = []checks.Fix{{Desc: "run the migrations (" + strings.Join(cmd, " ") + ")",
+			d.Fixes = []checks.Fix{{Desc: "run the migrations (" + strings.Join(cmd, " ") + ")", Does: "changes the database",
 				Apply: func() error { return checks.Loud(cmd[0], cmd[1:]...) }}}
 		} else {
 			d.Advise("run the project's migration command. I couldn't find one here")

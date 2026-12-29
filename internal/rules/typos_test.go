@@ -62,7 +62,7 @@ func TestTypoNeverInstalled(t *testing.T) {
 			[]string{"also list reqeusts (requests?)"}, 1, false},
 		{"the plain case still installs", map[string]string{"requirements.txt": "flask\n", "app.py": "from flask import Flask\n"},
 			&Target{Lang: "python", Cmd: []string{"python3", "app.py"}}, "ModuleNotFoundError: No module named 'flask'\n",
-			[]string{"flask is listed in requirements.txt"}, 1, true},
+			[]string{"flask is listed in requirements.txt"}, 1, false},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			testkit.InDir(t, testkit.Setup(t, c.files))

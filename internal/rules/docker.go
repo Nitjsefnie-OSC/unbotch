@@ -39,7 +39,7 @@ func dockerRules(t *Target, r *Result) *checks.Diagnosis {
 	if regexp.MustCompile(`Cannot connect to the Docker daemon|pipe[/\\]docker\w*Engine|docker daemon is not running`).MatchString(r.Out) {
 		why := services.DockerDown()
 		if why == "" {
-			d := &checks.Diagnosis{Cause: "Docker wasn't answering, but it is now: it was probably still starting"}
+			d := &checks.Diagnosis{Cause: "the error says Docker wasn't answering, but it answers now"}
 			d.Check("docker info works now")
 			d.Fixes = []checks.Fix{{Desc: "run it again", Safe: true, Apply: func() error { return nil }}}
 			return d
