@@ -65,7 +65,7 @@ Apply it and run again? [y/N] y
 </section>
 <section class="band" aria-label="unbotch up, replayed from the recording">
   <div class="w">
-    <p class="cap"><span>~/unbotch/try-it/mern $ unbotch up</span><button class="again" type="button" id="again" hidden>replay</button></p>
+    <p class="cap"><span>~/unbotch/try-it/mern</span><button class="again" type="button" id="again" hidden>replay</button></p>
     <div class="replay" id="replay">
 <pre id="tx" tabindex="0"><span class="f">$</span> unbotch up
 
@@ -140,7 +140,8 @@ scoop install unbotch/unbotch</code></pre></td><td class="c"><button type="butto
     <a data-dl="linux-amd64" href="https://github.com/pritam-ago/unbotch/releases/latest/download/unbotch-linux-amd64.tar.gz">Linux</a>
     <a data-dl="linux-arm64" href="https://github.com/pritam-ago/unbotch/releases/latest/download/unbotch-linux-arm64.tar.gz">Linux on ARM</a>
   </p>
-  <p class="dl">They aren't signed yet, so Windows and macOS may warn you. <a href="https://github.com/pritam-ago/unbotch#steps-for-each-system">Steps for each system</a> · <a href="https://github.com/pritam-ago/unbotch/releases/latest">Release notes and checksums</a></p>
+  <p class="dl">They aren't signed yet, so Windows and macOS may warn you. <a href="https://github.com/pritam-ago/unbotch#steps-for-each-system">Steps for each system</a> <a href="https://github.com/pritam-ago/unbotch/releases/latest">Release notes and checksums</a></p>
+  <h3 class="mini">Then</h3>
   <dl class="then">
     <dt><code>unbotch app.py</code></dt><dd>run it; if it fails, diagnose, fix, run again</dd>
     <dt><code>unbotch up</code></dt><dd>start every Node and Go part, in order</dd>
@@ -152,12 +153,31 @@ scoop install unbotch/unbotch</code></pre></td><td class="c"><button type="butto
 <section class="sec w" id="ci" aria-labelledby="ci-h">
   <h2 id="ci-h">In CI too.</h2>
   <p class="sub">The GitHub Action runs a step, and when it fails, writes why in the job summary and marks the line that broke. No token or permissions, and a step that passes adds nothing. It explains setup failures, like an out-of-date lock file or a missing environment variable, not a failing test.</p>
+</section>
+<section class="band" aria-label="Real output: a failed step in GitHub Actions">
+  <div class="w">
+    <p class="cap"><span>run: python3 app/settings.py</span><span>real output · unbotch report --github</span></p>
+<pre tabindex="0"><span class="d"># the step's log</span>
+<span class="e">KeyError: 'DATABASE_URL'</span>
+<span class="k">::error file=app/settings.py,line=4,title=unbotch::</span>the environment variable DATABASE_URL isn't set
+
+<span class="d"># the job summary</span>
+<span class="s">unbotch: why this step failed</span>
+
+<span class="s">the environment variable DATABASE_URL isn't set</span>
+
+At app/settings.py:4: DATABASE_URL = os.environ["DATABASE_URL"]
+<span class="d">-</span> checked: it isn't in a .env file here either
+<span class="d">-</span> try: run it like this: unbotch DATABASE_URL=value python3 app/settings.py
+<span class="d">▸ Command, system and the last 6 lines of output</span></pre>
+  </div>
+</section>
+<section class="w ci-use" aria-label="Add the step">
   <table class="ways">
     <tr><th scope="row">GitHub Actions<small>Linux, macOS runners</small></th><td><pre tabindex="0"><code>- uses: pritam-ago/unbotch-action@v1
   with:
-    run: npm test</code></pre></td><td class="c"><button type="button" class="copy" data-copy hidden>Copy<span class="vh"> the GitHub Actions step</span></button></td></tr>
+    run: npm test</code></pre></td><td class="c"><button type="button" class="copy" data-copy hidden>Copy<span class="vh"> the GitHub Actions step</span></button><a class="mkt" href="https://github.com/marketplace/actions/unbotch">Marketplace</a></td></tr>
   </table>
-  <p class="more"><a href="https://github.com/marketplace/actions/unbotch">On the GitHub Marketplace</a></p>
 </section>
 </main>
 
