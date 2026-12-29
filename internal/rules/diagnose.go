@@ -51,7 +51,7 @@ func firstMatch(t *Target, r *Result) *checks.Diagnosis {
 	rules := []rule{notFound, watchLimit, npmScriptRule, nodeTooOld, portRule, envFileRule, envRule, mongooseUndefinedRule, composeNameRule, patternRules, ipv6Local, refused, dbRules, netRules, dockerRules, infraRules}
 	switch t.Lang {
 	case "python":
-		rules = append(rules, pythonMore, pythonRules)
+		rules = append(rules, pythonSetup, pythonMore, pythonRules)
 	case "node":
 		rules = append(rules, nodeMore, installRule, installOutput, resolveRules, nodeRules)
 	case "go":
@@ -61,9 +61,13 @@ func firstMatch(t *Target, r *Result) *checks.Diagnosis {
 	case "c":
 		rules = append(rules, cRules)
 	case "rust":
-		rules = append(rules, rustRules)
+		rules = append(rules, rustSetup, rustRules)
+	case "ruby":
+		rules = append(rules, rubyRules)
+	case "php":
+		rules = append(rules, phpRules)
 	default: // unknown command: let each language have a look
-		rules = append(rules, pythonMore, pythonRules, nodeMore, installOutput, resolveRules, nodeRules, goMore, goRules, springRules, javaMore, javaRules, rustRules, cRules)
+		rules = append(rules, rubyRules, phpRules, pythonSetup, pythonMore, pythonRules, nodeMore, installOutput, resolveRules, nodeRules, goMore, goRules, springRules, javaMore, javaRules, rustSetup, rustRules, cRules)
 	}
 	rules = append(rules, missingFile, system)
 	for _, f := range rules {
@@ -157,8 +161,15 @@ func notFound(t *Target, r *Result) *checks.Diagnosis {
 		d.Fixes = append(d.Fixes, checks.Fix{Desc: "use " + p + " instead", Safe: true, Apply: func() error { t.Cmd[0] = p; return nil }})
 	} else if n == "make" && runtime.GOOS == "windows" {
 		d.Advise("install it with: winget install ezwinports.make   (Makefiles written for Linux may still need Git Bash)")
-	} else if n == "mvn" || n == "gradle" || n == "java" || n == "go" || n == "node" || n == "gcc" || n == "g++" || n == "rustc" {
+	} else if n == "mvn" || n == "gradle" || n == "java" || n == "go" || n == "node" || n == "gcc" || n == "g++" || n == "rustc" || n == "ruby" || n == "php" || n == "composer" {
 		d.Advise("install %s, then open a new terminal so PATH is refreshed", n)
+	} else if how := ToolInstall(n, runtime.GOOS); how != "" {
+		for _, l := range []struct{ file, tool string }{{"uv.lock", "uv"}, {"poetry.lock", "poetry"}, {"Pipfile", "pipenv"}} {
+			if l.tool == n && checks.Exists(l.file) {
+				d.Check("this project has %s, so it's installed with %s", l.file, n)
+			}
+		}
+		d.Advise("to install it: %s", how)
 	} else if c := closestTool(n); c != "" && checks.Has(c) {
 		// nmp, pyhton, ndoe: a typo for a tool that is installed.
 		d.Check("%s is installed: a typo?", c)
@@ -194,12 +205,12 @@ var commonTools = []string{"npm", "npx", "node", "yarn", "pnpm", "bun", "python"
 var ReadsPort = regexp.MustCompile(`process\.env\.PORT\b|process\.env\[["']PORT["']\]|(?:Getenv|LookupEnv|getenv|environ\.get|get)\(\s*["']PORT["']|environ\[["']PORT["']\]`)
 
 func portRule(t *Target, r *Result) *checks.Diagnosis {
-	if !regexp.MustCompile(`(?i)EADDRINUSE|address already in use|already running on port \d+|port \d+ (is|was) (already )?in use|only one usage of each socket|forbidden by its access permissions|WinError 100(48|13)|EACCES.*:\d+|listen tcp.*(bind|permission)|BindException|port is already allocated`).MatchString(r.Out) {
+	if !regexp.MustCompile(`(?i)EADDRINUSE|address already in use|already running on port \d+|port \d+ (is|was) (already )?in use|only one usage of each socket|forbidden by its access permissions|WinError 100(48|13)|EACCES.*:\d+|listen tcp.*(bind|permission)|BindException|port is already allocated|A server is already running on port`).MatchString(r.Out) {
 		return nil
 	}
 	port := 0
 	for _, re := range []string{`(?i)EADDRINUSE[^\n]*?:(\d{2,5})\b`, `EACCES[^\n]*?:(\d{2,5})\b`, `listen tcp[^\n]*?:(\d{2,5}): bind`, `Bind for [^\s]*?:(\d{2,5}) failed`,
-		`(?i)port (\d{2,5}) (?:is|was)`, `(?i)already running on port (\d{2,5})`, `(?i)in use[^\n]*?:(\d{2,5})\b`, `(?i):(\d{2,5})[^\n]*in use`, `\('[^']*', (\d{2,5})\)`} {
+		`(?i)Failed to listen on \S+?:(\d{2,5}) `, `(?i)port (\d{2,5}) (?:is|was)`, `(?i)already running on port (\d{2,5})`, `(?i)in use[^\n]*?:(\d{2,5})\b`, `(?i):(\d{2,5})[^\n]*in use`, `\('[^']*', (\d{2,5})\)`} {
 		if m := checks.Find(re, r.Out); m != nil {
 			port, _ = strconv.Atoi(m[1])
 			break
@@ -387,6 +398,9 @@ func refused(t *Target, r *Result) *checks.Diagnosis {
 		return nil
 	}
 	m := checks.Find(`(?i)(?:ECONNREFUSED|refused|dial tcp|connect(?:ion)? to|host)[^\n]*?((?:\d{1,3}\.){3}\d{1,3}|localhost|\[?::1\]?):(\d{2,5})`, r.Out)
+	if m == nil { // Laravel: Host: 127.0.0.1, Port: 3306. Ruby: for "127.0.0.1" port 5432
+		m = checks.Find(`(?i)(?:Host: |for ")((?:\d{1,3}\.){3}\d{1,3}|localhost|::1)(?:, Port: |" port )(\d{2,5})`, r.Out)
+	}
 	if m == nil {
 		return &checks.Diagnosis{Cause: "it tried to connect to a server that isn't accepting connections",
 			Advice: []string{"check the host and port in your config, and that the server is running"}}

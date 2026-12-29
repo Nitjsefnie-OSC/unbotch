@@ -60,6 +60,8 @@ func fileTarget(t *rules.Target, args []string) bool {
 		t.Cmd = append([]string{"go", "run", f}, rest...)
 	case "java":
 		t.Cmd = append([]string{"java", f}, rest...)
+	case "ruby", "php":
+		t.Cmd = append([]string{t.Lang, f}, rest...)
 	case "c", "rust":
 		// `unbotch a.c b.c x` compiles a.c and b.c, then passes x to the program.
 		t.Src = []string{f}
@@ -99,6 +101,12 @@ func detectProject(t *rules.Target) error {
 		if len(mains) > 1 {
 			return fmt.Errorf("this project has several programs. Pick one: unbotch go run %s", strings.Join(mains, "  |  "))
 		}
+	}
+	if checks.Exists("artisan") { // before package.json, which only builds its styles
+		return set("php", "php", "artisan", "serve")
+	}
+	if checks.Exists(filepath.Join("bin", "rails")) {
+		return set("ruby", "ruby", "bin/rails", "server")
 	}
 	if checks.Exists("package.json") {
 		p, err := checks.ReadPkg()
@@ -195,7 +203,7 @@ func loneFile() string {
 	var found []string
 	page := checks.Exists("index.html") // its scripts are for the browser
 	for _, n := range checks.FileNames(".") {
-		if l := checks.LangOfExt(n); l == "python" || (l == "node" && !page) || l == "go" || l == "java" || l == "c" || l == "rust" {
+		if l := checks.LangOfExt(n); l == "python" || (l == "node" && !page) || l == "go" || l == "java" || l == "c" || l == "rust" || l == "ruby" || l == "php" {
 			if !strings.HasPrefix(n, "test_") && !strings.Contains(n, ".test.") && !strings.Contains(n, ".config.") && n != "setup.py" && n != "conftest.py" {
 				found = append(found, n)
 			}

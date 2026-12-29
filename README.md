@@ -201,8 +201,10 @@ JavaScript, TypeScript, Go, Java, C, C++ and basic Rust.
 | Python | Yes | Django, FastAPI, Flask; pip, uv, Poetry, Pipenv | From 0.9 |
 | Java, Kotlin | Some | Maven, Gradle, Spring Boot | From 0.9 |
 | C, C++ | Crashes and builds | CMake, a Makefile run target | Not yet |
-| Rust | Basic | Cargo | From 0.9 |
-| Ruby, PHP, .NET, Deno | Not yet | Not yet | Not yet |
+| Rust | Compile errors, a missing linker or OpenSSL, an old Rust | Cargo | From 0.9 |
+| Ruby | Bundler, Rails start-up, common crashes | Not yet | Not yet |
+| PHP | Composer, Laravel start-up, missing extensions | Not yet | Not yet |
+| .NET, Deno | Not yet | Not yet | Not yet |
 
 Services `unbotch up` can start in a container of its own: MongoDB, PostgreSQL, MySQL, Redis,
 RabbitMQ, Kafka, Elasticsearch, NATS, Meilisearch, Memcached and Mailpit (for mail). Anything

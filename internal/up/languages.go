@@ -184,18 +184,3 @@ func movePort(p *plan.UpPart, port int) (how string, apply func()) {
 	}
 	return "", nil
 }
-
-// toolInstall is how to install a Python project tool, as its own documentation says. "" when
-// this isn't one.
-func toolInstall(tool, goos string) string {
-	switch tool {
-	case "uv":
-		if goos == "windows" {
-			return `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
-		}
-		return "curl -LsSf https://astral.sh/uv/install.sh | sh"
-	case "poetry", "pipenv":
-		return "pipx install " + tool
-	}
-	return ""
-}

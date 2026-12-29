@@ -129,6 +129,18 @@ func nodeRules(t *Target, r *Result) *checks.Diagnosis {
 }
 
 func nodeMore(t *Target, r *Result) *checks.Diagnosis {
+	if strings.Contains(r.Out, "Could not find a production build in the '") && !checks.Exists(filepath.Join(".next", "BUILD_ID")) {
+		d := &checks.Diagnosis{Cause: "next start serves a finished build, and there isn't one yet"}
+		d.Check("there's no .next/BUILD_ID here")
+		if p, _ := checks.ReadPkg(); p != nil && p.Scripts["build"] != "" {
+			d.Fixes = []checks.Fix{{Desc: "build it first (" + checks.NpmTool() + " run build), then run again", Does: checks.RunsProject,
+				Apply: func() error { return checks.Loud(checks.NpmTool(), "run", "build") }}}
+		} else {
+			d.Advise("build it first: npx next build")
+		}
+		d.Advise("while you're writing code, use next dev instead: it needs no build")
+		return d
+	}
 	if strings.Contains(r.Out, "ERR_OSSL_EVP_UNSUPPORTED") || strings.Contains(r.Out, "0308010C:digital envelope routines") {
 		d := &checks.Diagnosis{Cause: "an old webpack (often inside react-scripts 4) uses a hash that Node 17 and newer turned off"}
 		if v := NodeVersion(); v != "" {

@@ -15,6 +15,17 @@ What changed in each release of unbotch. The format follows
 - When its port is busy, `unbotch up` can move a Spring Boot, Django, Flask or uvicorn part to
   another one, without its code reading PORT.
 - `unbotch up` says how to install uv, Poetry or Pipenv when a project needs one that's missing.
+- Ruby and PHP errors are explained: gems or Composer packages that aren't installed, the wrong
+  Ruby or PHP version, a missing PHP extension or database driver, Rails migrations that haven't
+  run, a leftover Rails server.pid, Laravel without an APP_KEY or its SQLite file, and the line
+  where a script crashed. `unbotch app.rb` and `unbotch app.php` run a script, and plain `unbotch`
+  starts a Rails or Laravel project.
+- Python: psycopg2 that can't build, a package with no release for this Python, uvicorn given the
+  wrong module (it offers the right one), Flask that can't find the app, an old poetry.lock, and
+  uv, Poetry or Pipenv not installed.
+- Rust: no C linker, openssl-sys without OpenSSL's files, and a Rust too old for a package.
+- `next start` without a build is explained, and it offers to build first. node-gyp without Python
+  says which Python to give it.
 - The website's footer and the README name the author, Vikas Pritam (coldpacket), with a link to
   his site.
 - `unbotch plan` lists a service as `optional`, with why, when the project runs without it: Redis
@@ -28,6 +39,8 @@ What changed in each release of unbotch. The format follows
 
 ### Fixed
 
+- A busy port reported by PHP's server is read as that port, not as part of the time before it.
+- A refused connection from Laravel or Ruby now names the address and the service.
 - Plans of real projects had parts, ports and needs that were wrong: `next dev --turbo` was taken
   for Turborepo, a root script was said to start parts it doesn't, code generators and helpers
   under `internal/` counted as programs, a frontend's address on port 9000 counted as S3, a

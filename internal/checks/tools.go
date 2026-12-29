@@ -105,13 +105,13 @@ func Python() string {
 
 func LangOfExt(f string) string {
 	return map[string]string{".py": "python", ".js": "node", ".mjs": "node", ".cjs": "node", ".ts": "node",
-		".go": "go", ".java": "java", ".c": "c", ".cpp": "c", ".cc": "c", ".cxx": "c", ".rs": "rust"}[strings.ToLower(filepath.Ext(f))]
+		".go": "go", ".java": "java", ".c": "c", ".cpp": "c", ".cc": "c", ".cxx": "c", ".rs": "rust", ".rb": "ruby", ".php": "php"}[strings.ToLower(filepath.Ext(f))]
 }
 
 func LangOfCmd(a []string) string {
 	n := ToolName(a[0])
 	switch {
-	case strings.HasPrefix(n, "python"), n == "py", n == "flask", n == "uvicorn", n == "gunicorn", n == "pytest":
+	case strings.HasPrefix(n, "python"), n == "py", n == "flask", n == "uvicorn", n == "gunicorn", n == "pytest", n == "pip", n == "pip3", n == "uv", n == "poetry", n == "pipenv":
 		return "python"
 	case n == "node", n == "npm", n == "npx", n == "yarn", n == "pnpm", n == "bun", n == "tsx", n == "nodemon":
 		return "node"
@@ -123,6 +123,10 @@ func LangOfCmd(a []string) string {
 		return "c"
 	case n == "cargo", n == "rustc":
 		return "rust"
+	case n == "ruby", n == "bundle", n == "rails", n == "rake", n == "irb", n == "rackup", n == "rspec", n == "gem":
+		return "ruby"
+	case n == "php", n == "composer", n == "artisan", n == "phpunit":
+		return "php"
 	}
 	return ""
 }
