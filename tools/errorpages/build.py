@@ -115,7 +115,7 @@ HEAD = """<!DOCTYPE html>
 FOOT = """</main>
 <footer class="foot">
   <div class="w">
-    <span>MIT licence · v0.6.0</span>
+    <span>MIT licence · v0.7.0</span>
     <a href="{up}#install">Install unbotch</a>
     <a href="https://github.com/pritam-ago/unbotch/issues">Report a missed error</a>
     <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/problems.md">How it was scored</a>

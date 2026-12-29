@@ -7,6 +7,10 @@ What changed in each release of unbotch. The format follows
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-29
+
+`unbotch report` works in CI, for the unbotch GitHub Action.
+
 ### Added
 
 - `unbotch report --github <command>` for GitHub Actions: it writes why the step failed to the
@@ -101,7 +105,8 @@ The first public release.
 - `unbotch up`: starts every part of a project, in order.
 - Windows support: questions in a real console, working colours, Ctrl+C with npm.
 
-[Unreleased]: https://github.com/pritam-ago/unbotch/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/pritam-ago/unbotch/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/pritam-ago/unbotch/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/pritam-ago/unbotch/compare/v0.6.0-beta.1...v0.6.0
 [0.6.0-beta.1]: https://github.com/pritam-ago/unbotch/compare/v0.4.0...v0.6.0-beta.1
 [0.4.0]: https://github.com/pritam-ago/unbotch/releases/tag/v0.4.0
