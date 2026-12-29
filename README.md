@@ -239,4 +239,5 @@ with the error text, and it can become a rule.
 - [Scores](docs/scores/README.md): 30 plans and three runs on real projects, judged
 - [Problems](docs/problems.md): 100 common setup problems, and what unbotch does
 - [Contributing](CONTRIBUTING.md): adding a rule
+- [Code of conduct](CODE_OF_CONDUCT.md)
 - License: MIT

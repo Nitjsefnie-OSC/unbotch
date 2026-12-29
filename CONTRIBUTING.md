@@ -9,6 +9,8 @@ asked about), please [open an issue](https://github.com/pritam-ago/unbotch/issue
 agree on it before you spend the time. Small rules and fixes can go straight to a
 pull request.
 
+Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
+
 Adding a language or framework? [docs/adding-a-language.md](docs/adding-a-language.md)
 lists every piece and where it lives.
 
