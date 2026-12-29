@@ -49,6 +49,10 @@ What changed in each release of unbotch. The format follows
   and leaves pinned Node versions and starting databases to you. `unbotch setup <folder>`
   looks at every repository under a folder. `--yes` installs without asking; `--dry-run`
   only shows the commands.
+- `unbotch services` lists the containers `unbotch up` made, for every project: image, running
+  or not, the address it's on and the volume its data is in. `unbotch services logs <name>`
+  shows the last lines of one's log, and `stop` and `start` take names (or a part of one). It
+  never removes a container or volume, and says how to.
 
 ### Fixed
 

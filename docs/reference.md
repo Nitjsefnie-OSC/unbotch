@@ -15,6 +15,7 @@ Everything unbotch does, in detail. The [README](../README.md) is the short vers
     unbotch plan [folder]       how to run this project, worked out from its files
     unbotch init [folder]       write that as RUN.md
     unbotch up [part]           start the project's Node and Go parts, in order
+    unbotch services            the containers unbotch up made: list, logs, stop, start
     unbotch report app.py       run it once and write unbotch-report.md to share
 
     -y   apply safe fixes without asking
@@ -185,6 +186,25 @@ build, test, run, ready.
   pipe each child watches, plus Linux's parent-death signal).
 
 `unbotch up api` starts one part; `unbotch up -n` prints the steps and runs nothing.
+
+## services
+
+The containers `unbotch up` made stay after it ends (stopped, with their data),
+so the next run can use them again. `unbotch services` shows them, for every
+project, from Docker's `made-by=unbotch` label:
+
+    CONTAINER               IMAGE        STATE    ADDRESS         DATA IN
+    unbotch-shop-memcached  memcached:1  exited   -               -
+    unbotch-shop-redis      redis:7      running  127.0.0.1:6390  unbotch-shop-redis-data
+
+- `unbotch services logs <name>` prints the last 50 lines of its log (`-n 200`
+  for more).
+- `unbotch services stop` stops every one that's running; `stop <name>...` only
+  those. `unbotch services start <name>` starts one again, with its data.
+- A name can be a part of the container's name, like `redis`, when it matches
+  only one. When it matches more, nothing is done and the matches are listed.
+- It never removes a container or a volume. It gives the `docker rm` and
+  `docker volume rm` commands, and says the second deletes the data.
 
 ## report
 `unbotch report` runs the program once, fixes nothing, and writes
