@@ -139,6 +139,8 @@ What changed in each release of unbotch. The format follows
 - Website home page: `unbotch doctor` and `unbotch explain` (with `--learn`) with real output,
   the seven new services `up` can start, and `unbotch services` in the command list, each
   marked as coming in the next release.
+- Website: `unbotch setup` in the command list, the starters score beside the other scores, and
+  a page for it built from docs/scores/starters.md.
 
 ## [0.7.0] - 2026-12-29
 

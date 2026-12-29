@@ -443,3 +443,7 @@ body > .w, body > main, body > footer { width: 100%; }
 }
 .card .term pre { white-space: pre; overflow-wrap: normal; overflow-x: auto; }
 @media (max-width: 640px) { .card .term pre { font-size: 12px; } .pair-h { font-size: 22px; } }
+.panel .sub { font-size: 14px; font-weight: 600; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--ink); }
+.panel .sub + .chart { margin-top: 4px; }
+.chart .bar.seen i { background: var(--soft); }
+.nxs .lab { white-space: nowrap; }

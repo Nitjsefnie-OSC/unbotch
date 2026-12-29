@@ -12,6 +12,8 @@ DOCS = [
          desc="The 100 common setup and run problems unbotch is scored on, with each one's error text, where it was seen, and what unbotch can do."),
     dict(src="docs/scores/scan-scores.md", out="projects", title="The 30 projects",
          desc="How well unbotch plan reads public projects it had never seen, project by project, and how each plan was judged."),
+    dict(src="docs/scores/starters.md", out="starters", title="Starters",
+         desc="unbotch on projects just made with a starter command (Vite, Next.js, Angular, Flask, Spring Boot and more), run the way a beginner would, before and after."),
     dict(src="docs/reference.md", out="docs", title="Reference",
          desc="Everything unbotch does, in detail: every command, option and what it looks at."),
     dict(src="docs/how-it-works.md", out="how-it-works", title="How unbotch works",
