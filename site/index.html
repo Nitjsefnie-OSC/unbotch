@@ -22,7 +22,7 @@
 <meta name="twitter:image" content="https://pritam-ago.github.io/unbotch/og-2026-12-29.png">
 <link rel="preload" href="fonts/schibsted-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jetbrains-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header class="w top">
@@ -124,7 +124,7 @@ server: there's no .env, only .env.example. Create .env from it? [y/N] y
 </section>
 
 <section class="sec w" id="install" aria-labelledby="install-h">
-  <h2 id="install-h">Install it.</h2>
+  <div class="hrow"><h2 id="install-h">Install it.</h2><p class="hmeta"><span>v0.7.0</span><a href="https://github.com/pritam-ago/unbotch/releases/latest">Release notes and checksums</a></p></div>
   <table class="ways">
     <tr><th scope="row">Homebrew<small>macOS, Linux</small></th><td><pre tabindex="0"><code>brew install pritam-ago/tap/unbotch</code></pre></td><td class="c"><button type="button" class="copy" data-copy hidden>Copy<span class="vh"> the Homebrew command</span></button></td></tr>
     <tr><th scope="row">Script<small>checks the checksum</small></th><td><pre tabindex="0"><code>curl -fsSL https://raw.githubusercontent.com/pritam-ago/unbotch/main/install.sh | sh</code></pre></td><td class="c"><button type="button" class="copy" data-copy hidden>Copy<span class="vh"> the install script command</span></button></td></tr>
@@ -140,8 +140,8 @@ scoop install unbotch/unbotch</code></pre></td><td class="c"><button type="butto
     <a data-dl="linux-amd64" href="https://github.com/pritam-ago/unbotch/releases/latest/download/unbotch-linux-amd64.tar.gz">Linux</a>
     <a data-dl="linux-arm64" href="https://github.com/pritam-ago/unbotch/releases/latest/download/unbotch-linux-arm64.tar.gz">Linux on ARM</a>
   </p>
-  <p class="dl">They aren't signed yet, so Windows and macOS may warn you. <a href="https://github.com/pritam-ago/unbotch#steps-for-each-system">Steps for each system</a> <a href="https://github.com/pritam-ago/unbotch/releases/latest">Release notes and checksums</a></p>
-  <h3 class="mini">Then</h3>
+  <p class="dl">They aren't signed yet, so Windows and macOS may warn you. <a href="https://github.com/pritam-ago/unbotch#steps-for-each-system">Steps for each system</a></p>
+  <h3 class="mini">the main commands</h3>
   <dl class="then">
     <dt><code>unbotch app.py</code></dt><dd>run it; if it fails, diagnose, fix, run again</dd>
     <dt><code>unbotch up</code></dt><dd>start every Node and Go part, in order</dd>
@@ -170,6 +170,7 @@ At app/settings.py:4: DATABASE_URL = os.environ["DATABASE_URL"]
 <span class="d">-</span> checked: it isn't in a .env file here either
 <span class="d">-</span> try: run it like this: unbotch DATABASE_URL=value python3 app/settings.py
 <span class="d">▸ Command, system and the last 6 lines of output</span></pre>
+    <p class="cap low"><a href="https://github.com/pritam-ago/unbotch-action">How the action works</a><span>unbotch 0.7.0 on Linux · the job summary shown as plain text</span></p>
   </div>
 </section>
 <section class="w ci-use" aria-label="Add the step">
@@ -193,6 +194,6 @@ At app/settings.py:4: DATABASE_URL = os.environ["DATABASE_URL"]
   </div>
 </footer>
 <p class="vh" id="copied" aria-live="polite"></p>
-<script src="sections.js?v=3"></script>
+<script src="sections.js?v=4"></script>
 </body>
 </html>
