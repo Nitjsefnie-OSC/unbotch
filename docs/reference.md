@@ -139,7 +139,8 @@ build, test, run, ready.
   down, and their one-time helpers; with a port variable for this run when a new
   container must be on another port); an installed Windows service (it shows the
   admin command, and waits); or a new container for MongoDB, PostgreSQL, MySQL,
-  Redis, RabbitMQ, Kafka (one KRaft node that tells clients the app's port),
+  Redis (PostgreSQL from pgvector/pgvector when the project uses pgvector), RabbitMQ,
+  Kafka (one KRaft node that tells clients the app's port),
   Elasticsearch (single node, security off), NATS (with JetStream), Meilisearch,
   Memcached or Mailpit, named unbotch-<project>-<service>, on 127.0.0.1 only, its
   data in a named volume labelled made-by=unbotch (Memcached and Mailpit keep
