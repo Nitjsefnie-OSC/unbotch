@@ -14,6 +14,10 @@ What changed in each release of unbotch. The format follows
   updated lock file.
 - `unbotch report` no longer hides a package and its version, like `ms@2.1.3`, as if it were an
   email address. Real email addresses are still taken out.
+- Advice a program gives in quotes after "run", "try" or "use", like Prisma's
+  `Please run "prisma generate"` or pnpm's `use "pnpm install --no-frozen-lockfile"`, is now
+  passed on. The pattern that reads it never matched before. npm's `Run "npm help ci"` and other
+  help commands are left out.
 
 ### Docs and website
 

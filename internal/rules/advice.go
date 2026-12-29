@@ -13,7 +13,9 @@ var adviceTools = map[string]bool{"docker": true, "docker-compose": true, "podma
 	"pip": true, "prisma": true, "mvn": true, "gradle": true, "cargo": true, "brew": true, "createdb": true, "redis-server": true,
 	"mongod": true, "pg_ctl": true}
 
-var suggested = regexp.MustCompile("`([^`\n]{3,80})`|(?i)\b(?:run|try|use|start it with|start one with)[: ]+['\"]([^'\"\n]{3,80})['\"]")
+// A command in backticks, or quoted after run, try or use. The second half is a raw string so
+// that \b is a word boundary (in a "..." string it was a backspace, and never matched).
+var suggested = regexp.MustCompile("`([^`\n]{3,80})`|" + `(?i)\b(?:run|try|use|start it with|start one with)[: ]+['"]([^'"\n]{3,80})['"]`)
 
 // programSuggests finds commands the program's own output tells you to run, like
 // "Is MongoDB running? `docker compose up -d` starts one locally."
@@ -25,7 +27,9 @@ func programSuggests(out string) []string {
 	for _, m := range suggested.FindAllStringSubmatch(out, -1) {
 		c := strings.TrimSpace(m[1] + m[2])
 		c = strings.TrimPrefix(c, "$ ")
-		if f := strings.Fields(c); len(f) > 1 && adviceTools[f[0]] && !checks.Contains(cmds, c) {
+		// npm ends every usage error with Run "npm help ci" for more info: that's not a way out.
+		if f := strings.Fields(c); len(f) > 1 && adviceTools[f[0]] && !checks.Contains(f, "help") && !checks.Contains(f, "--help") &&
+			!checks.Contains(cmds, c) {
 			cmds = append(cmds, c)
 		}
 	}
