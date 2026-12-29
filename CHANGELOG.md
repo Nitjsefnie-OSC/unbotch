@@ -9,6 +9,10 @@ What changed in each release of unbotch. The format follows
 
 ### Added
 
+- Spring Boot's `Failed to configure a DataSource: 'url' attribute is not specified` is
+  explained: it names the JDBC driver in the build and gives the spring.datasource.url line for
+  it. When a profile's settings (like application-dev.properties) have the URL and no profile is
+  active, it offers to run with SPRING_PROFILES_ACTIVE set to it, for this run only.
 - `unbotch doctor` checks the machine, with no project needed: git, Node.js and npm, Python
   with pip and venv, Java and javac, Go, whether Docker is running, PATH folders with tools in
   them that aren't on PATH, and which program holds ports 3000, 5173, 5432, 8000 and 8080.
