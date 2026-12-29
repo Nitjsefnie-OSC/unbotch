@@ -44,6 +44,29 @@ func readyCommands(kind string, port int) [][]string {
 		return [][]string{{"mysqladmin", "ping", "-h", "127.0.0.1", "-P", p, "--silent"}, {"mariadb-admin", "ping", "-h", "127.0.0.1", "-P", p, "--silent"}}
 	case "redis":
 		return [][]string{{"redis-cli", "-p", p, "ping"}, {"valkey-cli", "-p", p, "ping"}}
+	case "rabbitmq":
+		return [][]string{{"rabbitmq-diagnostics", "-q", "check_port_listener", p}}
+	case "kafka":
+		// Only unbotch's own container, on its inside listener: a compose file's Kafka may tell the
+		// tool to come back on an address that only works from outside, so there the port is asked.
+		if port != kafkaInside {
+			return nil
+		}
+		return [][]string{{"timeout", "10", "/opt/kafka/bin/kafka-broker-api-versions.sh", "--bootstrap-server", "localhost:" + p}}
+	case "elasticsearch":
+		return [][]string{{"curl", "-fs", "http://127.0.0.1:" + p + "/_cluster/health?wait_for_status=yellow&timeout=1s"}}
+	case "meilisearch":
+		return [][]string{{"curl", "-fs", "http://127.0.0.1:" + p + "/health"}}
+	}
+	return nil
+}
+
+// execUser is who the ready and login commands run as inside the container. RabbitMQ's tools,
+// run as root before the server has started, make its .erlang.cookie as root, and the server
+// (user rabbitmq) can't read it then: it stops with eacces.
+func execUser(kind string) []string {
+	if kind == "rabbitmq" {
+		return []string{"-u", "rabbitmq"}
 	}
 	return nil
 }
@@ -85,4 +108,4 @@ func askInside(env []string, id string, cmds [][]string, extra ...string) (ok, k
 }
 
 // loginRefused says whether a failed login check failed on the login details themselves.
-var loginRefused = regexp.MustCompile(`(?i)authentication failed|password authentication failed|access denied|WRONGPASS|NOAUTH|invalid username|invalid password|AuthenticationFailed|login failed|bad auth`)
+var loginRefused = regexp.MustCompile(`(?i)authentication failed|failed to authenticate|password authentication failed|access denied|WRONGPASS|NOAUTH|invalid username|invalid password|AuthenticationFailed|login failed|bad auth`)

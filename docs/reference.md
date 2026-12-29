@@ -129,9 +129,13 @@ build, test, run, ready.
   service that will start: what the app needs, what those depend on, all the way
   down, and their one-time helpers; with a port variable for this run when a new
   container must be on another port); an installed Windows service (it shows the
-  admin command, and waits); or a new container for MongoDB, PostgreSQL, MySQL or
-  Redis, named unbotch-<project>-<service>, on 127.0.0.1 only, its data in a
-  named volume labelled made-by=unbotch, login details from .env passed by name
+  admin command, and waits); or a new container for MongoDB, PostgreSQL, MySQL,
+  Redis, RabbitMQ, Kafka (one KRaft node that tells clients the app's port),
+  Elasticsearch (single node, security off), NATS (with JetStream), Meilisearch,
+  Memcached or Mailpit, named unbotch-<project>-<service>, on 127.0.0.1 only, its
+  data in a named volume labelled made-by=unbotch (Memcached and Mailpit keep
+  none, so they get none), Mailpit's inbox on 8025 and RabbitMQ's management page
+  on 15672 when those ports are free, login details from .env passed by name
   (never in a command line), and reused next time.
 - **Existing containers.** Compose runs with `--no-recreate`: a container that
   exists is started as it is, never replaced. Before asking, unbotch looks at

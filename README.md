@@ -202,8 +202,9 @@ JavaScript, TypeScript, Go, Java, C, C++ and basic Rust.
 | Rust | Basic | Cargo | Not yet |
 | Ruby, PHP, .NET, Deno | Not yet | Not yet | Not yet |
 
-Services `unbotch up` can start: MongoDB, PostgreSQL, MySQL, Redis, and what a compose file
-lists. Want one of the "not yet"s? [Adding a language](docs/adding-a-language.md) lists the
+Services `unbotch up` can start in a container of its own: MongoDB, PostgreSQL, MySQL, Redis,
+RabbitMQ, Kafka, Elasticsearch, NATS, Meilisearch, Memcached and Mailpit (for mail). Anything
+else, from the project's compose file. Want one of the "not yet"s? [Adding a language](docs/adding-a-language.md) lists the
 pieces, and the [issues labelled by language](https://github.com/pritam-ago/unbotch/issues?q=is%3Aopen+label%3Atracking)
 say what's being worked on.
 
@@ -222,7 +223,7 @@ on purpose: of 62 it worked on, it fixed or explained 59, and was wrong once. Of
 
 - Start a service without asking. `unbotch up`
   offers to start what a project needs: with the project's compose file, or a
-  new container for MongoDB, PostgreSQL, MySQL or Redis. The question names
+  new container for one of the services above. The question names
   everything that will start, including what those depend on. Ctrl+C at any
   moment, even while they start, stops what it started.
 - Replace or remove a container or volume. A container that exists but can't

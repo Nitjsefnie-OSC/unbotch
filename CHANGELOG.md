@@ -28,6 +28,16 @@ What changed in each release of unbotch. The format follows
 - A failed native build (node-gyp) says whether Python, make and a C++ compiler are installed,
   and when they are, that the package's own code didn't build on this Node. It and pnpm's peer
   clash are explained inside a setup script or `npm rebuild` too, not only in an install.
+- `unbotch up` can start seven more services in a container of its own, when the project has no
+  compose file for them: RabbitMQ (its data kept under a fixed host name, the app's login and
+  vhost from its amqp:// URL, checked once it's up), Kafka (one KRaft node, no ZooKeeper, that
+  tells clients the app's own port), Elasticsearch (single node, security off, 512 MB heap),
+  NATS (with JetStream), Meilisearch, Memcached and Mailpit. Mailpit's inbox and RabbitMQ's
+  management page are published on their usual ports when those are free, and their address is
+  shown. Memcached and Mailpit keep no data, so they get no volume. `unbotch plan` also knows
+  more of their client packages: meilisearch, memjs and amqp-connection-manager (Node),
+  elasticsearch, meilisearch, pymemcache and aio-pika (Python), and the Elasticsearch,
+  Meilisearch and memcache modules (Go).
 
 ### Fixed
 

@@ -522,7 +522,8 @@ func (s svcStart) startContainer(root string) {
 		}
 		if strings.HasPrefix(inspectState(s.container), "running") {
 			term.Say(term.Dim("services: " + s.container + " is already running"))
-			s.waitReady(s.container, s.container, s.needs[0].Service, s.port, s.target, s.secretEnv)
+			s.waitReady(s.container, s.container, s.needs[0].Service, s.port, s.inPort(), s.secretEnv)
+			s.sayPage()
 			return
 		}
 		if !s.run.begin(startedSvc{container: s.container}) {
@@ -536,7 +537,8 @@ func (s svcStart) startContainer(root string) {
 			return
 		}
 	default:
-		if l, err := docker(nil, "volume", "inspect", "-f", `{{index .Labels "made-by"}}`, s.volume); err == nil && strings.TrimSpace(l) != "unbotch" {
+		if s.volume == "" { // it keeps no data
+		} else if l, err := docker(nil, "volume", "inspect", "-f", `{{index .Labels "made-by"}}`, s.volume); err == nil && strings.TrimSpace(l) != "unbotch" {
 			term.Say(term.Yellow("services: ") + fmt.Sprintf("a volume named %s already exists, and unbotch didn't make it: unbotch won't put a database in it. Start %s yourself, on port %d.", s.volume, s.labels(), s.port))
 			return
 		} else if err != nil {
@@ -556,7 +558,25 @@ func (s svcStart) startContainer(root string) {
 			return
 		}
 	}
-	s.waitReady(s.container, s.container, s.needs[0].Service, s.port, s.target, s.secretEnv)
+	s.waitReady(s.container, s.container, s.needs[0].Service, s.port, s.inPort(), s.secretEnv)
+	s.sayPage()
+}
+
+// inPort is where a ready check asks inside the container: the service's own port, or for
+// Kafka the listener that answers inside it.
+func (s svcStart) inPort() int {
+	if s.needs[0].Service == "kafka" {
+		return kafkaInside
+	}
+	return s.target
+}
+
+// sayPage gives the address of the web page a started service serves, like Mailpit's inbox,
+// when its port is published.
+func (s svcStart) sayPage() {
+	if s.ui > 0 && strings.HasPrefix(inspectState(s.container), "running") && checks.ContainsInt(hostPorts(s.container, s.ui), s.ui) {
+		term.Say(term.Dim(fmt.Sprintf("services: %s: http://127.0.0.1:%d", s.uiName, s.ui)))
+	}
 }
 
 // scrub takes login values out of text.
@@ -616,6 +636,12 @@ func loginCommands(kind string, login []string) (env []string, cmds [][]string) 
 		for _, c := range []string{"mysql", "mariadb"} {
 			cmds = append(cmds, []string{"sh", "-c", `MYSQL_PWD="$UNBOTCH_LOGIN_PASS" ` + c + ` -h 127.0.0.1 -u "$UNBOTCH_LOGIN_USER" -e "select 1"`})
 		}
+	case "rabbitmq":
+		user, pass = val("RABBITMQ_DEFAULT_USER"), val("RABBITMQ_DEFAULT_PASS")
+		if pass == "" {
+			return nil, nil
+		}
+		cmds = [][]string{{"sh", "-c", `rabbitmqctl -q authenticate_user "$UNBOTCH_LOGIN_USER" "$UNBOTCH_LOGIN_PASS"`}}
 	case "redis":
 		pass = val("REDIS_PASSWORD")
 		if pass == "" {
@@ -653,7 +679,7 @@ func (s svcStart) waitReady(label, id, kind string, port, inPort int, login []st
 		case health == "starting" || health == "unhealthy":
 		case state == "running" && readyCommands(kind, inPort) != nil && noTool == "":
 			var known bool
-			if ok, known, _ = askInside(nil, id, readyCommands(kind, inPort)); !known {
+			if ok, known, _ = askInside(nil, id, readyCommands(kind, inPort), execUser(kind)...); !known {
 				noTool = toolNames(readyCommands(kind, inPort))
 				continue // the port, then, at once
 			}
@@ -698,7 +724,7 @@ func (s svcStart) waitReady(label, id, kind string, port, inPort int, login []st
 		var said string
 		// A few tries: some images restart once after setting up their first user.
 		for try := 0; try < loginTries; try++ {
-			if ok, known, said = askInside(env, id, cmds, "-e", "UNBOTCH_LOGIN_USER", "-e", "UNBOTCH_LOGIN_PASS"); ok || !known {
+			if ok, known, said = askInside(env, id, cmds, append(execUser(kind), "-e", "UNBOTCH_LOGIN_USER", "-e", "UNBOTCH_LOGIN_PASS")...); ok || !known {
 				break
 			}
 			select {
