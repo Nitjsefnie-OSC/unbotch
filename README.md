@@ -167,6 +167,7 @@ Status: early. The latest release is 0.7.0: [release notes and checksums](https:
     unbotch init                write that plan as RUN.md
     unbotch report app.py       write unbotch-report.md to share, secrets removed
     unbotch doctor              check this machine: runtimes, PATH, Docker, busy ports
+    unbotch explain "error..."  what an error means, with no program to run
 
 `-y` applies safe fixes without asking; `-n` only diagnoses.
 

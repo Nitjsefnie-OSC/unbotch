@@ -34,7 +34,7 @@
     <p class="kicker"><a href="../">unbotch</a> · from <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/reference.md">docs/reference.md</a></p>
     <h1>Reference</h1>
   </header>
-  <nav class="toc" aria-label="On this page"><span class="lab">on this page</span><a href="#use">Use</a><a href="#what-it-fixes-itself">What it fixes itself</a><a href="#what-it-asks-about-first-even-with--y">What it asks about first, even with -y</a><a href="#what-it-explains-for-you-to-fix">What it explains, for you to fix</a><a href="#while-a-program-keeps-running">While a program keeps running</a><a href="#plan-and-init">plan and init</a><a href="#up">up</a><a href="#report">report</a><a href="#doctor">doctor</a><a href="#what-it-cant-do">What it can&#x27;t do</a><a href="#good-to-know">Good to know</a><a href="#build-and-test">Build and test</a><a href="#adding-a-rule">Adding a rule</a><a href="#how-it-looks">How it looks</a></nav>
+  <nav class="toc" aria-label="On this page"><span class="lab">on this page</span><a href="#use">Use</a><a href="#what-it-fixes-itself">What it fixes itself</a><a href="#what-it-asks-about-first-even-with--y">What it asks about first, even with -y</a><a href="#what-it-explains-for-you-to-fix">What it explains, for you to fix</a><a href="#while-a-program-keeps-running">While a program keeps running</a><a href="#plan-and-init">plan and init</a><a href="#up">up</a><a href="#report">report</a><a href="#doctor">doctor</a><a href="#explain">explain</a><a href="#what-it-cant-do">What it can&#x27;t do</a><a href="#good-to-know">Good to know</a><a href="#build-and-test">Build and test</a><a href="#adding-a-rule">Adding a rule</a><a href="#how-it-looks">How it looks</a></nav>
   <div class="doc-b">
 <p>Everything unbotch does, in detail. The <a href="https://github.com/pritam-ago/unbotch">README</a> is the short version.</p>
 <h2 id="use">Use</h2>
@@ -44,6 +44,7 @@ unbotch npm run dev         any command
 unbotch PORT=3000 go run .  bash-style variables, on Windows too
 unbotch port 8080           what is blocking this port?
 unbotch doctor              check this machine, no project needed
+unbotch explain &quot;error...&quot;  what an error means, with nothing to run
 unbotch plan [folder]       how to run this project, worked out from its files
 unbotch init [folder]       write that as RUN.md
 unbotch up [part]           start the project&#x27;s Node and Go parts, in order
@@ -81,6 +82,13 @@ unbotch report app.py       run it once and write unbotch-report.md to share
 <p><code>unbotch doctor</code> checks the machine itself, with no project needed, the way you&#x27;d check a new laptop or a classroom computer. It only looks: it never installs, starts or stops anything.</p>
 <ul><li><strong>Tools:</strong> git, Node.js and npm, Python with pip and venv, Java and javac, Go, and whether Docker is running. Each gets its version and where it is.</li><li><strong>What it calls broken:</strong> a tool that is installed but can&#x27;t work. The python that is only Windows&#x27; Microsoft Store shortcut, Python without pip or venv (Debian and Ubuntu leave both out), java and javac from two different installs, JAVA_HOME pointing at a folder with no Java, npm missing beside Node, or a user that isn&#x27;t allowed to use Docker.</li><li><strong>What it warns about:</strong> python3 with no python command, python being Python 2, two Pythons on PATH, a JRE without javac, Node older than 18, Docker installed but not running, and a tool installed in its usual folder (like C:\Program Files\nodejs or /usr/local/go/bin) that isn&#x27;t on PATH.</li><li><strong>PATH:</strong> folders that have tools in them but aren&#x27;t on PATH, so whatever was installed there seems to vanish: Go&#x27;s bin (go install), npm&#x27;s global folder (npm install -g), pip&#x27;s user folder and ~/.local/bin, Homebrew&#x27;s /opt/homebrew/bin, and ~/.cargo/bin.</li><li><strong>Ports:</strong> 3000, 5173, 5432, 8000 and 8080, and which program holds each one that&#x27;s taken.</li></ul>
 <p>Each problem has its fix under it, for you to run. A tool that isn&#x27;t installed isn&#x27;t a problem: you may not need it. It exits 1 when something installed is broken, and 0 otherwise. <code>unbotch doctor --json</code> prints the same as JSON, for scripts.</p>
+<h2 id="explain">explain</h2>
+<p><code>unbotch explain</code> says what an error means when there&#x27;s no program for unbotch to run: an error from a tutorial, a CI log, or a friend&#x27;s screenshot typed out. Give it the text in any of three ways:</p>
+<pre class="code" tabindex="0"><code>unbotch explain &quot;Error: listen EADDRINUSE: address already in use :::3000&quot;
+npm run dev 2&gt;&amp;1 | unbotch explain
+unbotch explain build.log</code></pre>
+<p>With no argument and nothing piped in, it asks you to paste the error. It reads the end of a long log, where the error is.</p>
+<p>It uses the same rules as a real run, so the checks look at this machine and this folder: run it in the project where the error happened when you can. When a rule knows a fix, explain names it but doesn&#x27;t apply it; run the command through unbotch to get it. When the error has a page on the site, it links to it, and when no rule knows the error but a page does, it gives the page&#x27;s cause and fix. When nothing knows it, it says so and doesn&#x27;t guess. It exits 0 when it knew the error, 1 when it didn&#x27;t, and 2 when there was no text.</p>
 <h2 id="what-it-cant-do">What it can&#x27;t do</h2>
 <ul><li>Notice a wrong answer. If the program exits normally, unbotch stays quiet.</li><li>Edit your source code. It never does.</li><li>Recognise every error. When it doesn&#x27;t know, it says so.</li></ul>
 <h2 id="good-to-know">Good to know</h2>
