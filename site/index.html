@@ -35,7 +35,7 @@
 <main>
 <section class="hero w" aria-labelledby="hero-h">
   <div class="hero-l">
-    <p class="rel"><a href="#report"><b>v0.7.0</b> It explains failed CI steps now →</a></p>
+    <p class="rel"><a href="https://github.com/pritam-ago/unbotch/releases/latest"><b>v0.8.0</b> It says when it isn't sure →</a></p>
     <h1 id="hero-h"><span>Your project broke.</span> <span>unbotch finds out <em>why.</em></span></h1>
     <p class="lede">It reads the error, checks your machine, fixes the setup and runs it again. No LLM inside, and nothing leaves your machine. For macOS, Linux and Windows.</p>
     <div class="get">
@@ -54,7 +54,7 @@
       <tr><th scope="row">Held back, scored before any rule for them<small>fixed or explained · wrong 3 times</small></th><td><div class="bar"><i style="width:46.4%"></i></div></td><td class="v"><b>13</b> of 28</td></tr>
       <tr><th scope="row">Public projects it hadn't seen<small>run plan fully right · 30 is few: 27% to 61%</small></th><td><div class="bar"><i style="width:43.3%"></i></div></td><td class="v"><b>13</b> of 30</td></tr>
     </table>
-    <p class="sub">And one set it was fixed for <span class="nx">next release</span></p>
+    <p class="sub">And one set it was fixed for</p>
     <table class="chart">
       <tr><th scope="row">Projects just made with a starter<small>run with a plain unbotch · was 7</small></th><td><div class="bar seen"><i style="width:91.3%"></i></div></td><td class="v"><b>21</b> of 23</td></tr>
     </table>
@@ -65,7 +65,7 @@
 <section class="strip" aria-label="What it covers">
   <div class="w">
     <p><span class="lab">reads errors from</span> JavaScript <i>·</i> TypeScript <i>·</i> Python <i>·</i> Go <i>·</i> Java <i>·</i> C, C++ <i>·</i> Rust</p>
-    <p><span class="lab">starts</span> MongoDB <i>·</i> PostgreSQL <i>·</i> MySQL <i>·</i> Redis <i>·</i> Compose files <span class="nxs"><span class="lab">next release</span>RabbitMQ <i>·</i> Kafka <i>·</i> Elasticsearch <i>·</i> NATS <i>·</i> Meilisearch <i>·</i> Memcached <i>·</i> Mailpit</span></p>
+    <p><span class="lab">starts</span> MongoDB <i>·</i> PostgreSQL <i>·</i> MySQL <i>·</i> Redis <i>·</i> Compose files <span class="nxs"><span class="lab">new</span>RabbitMQ <i>·</i> Kafka <i>·</i> Elasticsearch <i>·</i> NATS <i>·</i> Meilisearch <i>·</i> Memcached <i>·</i> Mailpit</span></p>
   </div>
 </section>
 
@@ -190,7 +190,7 @@ At app/settings.py:4: DATABASE_URL = os.environ["DATABASE_URL"]
       <div class="row-l">
         <h3 class="tt"><span>unbotch</span> doctor</h3>
         <p>Checks the machine: git, Node.js, Python, Java, Go, whether Docker is running, PATH and the usual ports. It names what's broken with the fix, and changes nothing.</p>
-        <p class="inst"><span class="lab">new</span> in the next release · <code>--json</code> for scripts</p>
+        <p class="inst"><span class="lab">new</span> in 0.8.0 · <code>--json</code> for scripts</p>
       </div>
       <div class="term" aria-label="Real output: unbotch doctor">
         <p class="cap"><span>~ $ unbotch doctor</span><span>real output · Linux</span></p>
@@ -212,7 +212,7 @@ Nothing installed is broken, but 1 thing is worth a look.</pre>
       <div class="row-l">
         <h3 class="tt"><span>unbotch</span> explain</h3>
         <p>Says what an error means without running anything. Paste the text, pipe a log in (<code>npm run dev 2&gt;&amp;1 | unbotch explain</code>) or name a log file. It uses the same rules as a real run and links the error's page.</p>
-        <p class="inst"><span class="lab">new</span> in the next release · <code>--learn</code> explains each new word</p>
+        <p class="inst"><span class="lab">new</span> in 0.8.0 · <code>--learn</code> explains each new word</p>
       </div>
       <div class="term" aria-label="Real output: unbotch explain">
         <p class="cap"><span>~ $ unbotch explain --learn "EADDRINUSE …"</span><span>real output</span></p>
@@ -262,7 +262,7 @@ taken, but it's free on this machine now
 </section>
 
 <section class="sec w" id="install" aria-labelledby="install-h">
-  <div class="hrow"><h2 id="install-h">Install it.</h2><p class="hmeta"><span>v0.7.0</span><a href="https://github.com/pritam-ago/unbotch/releases/latest">Release notes and checksums</a></p></div>
+  <div class="hrow"><h2 id="install-h">Install it.</h2><p class="hmeta"><span>v0.8.0</span><a href="https://github.com/pritam-ago/unbotch/releases/latest">Release notes and checksums</a></p></div>
   <table class="ways">
     <tr><th scope="row">Homebrew<small>macOS, Linux</small></th><td><pre tabindex="0"><code>brew install pritam-ago/tap/unbotch</code></pre></td><td class="c"><button type="button" class="copy" data-copy hidden>Copy<span class="vh"> the Homebrew command</span></button></td></tr>
     <tr><th scope="row">Script<small>checks the checksum</small></th><td><pre tabindex="0"><code>curl -fsSL https://raw.githubusercontent.com/pritam-ago/unbotch/main/install.sh | sh</code></pre></td><td class="c"><button type="button" class="copy" data-copy hidden>Copy<span class="vh"> the install script command</span></button></td></tr>
@@ -285,18 +285,18 @@ scoop install unbotch/unbotch</code></pre></td><td class="c"><button type="butto
     <dt><code>unbotch up</code></dt><dd>start every Node and Go part, in order</dd>
     <dt><code>unbotch plan</code></dt><dd>how to run this project, from its files</dd>
     <dt><code>unbotch -n app.py</code></dt><dd>only diagnose</dd>
-    <dt><code>unbotch setup</code></dt><dd>install what this project needs and this machine lacks (experimental) <span class="nx">next release</span></dd>
-    <dt><code>unbotch doctor</code></dt><dd>check this machine, no project needed <span class="nx">next release</span></dd>
-    <dt><code>unbotch explain "…"</code></dt><dd>what an error means, with nothing to run <span class="nx">next release</span></dd>
-    <dt><code>unbotch services</code></dt><dd>list, stop and start the containers <code>up</code> made <span class="nx">next release</span></dd>
-    <dt><code>--learn</code></dt><dd>beginner mode: a plain line for each new word <span class="nx">next release</span></dd>
+    <dt><code>unbotch setup</code></dt><dd>install what this project needs and this machine lacks (experimental)</dd>
+    <dt><code>unbotch doctor</code></dt><dd>check this machine, no project needed</dd>
+    <dt><code>unbotch explain "…"</code></dt><dd>what an error means, with nothing to run</dd>
+    <dt><code>unbotch services</code></dt><dd>list, stop and start the containers <code>up</code> made</dd>
+    <dt><code>--learn</code></dt><dd>beginner mode: a plain line for each new word</dd>
   </dl>
 </section>
 </main>
 
 <footer class="foot">
   <div class="w">
-    <span>MIT licence · v0.7.0</span>
+    <span>MIT licence · v0.8.0</span>
     <a href="errors/">Errors it knows</a>
     <a href="https://github.com/pritam-ago/unbotch/issues">Report a missed error</a>
     <a href="limits/">What it can't do yet</a>
