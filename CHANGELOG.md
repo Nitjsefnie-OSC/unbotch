@@ -7,6 +7,12 @@ What changed in each release of unbotch. The format follows
 
 ## [Unreleased]
 
+### Docs and website
+
+- "Use it in CI" in the README and on the website: the
+  [unbotch GitHub Action](https://github.com/marketplace/actions/unbotch), with a step to copy.
+- winget manifests for 0.7.0 in `packaging/winget`.
+
 ## [0.7.0] - 2026-12-29
 
 `unbotch report` works in CI, for the unbotch GitHub Action.

@@ -169,6 +169,19 @@ Status: early. The latest release is 0.7.0: [release notes and checksums](https:
 
 `-y` applies safe fixes without asking; `-n` only diagnoses.
 
+## Use it in CI
+
+The [unbotch GitHub Action](https://github.com/marketplace/actions/unbotch) runs a step, and
+when it fails, writes why in the job summary and marks the line that broke. It needs no token
+or permissions, and a step that passes adds nothing:
+
+    - uses: pritam-ago/unbotch-action@v1
+      with:
+        run: npm test
+
+It explains setup failures, like an out-of-date lock file or a missing environment variable,
+not a failing test. It runs on Linux and macOS runners.
+
 ## What it fixes
 
 Packages declared but not installed, a `.env` nothing loaded, a busy port, the
