@@ -2,8 +2,8 @@ package up
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -280,14 +280,13 @@ func TestUpBusyPortAdvice(t *testing.T) {
 
 // npm starts Tauri, but Tauri needs Rust.
 func TestUpTauriNeedsRust(t *testing.T) {
-	if !checks.Has("node") {
-		t.Skip("node not installed")
-	}
-	node, _ := exec.LookPath("node")
-	bin := t.TempDir()
+	bin := t.TempDir() // Node and npm only have to be found: nothing runs
 	for _, tool := range []string{"node", "npm"} {
-		if err := os.Symlink(filepath.Join(filepath.Dir(node), tool), filepath.Join(bin, tool)); err != nil {
-			t.Skip(err)
+		if runtime.GOOS == "windows" {
+			tool += ".cmd"
+		}
+		if err := os.WriteFile(filepath.Join(bin, tool), nil, 0o755); err != nil {
+			t.Fatal(err)
 		}
 	}
 	t.Setenv("PATH", bin)
