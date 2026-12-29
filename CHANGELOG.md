@@ -7,6 +7,14 @@ What changed in each release of unbotch. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- When `npm ci` fails because package-lock.json is out of date, unbotch no longer passes on
+  npm's own `npm ci` as advice to run again. It suggests `npm install`, then committing the
+  updated lock file.
+- `unbotch report` no longer hides a package and its version, like `ms@2.1.3`, as if it were an
+  email address. Real email addresses are still taken out.
+
 ### Docs and website
 
 - "Use it in CI" in the README and on the website: the

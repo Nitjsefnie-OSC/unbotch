@@ -218,7 +218,8 @@ var (
 	keyValue   = regexp.MustCompile(`(?i)\b(\w*?(?:password|passwd|pwd|secret|token|api[_-]?key|apikey|credentials?|private[_-]?key))(["']?\s*[:=]\s*["']?)([^\s"'&,;}]+)`)
 	usersPath  = regexp.MustCompile(`(?i)\b([A-Z]:[\\/]+Users[\\/]+)([^\\/\s"'<>:]+)`)
 	unixHome   = regexp.MustCompile(`(/(?:home|Users)/)([^/\s"'<>:]+)`)
-	email      = regexp.MustCompile(`\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b`)
+	// The domain ends in a name of letters (.com, .co.uk): ms@2.1.3 and lodash@4.17.21 are packages.
+	email = regexp.MustCompile(`\b[\w.+-]+@(?:[\w-]+\.)+[A-Za-z]{2,}\b`)
 )
 
 // redact removes secrets and personal details from s: .env values, secret-looking
