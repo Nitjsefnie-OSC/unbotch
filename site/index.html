@@ -24,7 +24,7 @@
 <meta name="twitter:image" content="https://pritam-ago.github.io/unbotch/og-2026-12-29.png">
 <link rel="preload" href="fonts/schibsted-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jetbrains-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <header class="w top">
@@ -61,7 +61,7 @@
 <section class="strip" aria-label="What it covers">
   <div class="w">
     <p><span class="lab">reads errors from</span> JavaScript <i>·</i> TypeScript <i>·</i> Python <i>·</i> Go <i>·</i> Java <i>·</i> C, C++ <i>·</i> Rust</p>
-    <p><span class="lab">starts</span> MongoDB <i>·</i> PostgreSQL <i>·</i> MySQL <i>·</i> Redis <i>·</i> Compose files</p>
+    <p><span class="lab">starts</span> MongoDB <i>·</i> PostgreSQL <i>·</i> MySQL <i>·</i> Redis <i>·</i> Compose files <span class="nxs"><span class="lab">next release</span>RabbitMQ <i>·</i> Kafka <i>·</i> Elasticsearch <i>·</i> NATS <i>·</i> Meilisearch <i>·</i> Memcached <i>·</i> Mailpit</span></p>
   </div>
 </section>
 
@@ -179,6 +179,55 @@ At app/settings.py:4: DATABASE_URL = os.environ["DATABASE_URL"]
 <span class="d">▸ Command, system and the last 6 lines of output</span></pre>
     </div>
   </article>
+
+  <h3 class="pair-h" id="no-project">With nothing to run. <span>Two commands that need no project.</span></h3>
+  <div class="pair">
+    <article class="card" id="doctor">
+      <div class="row-l">
+        <h3 class="tt"><span>unbotch</span> doctor</h3>
+        <p>Checks the machine: git, Node.js, Python, Java, Go, whether Docker is running, PATH and the usual ports. It names what's broken with the fix, and changes nothing.</p>
+        <p class="inst"><span class="lab">new</span> in the next release · <code>--json</code> for scripts</p>
+      </div>
+      <div class="term" aria-label="Real output: unbotch doctor">
+        <p class="cap"><span>~ $ unbotch doctor</span><span>real output · Linux</span></p>
+<pre tabindex="0"><span class="s">Tools</span>
+  <span class="f">ok</span>    git       2.43.0
+  <span class="f">ok</span>    Node.js   22.24.0
+  <span class="f">ok</span>    Python    3.13.18
+  <span class="f">ok</span>    Go        1.27.5
+  <span class="e">warn</span>  Docker    installed, but not running
+        <span class="k">fix:</span> sudo systemctl start docker
+
+<span class="s">Ports</span>
+  <span class="f">free</span>  3000 5173 5432 8000 8080
+
+Nothing installed is broken, but 1 thing is worth a look.</pre>
+      </div>
+    </article>
+    <article class="card" id="explain">
+      <div class="row-l">
+        <h3 class="tt"><span>unbotch</span> explain</h3>
+        <p>Says what an error means without running anything. Paste the text, pipe a log in (<code>npm run dev 2&gt;&amp;1 | unbotch explain</code>) or name a log file. It uses the same rules as a real run and links the error's page.</p>
+        <p class="inst"><span class="lab">new</span> in the next release · <code>--learn</code> explains each new word</p>
+      </div>
+      <div class="term" aria-label="Real output: unbotch explain">
+        <p class="cap"><span>~ $ unbotch explain --learn "EADDRINUSE …"</span><span>real output</span></p>
+<pre tabindex="0"><span class="s">What it means:</span> port 3000 was busy a moment
+ago, but it's free now
+  <span class="k">unbotch</span>  can do this itself when it runs
+           your program: run it again now
+           that the port is free
+
+<span class="d">More on this error:</span>
+<a href="errors/eaddrinuse-address-already-in-use/">errors/eaddrinuse-address-already-in-use/</a>
+
+<span class="s">New to these words?</span>
+  <span class="k">port</span>  a number, like 3000, that a program
+        listens on for connections. Only one
+        program can hold a port at a time.</pre>
+      </div>
+    </article>
+  </div>
 </section>
 
 <section class="sec paper" id="errors" aria-labelledby="err-h">
@@ -232,6 +281,10 @@ scoop install unbotch/unbotch</code></pre></td><td class="c"><button type="butto
     <dt><code>unbotch up</code></dt><dd>start every Node and Go part, in order</dd>
     <dt><code>unbotch plan</code></dt><dd>how to run this project, from its files</dd>
     <dt><code>unbotch -n app.py</code></dt><dd>only diagnose</dd>
+    <dt><code>unbotch doctor</code></dt><dd>check this machine, no project needed <span class="nx">next release</span></dd>
+    <dt><code>unbotch explain "…"</code></dt><dd>what an error means, with nothing to run <span class="nx">next release</span></dd>
+    <dt><code>unbotch services</code></dt><dd>list, stop and start the containers <code>up</code> made <span class="nx">next release</span></dd>
+    <dt><code>--learn</code></dt><dd>beginner mode: a plain line for each new word <span class="nx">next release</span></dd>
   </dl>
 </section>
 </main>
@@ -247,6 +300,6 @@ scoop install unbotch/unbotch</code></pre></td><td class="c"><button type="butto
   </div>
 </footer>
 <p class="vh" id="copied" aria-live="polite"></p>
-<script src="sections.js?v=9"></script>
+<script src="sections.js?v=10"></script>
 </body>
 </html>
