@@ -18,9 +18,12 @@
   <url><loc>https://pritam-ago.github.io/unbotch/errors/npm-err-code-eresolve/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/npm-err-code-enoent/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/npm-err-missing-script-start/</loc></url>
+  <url><loc>https://pritam-ago.github.io/unbotch/errors/err-pnpm-peer-dep-issues-unmet-peer-dependencies/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/sh-next-not-found/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/is-not-recognized-as-an-internal-or-external-command/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/command-not-found-tsx/</loc></url>
+  <url><loc>https://pritam-ago.github.io/unbotch/errors/node-gyp-rebuild-gyp-err-build-error/</loc></url>
+  <url><loc>https://pritam-ago.github.io/unbotch/errors/gyp-err-find-python/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/compiled-against-a-different-node-js-version-node-module-version/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/could-not-load-the-sharp-module/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/cannot-find-module-rollup-rollup-linux-x64-gnu/</loc></url>
@@ -34,6 +37,7 @@
   <url><loc>https://pritam-ago.github.io/unbotch/errors/missing-go-sum-entry-for-module-providing-package/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/package-is-not-in-goroot/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/go-inconsistent-vendoring/</loc></url>
+  <url><loc>https://pritam-ago.github.io/unbotch/errors/go-no-required-module-provides-package/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/mongooseerror-the-uri-parameter-to-openuri-must-be-a-string-got-undefined/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/secretorprivatekey-must-have-a-value/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/environment-variable-not-found-database-url/</loc></url>
@@ -70,8 +74,12 @@
   <url><loc>https://pritam-ago.github.io/unbotch/errors/cannot-be-loaded-because-running-scripts-is-disabled-on-this-system/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/typescript-error-ts2307-cannot-find-module/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/typescript-error-ts2688-cannot-find-type-definition-file-for/</loc></url>
+  <url><loc>https://pritam-ago.github.io/unbotch/errors/pnpm-no-projects-matched-the-filters/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/monorepo-cannot-find-module-repo/</loc></url>
+  <url><loc>https://pritam-ago.github.io/unbotch/errors/module-not-found-cant-resolve-path-alias/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/turbo-command-not-found/</loc></url>
+  <url><loc>https://pritam-ago.github.io/unbotch/errors/module-not-found-cant-resolve-fs/</loc></url>
+  <url><loc>https://pritam-ago.github.io/unbotch/errors/next-image-invalid-src-prop-hostname-is-not-configured/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/node-env-is-not-recognized-as-an-internal-or-external-command/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/node-util-does-not-provide-an-export-named-styletext/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/gradle-task-run-not-found-in-root-project/</loc></url>
