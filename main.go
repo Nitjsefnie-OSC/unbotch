@@ -29,6 +29,9 @@ const usage = `unbotch - run it, find out why it failed, fix the setup, run it a
   unbotch init [folder]       write that as RUN.md (never over an existing one)
   unbotch report app.py       run it once, fix nothing, and write unbotch-report.md
                               to share (secrets removed, never sent anywhere)
+  unbotch report --github bash -c "npm ci && npm test"
+                              in GitHub Actions: write why it failed to the job
+                              summary and mark the line that broke
 
 Options (put them first):
   -y    apply safe fixes without asking (riskier ones still ask)
@@ -94,12 +97,29 @@ func main() {
 		os.Exit(plan.PlanCommand(args[0], args[1:]))
 	}
 	if len(args) > 0 && args[0] == "report" {
-		t, err := run.Resolve(args[1:])
+		var ro run.ReportOptions
+		args = args[1:]
+		for len(args) > 0 && strings.HasPrefix(args[0], "--") {
+			switch {
+			case args[0] == "--github":
+				ro.GitHub = true
+			case args[0] == "--out" && len(args) > 1:
+				ro.Out = args[1]
+				args = args[1:]
+			case strings.HasPrefix(args[0], "--out="):
+				ro.Out = strings.TrimPrefix(args[0], "--out=")
+			default:
+				fmt.Fprintf(os.Stderr, "unknown report option %s\n\n%s", args[0], usage)
+				os.Exit(2)
+			}
+			args = args[1:]
+		}
+		t, err := run.Resolve(args)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, term.Red("unbotch: ")+err.Error())
 			os.Exit(2)
 		}
-		code := run.Report(t, version)
+		code := run.Report(t, version, ro)
 		t.Cleanup()
 		os.Exit(code)
 	}
