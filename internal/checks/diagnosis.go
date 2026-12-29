@@ -4,9 +4,11 @@ package checks
 
 import (
 	"fmt"
+	"os"
 	"strings"
 	"time"
 
+	"github.com/pritam-ago/unbotch/internal/learn"
 	"github.com/pritam-ago/unbotch/internal/term"
 )
 
@@ -65,6 +67,14 @@ func (d *Diagnosis) Print(took time.Duration) {
 		} else {
 			term.Say(term.Dim(fmt.Sprintf("  diagnosed in %s", took.Round(time.Millisecond))))
 		}
+	}
+	if learn.On { // beginner mode: a line for each new word the diagnosis used
+		var text []string
+		text = append(append(append(text, d.Cause), d.Checks...), d.Advice...)
+		for _, f := range d.Fixes {
+			text = append(text, f.Desc)
+		}
+		learn.Block(os.Stderr, strings.Join(text, "\n"), term.Dim)
 	}
 }
 

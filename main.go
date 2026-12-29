@@ -12,8 +12,11 @@ import (
 
 	"github.com/pritam-ago/unbotch/internal/checks"
 	"github.com/pritam-ago/unbotch/internal/doctor"
+	"github.com/pritam-ago/unbotch/internal/explain"
+	"github.com/pritam-ago/unbotch/internal/learn"
 	"github.com/pritam-ago/unbotch/internal/plan"
 	"github.com/pritam-ago/unbotch/internal/run"
+	"github.com/pritam-ago/unbotch/internal/services"
 	"github.com/pritam-ago/unbotch/internal/term"
 	"github.com/pritam-ago/unbotch/internal/up"
 )
@@ -29,6 +32,9 @@ const usage = `unbotch - run it, find out why it failed, fix the setup, run it a
   unbotch port 8080           explain what is blocking a port
   unbotch doctor              check this machine, no project needed: runtimes, PATH,
                               Docker and busy ports (--json for scripts)
+  unbotch explain "error..."  say what an error means, with no program to run;
+                              or pipe a log in: npm start 2>&1 | unbotch explain
+  unbotch services            list the containers unbotch up made; logs, stop, start
   unbotch plan [folder]       show how to run this project, worked out from its files
   unbotch init [folder]       write that as RUN.md (never over an existing one)
   unbotch report app.py       run it once, fix nothing, and write unbotch-report.md
@@ -40,6 +46,8 @@ const usage = `unbotch - run it, find out why it failed, fix the setup, run it a
 Options (put them first):
   -y    apply safe fixes without asking (riskier ones still ask)
   -n    only diagnose, never change anything
+  --learn  beginner mode: a plain line for each new word, like PATH,
+        port or lockfile (or set UNBOTCH_LEARN=1)
   -h    help        -v  version
 `
 
@@ -52,6 +60,8 @@ func main() {
 			o.Yes = true
 		case "-n", "--dry-run":
 			o.Dry = true
+		case "--learn":
+			learn.On = true
 		case "-v", "--version":
 			if term.StyledOut() {
 				fmt.Print(term.Caddy(term.Theme))
@@ -95,7 +105,13 @@ func main() {
 		os.Exit(1)
 	}
 	if len(args) > 0 && args[0] == "doctor" {
-		os.Exit(doctor.Command(args[1:], false))
+		os.Exit(doctor.Command(args[1:]))
+	}
+	if len(args) > 0 && args[0] == "explain" {
+		os.Exit(explain.Command(args[1:]))
+	}
+	if len(args) > 0 && args[0] == "services" {
+		os.Exit(services.ServicesCommand(args[1:]))
 	}
 	if len(args) > 0 && args[0] == "up" {
 		os.Exit(up.UpCommand(args[1:], o))

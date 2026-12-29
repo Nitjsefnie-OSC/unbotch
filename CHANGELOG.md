@@ -15,8 +15,69 @@ What changed in each release of unbotch. The format follows
   It names what's broken (like Windows' Microsoft Store python, or java and javac from two
   installs) with the fix, changes nothing, exits 1 when something installed is broken, and
   has `--json`.
+- `unbotch explain` says what an error means with no program to run: pass the text, pipe a
+  log in (`npm run dev 2>&1 | unbotch explain`) or name a log file. It uses the same rules
+  as a real run, links the error's page on the website, falls back to the page's cause and
+  fix when no rule knows it, and says plainly when it doesn't recognise the error.
+- Beginner mode: `--learn` (or `UNBOTCH_LEARN=1`) adds one plain line for each word in the
+  output that may be new, like PATH, a port, a lockfile, a venv or the JDK, once a run.
+  Without it, the output is unchanged.
+- `No module named 'distutils'` (Python 3.12 and newer removed it) says whether your code or a
+  package imports it, and offers to install setuptools into the Python that ran, which brings a
+  stand-in for it (asked, with how to undo it).
+- Seven more of the scored setup problems are explained: a pnpm `--filter` that matches no
+  package (it lists the workspace's real names), an `@/` path alias nothing sets up (it reads
+  tsconfig.json or jsconfig.json), a Node module like `fs` bundled for the browser (it names the
+  file and the client component it comes through), next/image's unlisted host (it gives the
+  `remotePatterns` line), and pnpm's unmet peers (it names which package wants which version).
+  `next dev` logging these while it keeps serving is noticed too.
+- A failed native build (node-gyp) says whether Python, make and a C++ compiler are installed,
+  and when they are, that the package's own code didn't build on this Node. It and pnpm's peer
+  clash are explained inside a setup script or `npm rebuild` too, not only in an install.
+- `unbotch up` can start seven more services in a container of its own, when the project has no
+  compose file for them: RabbitMQ (its data kept under a fixed host name, the app's login and
+  vhost from its amqp:// URL, checked once it's up), Kafka (one KRaft node, no ZooKeeper, that
+  tells clients the app's own port), Elasticsearch (single node, security off, 512 MB heap),
+  NATS (with JetStream), Meilisearch, Memcached and Mailpit. Mailpit's inbox and RabbitMQ's
+  management page are published on their usual ports when those are free, and their address is
+  shown. Memcached and Mailpit keep no data, so they get no volume. `unbotch plan` also knows
+  more of their client packages: meilisearch, memjs and amqp-connection-manager (Node),
+  elasticsearch, meilisearch, pymemcache and aio-pika (Python), and the Elasticsearch,
+  Meilisearch and memcache modules (Go).
+- `unbotch services` lists the containers `unbotch up` made, for every project: image, running
+  or not, the address it's on and the volume its data is in. `unbotch services logs <name>`
+  shows the last lines of one's log, and `stop` and `start` take names (or a part of one). It
+  never removes a container or volume, and says how to.
+- Six more PostgreSQL and Docker setup errors are explained, from real output: a role that
+  doesn't exist (with the `createuser` command, and whether it's your own login name), no server
+  on PostgreSQL's local socket (and, when one answers on 127.0.0.1:5432, to connect over TCP
+  instead), an extension like pgvector the server doesn't have (with the Docker image that has
+  it), `docker compose` with no compose file here (naming the one in a folder below),
+  a container name already taken (its state, and never removed for you), and an image with no
+  build for this machine's platform (`platform: linux/amd64` on Apple Silicon).
+- Projects just made with a starter command now run with a plain `unbotch`: Vite (React, Vue,
+  Svelte, vanilla), Create React App, Angular, Next.js, Nuxt, SvelteKit, Astro and React Router.
+  Before they were installed, unbotch only said to run `npm install`; now it offers to, as it
+  already did on Windows.
+- Flask and FastAPI apps that only define their app, as in each one's first tutorial page, are
+  served (`python -m flask --app app run`, `python -m uvicorn main:app --reload`) instead of
+  run with `python app.py`, which ended at once and was reported as working.
+- `unbotch plan` reads more small projects: Express's hello world (no start script, so
+  `node index.js`), Astro's port (4321), React Router's and Parcel's dev servers, a port set in
+  lower case (`const port = 3000`, `port: ... || '3001'` in vite.config), a Python script with a
+  requirements.txt and no `__main__`, and a folder with only one script.
+- A folder that is only a web page (index.html) gets how to open or serve it, and a folder above
+  the project (`frontend/` inside it) gets the `cd` to make, instead of "I can't tell how to run
+  this folder".
+- Spring Boot with Gradle starts with `bootRun`, and "Task 'run' not found" in a Spring Boot
+  project offers it. Gradle's "Cannot find a Java installation" names the Java release
+  build.gradle asks for and the two ways on.
 
 ### Fixed
+
+- `python -m flask` and `python -m uvicorn` without the package installed (`python3: No module
+  named flask`) are now recognised, and uvicorn's reloader, which keeps running when the app
+  can't import a package, is diagnosed while it runs.
 
 - A bare `unbotch` in a folder with nothing it knows how to run shows its help and exits 0,
   instead of an error with exit code 2 (winget's check runs it like that). In a project folder

@@ -167,8 +167,10 @@ Status: early. The latest release is 0.7.0: [release notes and checksums](https:
     unbotch init                write that plan as RUN.md
     unbotch report app.py       write unbotch-report.md to share, secrets removed
     unbotch doctor              check this machine: runtimes, PATH, Docker, busy ports
+    unbotch explain "error..."  what an error means, with no program to run
 
-`-y` applies safe fixes without asking; `-n` only diagnoses.
+`-y` applies safe fixes without asking; `-n` only diagnoses. `--learn` is beginner mode: it
+adds a plain line for each word that may be new, like PATH, a port or a lockfile.
 
 ## Use it in CI
 
@@ -201,8 +203,9 @@ JavaScript, TypeScript, Go, Java, C, C++ and basic Rust.
 | Rust | Basic | Cargo | Not yet |
 | Ruby, PHP, .NET, Deno | Not yet | Not yet | Not yet |
 
-Services `unbotch up` can start: MongoDB, PostgreSQL, MySQL, Redis, and what a compose file
-lists. Want one of the "not yet"s? [Adding a language](docs/adding-a-language.md) lists the
+Services `unbotch up` can start in a container of its own: MongoDB, PostgreSQL, MySQL, Redis,
+RabbitMQ, Kafka, Elasticsearch, NATS, Meilisearch, Memcached and Mailpit (for mail). Anything
+else, from the project's compose file. Want one of the "not yet"s? [Adding a language](docs/adding-a-language.md) lists the
 pieces, and the [issues labelled by language](https://github.com/pritam-ago/unbotch/issues?q=is%3Aopen+label%3Atracking)
 say what's being worked on.
 
@@ -214,14 +217,14 @@ an error, it shows the first error line, and what changed since the program last
 worked (packages, tool versions, .env names, commits), as facts, not a guess.
 
 How often is it right? On [100 common setup problems](docs/problems.md), broken
-on purpose: of 62 it worked on, it fixed or explained 51, and was wrong once. Of
-28 it never saw, it fixed or explained only 10, and was wrong 3 times.
+on purpose: of 62 it worked on, it fixed or explained 59, and was wrong once. Of
+28 it never saw, it fixed or explained only 13, and was wrong 3 times.
 
 ## What it can't do
 
 - Start a service without asking. `unbotch up`
   offers to start what a project needs: with the project's compose file, or a
-  new container for MongoDB, PostgreSQL, MySQL or Redis. The question names
+  new container for one of the services above. The question names
   everything that will start, including what those depend on. Ctrl+C at any
   moment, even while they start, stops what it started.
 - Replace or remove a container or volume. A container that exists but can't

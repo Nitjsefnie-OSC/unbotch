@@ -73,7 +73,8 @@ func pythonRules(t *Target, r *Result) *checks.Diagnosis {
 		}
 		return d
 	}
-	if m := checks.Find(`(?:ModuleNotFoundError|ImportError): No module named '?([\w.]+)'?`, r.Out); m != nil {
+	// python -m flask says it without the exception's name: "/usr/bin/python3: No module named flask".
+	if m := checks.Find(`(?:ModuleNotFoundError|ImportError|python[\w.]*): No module named '?([\w.]+)'?`, r.Out); m != nil {
 		top := strings.Split(m[1], ".")[0]
 		d := &checks.Diagnosis{Cause: fmt.Sprintf("Python can't find the module %q", m[1])}
 		if f := checks.FindFile(top + ".py"); f != "" {
@@ -166,6 +167,9 @@ var stdlib = strings.Fields(`argparse asyncio base64 collections copy csv dateti
  string subprocess sys tempfile threading time tkinter typing unittest urllib uuid zipfile`)
 
 func pythonMore(t *Target, r *Result) *checks.Diagnosis {
+	if strings.Contains(r.Out, "No module named 'distutils'") {
+		return noDistutils(t, r)
+	}
 	if regexp.MustCompile(`Microsoft Visual C\+\+ [\d.]+ or greater is required|error: command '[\w./-]*(?:gcc|cc|clang)' failed`).MatchString(r.Out) {
 		pkg := "a package"
 		if m := checks.Find(`Failed building wheel for (\S+)|Failed to build (\S+)`, r.Out); m != nil {
@@ -185,4 +189,27 @@ func pythonMore(t *Target, r *Result) *checks.Diagnosis {
 		return d
 	}
 	return nil
+}
+
+// noDistutils: Python 3.12 removed distutils. setuptools brings a stand-in for it, so older code
+// and packages run again once setuptools is in the environment the program runs in.
+func noDistutils(t *Target, r *Result) *checks.Diagnosis {
+	py := checks.Python()
+	if len(t.Cmd) > 0 && strings.HasPrefix(checks.ToolName(t.Cmd[0]), "python") {
+		py = t.Cmd[0]
+	}
+	d := &checks.Diagnosis{Cause: "Python 3.12 removed distutils, and this code still imports it"}
+	if m := checks.Find(`site-packages[\\/]([A-Za-z0-9_.-]+)[\\/][^\n]*\n\s*(?:from|import) distutils`, r.Out); m != nil {
+		d.Cause = fmt.Sprintf("Python 3.12 removed distutils, and the package %s still imports it", m[1])
+		d.Advise("the lasting fix: upgrade %s, since newer versions don't need distutils", m[1])
+	} else {
+		d.Advise("the lasting fix: use packaging.version instead of distutils.version, and setuptools instead of distutils.core")
+	}
+	if v, err := checks.Quiet(5*time.Second, nil, py, "--version"); err == nil {
+		d.Check("this is %s", strings.TrimSpace(v))
+	}
+	d.Fixes = []checks.Fix{{Desc: "install setuptools into this Python (" + py + " -m pip install setuptools), which brings a stand-in for distutils",
+		Keep:  "undo it with: " + py + " -m pip uninstall setuptools",
+		Apply: func() error { return checks.Loud(py, "-m", "pip", "install", "setuptools") }}}
+	return d
 }

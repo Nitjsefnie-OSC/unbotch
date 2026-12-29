@@ -15,7 +15,8 @@ var goServices = map[string]string{"github.com/lib/pq": "postgres", "github.com/
 	"github.com/redis/go-redis": "redis", "github.com/go-redis/redis": "redis", "github.com/gomodule/redigo": "redis",
 	"github.com/rabbitmq/amqp091-go": "rabbitmq", "github.com/streadway/amqp": "rabbitmq", "github.com/segmentio/kafka-go": "kafka",
 	"github.com/IBM/sarama": "kafka", "github.com/Shopify/sarama": "kafka", "github.com/nats-io/nats.go": "nats",
-	"gorm/dialects/mysql": "mysql", "gorm/dialects/postgres": "postgres"}
+	"gorm/dialects/mysql": "mysql", "gorm/dialects/postgres": "postgres", "github.com/elastic/go-elasticsearch": "elasticsearch",
+	"github.com/meilisearch/meilisearch-go": "meilisearch", "github.com/bradfitz/gomemcache": "memcached"}
 
 var goListen = regexp.MustCompile(`(?:ListenAndServe(?:TLS)?|Listen|\.Run|\.Start|Addr\s*:)\(?\s*"[^"]*:(\d{2,5})"`)
 
