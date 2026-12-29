@@ -15,7 +15,7 @@ import (
 
 func TestHelpListsCommands(t *testing.T) {
 	out, code, _ := testkit.RunIn(t, t.TempDir(), "--help")
-	for _, c := range []string{"unbotch doctor", "unbotch explain", "--learn"} {
+	for _, c := range []string{"unbotch doctor", "unbotch explain", "--learn", "unbotch setup"} {
 		if code != 0 || !strings.Contains(out, c) {
 			t.Errorf("--help (exit %d) doesn't list %q:\n%s", code, c, out)
 		}
@@ -94,5 +94,26 @@ func TestLearnMode(t *testing.T) {
 	}
 	if out, _, _ := testkit.RunIn(t, dir, "--learn", "doctor"); !strings.Contains(out, "PATH             the list of folders") {
 		t.Errorf("doctor --learn has no note on PATH:\n%s", out)
+	}
+}
+
+// setup is only ever tried with --dry-run here: a test must never install anything.
+func TestSetupCommand(t *testing.T) {
+	dir := testkit.Setup(t, map[string]string{"go.mod": "module app\n\ngo 1.21\n", "main.go": "package main\n\nfunc main() {}\n"})
+	out, code, _ := testkit.RunIn(t, dir, "setup", "--dry-run")
+	if code != 0 && code != 1 || !strings.Contains(out, "unbotch setup") || !strings.Contains(out, "Go 1.21+") {
+		t.Errorf("setup --dry-run exited %d:\n%s", code, out)
+	}
+	if strings.Contains(out, "To install") && !strings.Contains(out, "Dry run: nothing was installed") {
+		t.Errorf("a dry run that may have installed:\n%s", out)
+	}
+	if out, code, _ = testkit.RunIn(t, dir, "-n", "setup"); code != 0 && code != 1 || !strings.Contains(out, "Go 1.21+") {
+		t.Errorf("-n setup exited %d:\n%s", code, out)
+	}
+	if _, code, _ = testkit.RunIn(t, dir, "setup", "--dry-run", "--nope"); code != 2 {
+		t.Errorf("an unknown setup option exited %d, not 2", code)
+	}
+	if _, code, _ = testkit.RunIn(t, dir, "setup", "--dry-run", "no-such-folder"); code != 2 {
+		t.Errorf("a missing folder exited %d, not 2", code)
 	}
 }

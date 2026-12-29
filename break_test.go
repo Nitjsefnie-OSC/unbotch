@@ -51,7 +51,7 @@ func node(files map[string]string) map[string]string { return files }
 // breakCases are built per run, since some need free ports.
 func breakCases(t *testing.T) []breakCase {
 	port := func() string { return strconv.Itoa(testkit.FreePort(t)) }
-	p1, p2, p3, p4, p5, p6 := port(), port(), port(), port(), port(), port()
+	p1, p2, p3, p4, p5, p6, p7 := port(), port(), port(), port(), port(), port(), port()
 	h1, h2, h3 := port(), port(), port()
 	return []breakCase{
 		// ---- ports ----
@@ -198,7 +198,30 @@ func breakCases(t *testing.T) []breakCase {
 		{n: 97, args: []string{"app.js"}, want: []string{"next build", "build"}, files: replay("Error: Could not find a production build in the '.next' directory. Try building your app with 'next build' before starting the production server.")},
 		{n: 99, args: []string{"app.js"}, want: []string{"too long", "long path"}, files: replay("Error: ENAMETOOLONG: name too long, open 'C:\\Users\\me\\projects\\app\\node_modules\\a\\node_modules\\b\\index.js'")},
 		{n: 100, real: true, args: []string{"bash", "s.sh"}, want: []string{"line ending", "crlf", "\\r"}, files: map[string]string{"s.sh": "#!/bin/bash\r\necho OK\r\n"}},
+		// ---- starters and beginners ----
+		// Vite 8 on Node 18, as printed. Its package asks for a Node release above any real one here,
+		// since this runner's Node is new enough for the real range.
+		{n: 101, args: []string{"app.js"}, want: []string{"too old"}, files: func() map[string]string {
+			f := replay("file:///app/node_modules/rolldown/dist/shared/style-text-D6_ENg0D.mjs:1\nimport { styleText as styleText$1 } from \"node:util\";\n         ^^^^^^^^^\n" +
+				"SyntaxError: The requested module 'node:util' does not provide an export named 'styleText'\n    at ModuleJob._instantiate (node:internal/modules/esm/module_job:123:21)\n\nNode.js v18.20.8")
+			f["node_modules/rolldown/package.json"] = `{"name":"rolldown","version":"1.0.0","engines":{"node":">=99.0.0"}}`
+			return f
+		}()},
+		{n: 102, args: []string{"java", "App.java"}, want: []string{"no task", "bootrun", "tasks"}, files: javaReplay("FAILURE: Build failed with an exception.\n\n* What went wrong:\nTask 'run' not found in root project 'demo'.\n\n* Try:\n> Run gradlew tasks to get a list of available tasks.\n\nBUILD FAILED in 3s")},
+		{n: 103, args: []string{"java", "App.java"}, want: []string{"java 17", "toolchain"}, files: javaReplay("FAILURE: Build failed with an exception.\n\n* What went wrong:\nCould not determine the dependencies of task ':bootRun'.\n" +
+			"   > Failed to calculate the value of task ':compileJava' property 'javaCompiler'.\n      > Cannot find a Java installation on your machine (Windows 11 10.0 amd64) matching: {languageVersion=17, vendor=any vendor, implementation=vendor-specific, nativeImageCapable=false}. Toolchain download repositories have not been configured.")},
+		// Express 5's hello world: app.listen hands the error to its callback, which ignores it,
+		// so it says it listens and quits with 0. The same, with node's http, on a held port.
+		{n: 104, real: true, want: []string{"held by another program", "in use"},
+			files: map[string]string{"package.json": `{"name":"hello","version":"1.0.0","main":"index.js"}`,
+				"index.js": "const port = " + p7 + "\nconst s = require('http').createServer()\ns.on('error', () => {})\ns.listen(port, () => {})\nconsole.log(`Example app listening on port ${port}`)\n"},
+			setup: func(t *testing.T, dir string) { holdAll(t, p7) }},
 	}
+}
+
+// javaReplay is a Java program that prints text, as a build tool would, and fails.
+func javaReplay(text string) map[string]string {
+	return map[string]string{"App.java": "public class App { public static void main(String[] a) { System.err.print(" + strconv.Quote(text+"\n") + "); System.exit(1); } }\n"}
 }
 
 // refusedApp tries host port like a database client, and fails the way its driver words it.
@@ -209,6 +232,16 @@ func refusedApp(prefix, port string) string {
 // holdWith listens on port in this test process, as another program would.
 func holdWith(t *testing.T, port string) {
 	l, err := net.Listen("tcp", "127.0.0.1:"+port)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { l.Close() })
+}
+
+// holdAll listens on port on every address, as a server started with no host does. On Windows,
+// a program can still take [::]:port while another holds only 127.0.0.1:port.
+func holdAll(t *testing.T, port string) {
+	l, err := net.Listen("tcp", ":"+port)
 	if err != nil {
 		t.Fatal(err)
 	}

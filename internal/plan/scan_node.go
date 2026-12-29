@@ -21,6 +21,7 @@ type nodePkg struct {
 	DevDependencies map[string]string `json:"devDependencies"`
 	Workspaces      json.RawMessage   `json:"workspaces"`
 	PackageManager  string            `json:"packageManager"`
+	Engines         map[string]string `json:"engines"`
 	Prisma          struct {
 		Schema string `json:"schema"`
 	} `json:"prisma"`
@@ -64,12 +65,13 @@ var nodeDevPorts = []struct {
 	dep, name string
 	port      int
 }{{"next", "Next.js", 3000}, {"nuxt", "Nuxt", 3000}, {"@angular/core", "Angular", 4200},
-	{"vite", "Vite", 5173}, {"react-scripts", "Create React App", 3000}, {"@vue/cli-service", "Vue CLI", 8080}, {"gatsby", "Gatsby", 8000}}
+	{"astro", "Astro", 4321}, {"vite", "Vite", 5173}, {"react-scripts", "Create React App", 3000}, {"@vue/cli-service", "Vue CLI", 8080},
+	{"gatsby", "Gatsby", 8000}, {"parcel", "Parcel", 1234}, {"@11ty/eleventy", "Eleventy", 8080}, {"webpack-dev-server", "webpack-dev-server", 8080}}
 
 // devServer matches a script that starts a dev server, which builds as it goes: a build step
 // before it only makes every start slow. "vite build", "vite preview" and "next start" run
 // built files, so they don't match.
-var devServer = regexp.MustCompile(`(?:^|[\s&;|(])(?:vite(?:\s+(?:dev|serve)\b|\s+-|\s*$|\s*[&;|])|(?:next|nuxt|nuxi|remix|astro)\s+dev\b|` +
+var devServer = regexp.MustCompile(`(?:^|[\s&;|(])(?:vite(?:\s+(?:dev|serve)\b|\s+-|\s*$|\s*[&;|])|(?:next|nuxt|nuxi|remix|astro|react-router)\s+dev\b|parcel(?:\s+serve\b|\s+[\w./-]+\.html\b)|eleventy\s+--serve\b|` +
 	`nodemon\b|tsx\s+watch\b|ts-node-dev\b|node\s+--watch\b|react-scripts\s+start\b|ng\s+serve\b|vue-cli-service\s+serve\b|` +
 	`webpack\s+serve\b|webpack-dev-server\b|gatsby\s+develop\b)`)
 
@@ -103,6 +105,15 @@ func scanNode(root, dir string) ([]*Part, bool) {
 			p.Run, p.script = run(s), s
 			p.guess("run", fmt.Sprintf("package.json script %q", s))
 			break
+		}
+	}
+	if p.Run == "" { // no script: a server started by hand (node index.js), as in Express's hello world
+		for _, f := range []string{pkg.Main, "index.js", "server.js", "app.js", "main.js", "src/index.js", "src/server.js"} {
+			if f != "" && regexp.MustCompile(`\.listen\(|\bcreateServer\(`).MatchString(readIn(root, dir, f)) {
+				p.Run = "node " + filepath.ToSlash(filepath.Clean(f))
+				p.guess("run", f+" starts a server (package.json has no start script)")
+				break
+			}
 		}
 	}
 	if p.Run == "" {
@@ -157,7 +168,7 @@ func scanNode(root, dir string) ([]*Part, bool) {
 		p.Port = n
 		p.guess("port", why)
 	} else if f, l, m := GrepIn(root, dir, 2, []string{".js", ".ts", ".mjs", ".cjs"},
-		regexp.MustCompile(`(?:\.listen\(\s*(?:process\.env\.PORT\s*(?:\|\||\?\?)\s*)?|\bPORT\b[^\n;]*?(?:\|\||\?\?|=)\s*)['"]?(\d{4,5})\b`)); f != "" {
+		regexp.MustCompile(`(?:\.listen\(\s*(?:process\.env\.PORT\s*(?:\|\||\?\?)\s*)?|\b(?i:port)\b[^\n;]*?(?:\|\||\?\?|=)\s*)['"]?(\d{4,5})\b`)); f != "" {
 		p.Port = checks.Atoi(m[1])
 		p.guess("port", fmt.Sprintf("%s:%d", f, l))
 	} else {
