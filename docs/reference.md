@@ -18,7 +18,7 @@ Everything unbotch does, in detail. The [README](../README.md) is the short vers
     unbotch services            the containers unbotch up made: list, logs, stop, start
     unbotch report app.py       run it once and write unbotch-report.md to share
 
-    -y   apply safe fixes without asking
+    -y   apply fixes that change only this run (installs still ask)
     -n   only diagnose
     --learn  beginner mode: a plain line for each new word
 
@@ -46,10 +46,14 @@ you've refused them all.
   runs in. For a Windows service or a Docker container it gives the command.
 - Running your project's own database migrations when a table is missing.
 - Moving to another port when other files point at the old one.
-- Anything that downloads or changes more than this run.
-- Installing a project's packages when package.json or a requirements file lists a name one
-  letter off a popular package (`reqeusts`, `expresss`): it names the one it was probably meant
-  to be. A misspelled name in an import or an error is never offered for install at all.
+- Installing packages (`npm install`, `pip install -r`): it downloads them, and a package can
+  run its own install script. The question says so.
+- Rebuilding native packages, generating Prisma's client, creating a .env from its sample, and
+  anything else that changes more than this run.
+- A fix for a cause that is only likely, or that nothing on this machine could confirm.
+
+When package.json or a requirements file lists a name one letter off a popular package
+(`reqeusts`, `expresss`), it names the one it was probably meant to be. A misspelled name in an import or an error is never offered for install at all.
 
 ## What it explains, for you to fix
 Crashes in your own code, with the exact line. For Python it also shows the
@@ -334,8 +338,8 @@ to add one.
 ## Good to know
 - It runs your program again after a fix, and sometimes once more to find a
   crash. Don't use it on something that charges cards.
-- `-y` never installs a package that isn't already in your project files,
-  because misspelled package names are a real way to get malware.
+- `-y` never installs anything by itself: it asks. A misspelled package name is a real way to
+  get malware, and so is an install script.
 - On Windows it checks ports without listening on the network, so Windows
   Firewall doesn't ask about it.
 - On Windows, colours need a console that understands escape codes. unbotch

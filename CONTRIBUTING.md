@@ -23,7 +23,8 @@ lists every piece and where it lives.
   found.
 - **Its fix is small and honest.** A fix marked `Safe` changes only this run: an
   environment variable, a flag. Anything that downloads, deletes or changes a
-  file is asked about, even with `-y`. unbotch never edits source code, and never
+  file is asked about, even with `-y`: leave `Safe` out, and say what it does in `Does`
+  (`checks.Installs`, or your own words). A test lists every safe fix. unbotch never edits source code, and never
   deletes your files.
 - **It explains when it can't fix.** A rule with no fix and a clear sentence
   of advice is still a good rule.

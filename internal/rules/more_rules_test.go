@@ -198,7 +198,7 @@ func TestRuleDockerPortAllocated(t *testing.T) {
 	p := strconv.Itoa(testkit.FreePort(t))
 	out := "Error response from daemon: driver failed programming external connectivity on endpoint shop-db-1: Bind for 0.0.0.0:" + p + " failed: port is already allocated\n"
 	d := Diagnose(&Target{Cmd: []string{"docker", "compose", "up"}}, &Result{Exit: 1, Out: out})
-	if !strings.Contains(d.Cause, "port "+p+" was busy a moment ago") {
+	if !strings.Contains(d.Cause, "port "+p+" was taken, but it's free") {
 		t.Errorf("%+v", d)
 	}
 }

@@ -14,13 +14,24 @@ import (
 
 type Options struct{ Yes, Dry bool }
 
-// Fix is one change unbotch can make. Safe ones may run under -y.
+// Fix is one change unbotch can make. Safe ones change this run only, like a variable or a flag,
+// so they may run under -y. Every other one says what it does beyond this run, and is asked about.
 type Fix struct {
 	Desc  string
 	Keep  string // how to make a this-run-only fix permanent
 	Safe  bool
+	Does  string // what it does beyond this run: Installs, or its own words
 	Apply func() error
 }
+
+// What fixes do beyond this run, in the words the question uses.
+const (
+	Installs    = "downloads packages, and may run their install scripts"
+	RunsProject = "runs this project's own commands"
+)
+
+// Auto says whether -y may apply it without asking.
+func (f Fix) Auto() bool { return f.Safe && f.Does == "" }
 
 type Diagnosis struct {
 	Cause  string
@@ -116,14 +127,17 @@ func snippet(file string, line int) string {
 // askFix offers one fix. Without anyone to answer, it says how to get it applied.
 func askFix(f Fix) term.Answer {
 	note := ""
-	if !f.Safe {
+	if f.Does == "" && !f.Safe {
 		note = term.Yellow(" (check this one first)")
 	}
 	term.Say("\n" + term.Bold("Fix: ") + f.Desc + note)
+	if f.Does != "" {
+		term.Say(term.Yellow("  it " + f.Does))
+	}
 	a := term.Questions.Confirm("Apply it and run again?")
 	if a == term.NoOne {
 		how := ", or use -y for safe fixes"
-		if !f.Safe {
+		if !f.Auto() {
 			how = ": this one always asks first"
 		}
 		term.Say(term.Dim("Not applied. Run it in a terminal" + how + "."))
@@ -140,7 +154,7 @@ func ChooseFix(d *Diagnosis, tried map[string]bool, o Options) *Fix {
 		if tried[f.Desc] {
 			continue
 		}
-		if o.Yes && f.Safe {
+		if o.Yes && f.Auto() {
 			return f
 		}
 		switch askFix(*f) {

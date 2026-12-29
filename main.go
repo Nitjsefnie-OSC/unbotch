@@ -48,7 +48,7 @@ const usage = `unbotch - run it, find out why it failed, fix the setup, run it a
                               summary and mark the line that broke
 
 Options (put them first):
-  -y    apply safe fixes without asking (riskier ones still ask)
+  -y    apply fixes that change only this run (installs and others still ask)
   -n    only diagnose, never change anything
   --learn  beginner mode: a plain line for each new word, like PATH,
         port or lockfile (or set UNBOTCH_LEARN=1)

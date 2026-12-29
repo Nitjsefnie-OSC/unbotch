@@ -30,7 +30,7 @@ func nodeRules(t *Target, r *Result) *checks.Diagnosis {
 		}
 		return d
 	}
-	install := checks.Fix{Desc: "install the project's dependencies (" + checks.NpmTool() + " install)", Safe: true,
+	install := checks.Fix{Desc: "install the project's dependencies (" + checks.NpmTool() + " install)", Does: checks.Installs,
 		Apply: func() error { return checks.Loud(checks.NpmTool(), "install") }}
 	if m := checks.Find(`(?:sh: \d+: |sh: |^|\n)'?([\w.\-]+)'?(?:: not found|: command not found| is not recognized)`, r.Out); m != nil && !checks.Exists("node_modules") && len(p.Dependencies)+len(p.DevDependencies) > 0 {
 		d := &checks.Diagnosis{Cause: m[1] + " isn't available because the project's packages aren't installed"}
@@ -73,7 +73,7 @@ func nodeRules(t *Target, r *Result) *checks.Diagnosis {
 			d.Advise("fix the require or import to %q. Installing %q could fetch a look-alike package made to catch this typo", want, pkg)
 		} else {
 			d.Check("%s isn't in package.json", pkg)
-			d.Fixes = []checks.Fix{{Desc: checks.NpmTool() + " add " + pkg, Apply: func() error {
+			d.Fixes = []checks.Fix{{Desc: checks.NpmTool() + " add " + pkg, Does: "changes package.json, " + checks.Installs, Apply: func() error {
 				if checks.NpmTool() == "npm" {
 					return checks.Loud("npm", "install", pkg)
 				}
@@ -146,7 +146,7 @@ func nodeMore(t *Target, r *Result) *checks.Diagnosis {
 			d.Cause = fmt.Sprintf("npm found a version clash: %s wants %s@\"%s\", but the project has %s", wanter, pkg, rng, has)
 		}
 		d.Advise("the lasting fix: upgrade the package that wants the older version, if a newer one supports yours")
-		d.Fixes = []checks.Fix{{Desc: "install anyway with npm install --legacy-peer-deps (the clash may still break at runtime)",
+		d.Fixes = []checks.Fix{{Desc: "install anyway with npm install --legacy-peer-deps (the clash may still break at runtime)", Does: checks.Installs,
 			Apply: func() error { return checks.Loud("npm", "install", "--legacy-peer-deps") }}}
 		return d
 	}
@@ -159,7 +159,7 @@ func nodeMore(t *Target, r *Result) *checks.Diagnosis {
 		}
 		d := &checks.Diagnosis{Cause: fmt.Sprintf("%s was built for Node %s, but this is Node %s", pkg, nodeABI(m[1]), nodeABI(m[2]))}
 		d.Check("native packages are compiled for one Node version. Switching Node (nvm, an upgrade) needs a rebuild")
-		d.Fixes = []checks.Fix{{Desc: "rebuild native packages for this Node (npm rebuild)", Safe: true,
+		d.Fixes = []checks.Fix{{Desc: "rebuild native packages for this Node (npm rebuild)", Does: "runs the packages' own build scripts",
 			Apply: func() error { return checks.Loud("npm", "rebuild") }}}
 		return d
 	}
@@ -180,7 +180,7 @@ func nodeMore(t *Target, r *Result) *checks.Diagnosis {
 	}
 	if strings.Contains(r.Out, "@prisma/client did not initialize yet") {
 		d := &checks.Diagnosis{Cause: "the Prisma client hasn't been generated from your schema yet"}
-		d.Fixes = []checks.Fix{{Desc: "generate it (npx prisma generate)", Safe: true, Keep: "add \"postinstall\": \"prisma generate\" to package.json scripts",
+		d.Fixes = []checks.Fix{{Desc: "generate it (npx prisma generate)", Does: "runs the project's Prisma, which writes into node_modules", Keep: "add \"postinstall\": \"prisma generate\" to package.json scripts",
 			Apply: func() error { return checks.Loud("npx", "--no", "prisma", "generate") }}}
 		return d
 	}

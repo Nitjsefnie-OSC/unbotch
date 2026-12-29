@@ -102,7 +102,7 @@ func pythonRules(t *Target, r *Result) *checks.Diagnosis {
 			d.Advise("if you meant %s, fix the name in %s and in the import. Installing %q could fetch a look-alike package made to catch this typo", want, f, pkg)
 		} else if strings.HasSuffix(f, ".txt") {
 			d.Check("%s is listed in %s but isn't installed", pkg, f)
-			d.Fixes = append(d.Fixes, checks.Fix{Desc: "install everything in " + f + " into a virtual environment", Safe: true,
+			d.Fixes = append(d.Fixes, checks.Fix{Desc: "install everything in " + f + " into a virtual environment", Does: checks.Installs,
 				Apply: func() error { return t.pipInstall("-r", f) }})
 			guardInstall(d, "python")
 		} else {
@@ -124,7 +124,7 @@ func pythonRules(t *Target, r *Result) *checks.Diagnosis {
 				d.Advise("if %s really is the package you want, check it on pypi.org first, then: pip install %s", pkg, pkg)
 				return d
 			}
-			d.Fixes = append(d.Fixes, checks.Fix{Desc: "pip install " + pkg + " into a virtual environment",
+			d.Fixes = append(d.Fixes, checks.Fix{Desc: "pip install " + pkg + " into a virtual environment", Does: checks.Installs,
 				Keep:  "add " + pkg + " to requirements.txt",
 				Apply: func() error { return t.pipInstall(pkg) }})
 		}
@@ -213,7 +213,7 @@ func pythonMore(t *Target, r *Result) *checks.Diagnosis {
 	}
 	if m := checks.Find(`You have (\d+) unapplied migration`, r.Out); m != nil && checks.Exists("manage.py") {
 		d := &checks.Diagnosis{Cause: m[1] + " migrations haven't been applied to the database"}
-		d.Fixes = []checks.Fix{{Desc: "apply them (python manage.py migrate)",
+		d.Fixes = []checks.Fix{{Desc: "apply them (python manage.py migrate)", Does: "changes the database",
 			Apply: func() error { return checks.Loud(checks.Python(), "manage.py", "migrate") }}}
 		return d
 	}
@@ -237,7 +237,7 @@ func noDistutils(t *Target, r *Result) *checks.Diagnosis {
 	if v, err := checks.Quiet(5*time.Second, nil, py, "--version"); err == nil {
 		d.Check("this is %s", strings.TrimSpace(v))
 	}
-	d.Fixes = []checks.Fix{{Desc: "install setuptools into this Python (" + py + " -m pip install setuptools), which brings a stand-in for distutils",
+	d.Fixes = []checks.Fix{{Desc: "install setuptools into this Python (" + py + " -m pip install setuptools), which brings a stand-in for distutils", Does: checks.Installs,
 		Keep:  "undo it with: " + py + " -m pip uninstall setuptools",
 		Apply: func() error { return checks.Loud(py, "-m", "pip", "install", "setuptools") }}}
 	return d

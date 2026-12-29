@@ -300,7 +300,7 @@ func installRule(t *Target, r *Result) *checks.Diagnosis {
 	}
 	if f.Way != "" {
 		way := strings.Fields(f.Way)
-		d.Fixes = []checks.Fix{{Desc: "install again with " + f.Way + " (it risks this: " + f.Risk + ")", Apply: func() error { t.Cmd = way; return nil }}}
+		d.Fixes = []checks.Fix{{Desc: "install again with " + f.Way + " (it risks this: " + f.Risk + ")", Does: checks.Installs, Apply: func() error { t.Cmd = way; return nil }}}
 	}
 	for _, a := range f.Advice {
 		d.Advise("%s", a)

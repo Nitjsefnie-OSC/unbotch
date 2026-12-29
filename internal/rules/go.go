@@ -14,7 +14,7 @@ import (
 
 func goRules(t *Target, r *Result) *checks.Diagnosis {
 	// go mod tidy rewrites go.mod and go.sum, so it's always asked, even with -y.
-	tidy := checks.Fix{Desc: "go mod tidy (rewrites go.mod and go.sum, and downloads what your imports need)", Apply: func() error { return checks.Loud("go", "mod", "tidy") }}
+	tidy := checks.Fix{Desc: "go mod tidy (rewrites go.mod and go.sum, and downloads what your imports need)", Does: "changes files in this project, and downloads modules", Apply: func() error { return checks.Loud("go", "mod", "tidy") }}
 	if strings.Contains(r.Out, "missing go.sum entry") || strings.Contains(r.Out, "updates to go.mod needed") {
 		return &checks.Diagnosis{Cause: "go.mod and go.sum are out of step with your code", Fixes: []checks.Fix{tidy}}
 	}
@@ -136,14 +136,14 @@ func goMore(t *Target, r *Result) *checks.Diagnosis {
 				d.Check("and %d more modules like it", len(ms)-1)
 			}
 		}
-		d.Fixes = []checks.Fix{{Desc: "go mod vendor (rebuilds the vendor folder from go.mod: it replaces what's there, and may download)",
+		d.Fixes = []checks.Fix{{Desc: "go mod vendor (rebuilds the vendor folder from go.mod: it replaces what's there, and may download)", Does: "changes files in this project, and may download modules",
 			Apply: func() error { return checks.Loud("go", "mod", "vendor") }}}
 		d.Advise("if this project isn't meant to use a vendor folder, build without it: go run -mod=mod .")
 		return d
 	}
 	if m := checks.Find(`go\.mod requires go >= ([\d.]+) \(running go ([\d.]+)`, r.Out); m != nil {
 		d := &checks.Diagnosis{Cause: fmt.Sprintf("this module needs Go %s, and this is Go %s", m[1], m[2])}
-		d.Fixes = []checks.Fix{{Desc: "run with GOTOOLCHAIN=auto, so Go downloads Go " + m[1] + " for this project",
+		d.Fixes = []checks.Fix{{Desc: "run with GOTOOLCHAIN=auto, so Go downloads Go " + m[1] + " for this project", Does: "downloads a Go version",
 			Keep:  "install Go " + m[1] + " or newer from go.dev/dl",
 			Apply: func() error { t.setEnv("GOTOOLCHAIN", "auto"); return nil }}}
 		return d

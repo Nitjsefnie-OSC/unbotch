@@ -56,7 +56,7 @@ func watch(t *rules.Target, pid int, buf *checks.Tail, done <-chan struct{}, w i
 					d.Print(0)
 					if len(d.Fixes) > 0 && !t.Tried[d.Fixes[0].Desc] {
 						live = d
-						if f := d.Fixes[0]; t.Yes && f.Safe {
+						if f := d.Fixes[0]; t.Yes && f.Auto() {
 							term.Say(term.Bold("\nStopping it to fix: ") + f.Desc)
 							checks.StopTree(pid)
 							return d, true

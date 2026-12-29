@@ -37,7 +37,8 @@ func Diagnose(t *Target, r *Result) *checks.Diagnosis {
 	if pkg, dir := outsideModule(r.Out); pkg != "" && (t.Lang == "node" || t.Lang == "") {
 		d.Check("Node loaded %s from %s, outside this project. A stray node_modules there can hide a missing install", pkg, dir)
 	}
-	if d.Likely { // the fix would be for a problem that may not be the one that stopped it: ask first
+	// A cause that isn't certain, or that nothing on this machine was checked for: ask first.
+	if d.Likely || len(d.Checks) == 0 {
 		for i := range d.Fixes {
 			d.Fixes[i].Safe = false
 		}
@@ -216,8 +217,9 @@ func portRule(t *Target, r *Result) *checks.Diagnosis {
 	d := checks.ExplainPort(port, t.progNames())
 	if d.Ok {
 		d.Ok = false
-		d.Cause = fmt.Sprintf("port %d was busy a moment ago, but it's free now", port)
-		d.Fixes = []checks.Fix{{Desc: "run it again now that the port is free", Safe: true, Apply: func() error { return nil }}}
+		d.Cause = fmt.Sprintf("the error says port %d was taken, but it's free on this machine now", port)
+		// What held it isn't known, so running again is offered, not done under -y.
+		d.Fixes = []checks.Fix{{Desc: "run it again: the port is free", Apply: func() error { return nil }}}
 		return d
 	}
 	return portFixes(t, port, d)
@@ -235,6 +237,11 @@ func BusyPort(t *Target, port int) *checks.Diagnosis {
 
 // portFixes adds, to a busy port's explanation, running on another one when the code reads PORT.
 func portFixes(t *Target, port int, d *checks.Diagnosis) *checks.Diagnosis {
+	if where, how := fixedPort(t, port); where != "" {
+		d.Check("%s sets the port itself (%s), so the PORT variable wouldn't move it", where, how)
+		d.Advise("to use another port, change it there")
+		return d
+	}
 	// Only offer another port if the program really reads PORT.
 	if f, n, _ := checks.GrepLang(ReadsPort, t.Lang); f != "" {
 		if free := checks.FreePort(port); free > 0 {
@@ -407,7 +414,7 @@ func refused(t *Target, r *Result) *checks.Diagnosis {
 		}
 	}
 	if checks.Listening(addr) {
-		d.Check("that port is accepting connections now, so the server was probably still starting")
+		d.Check("that port is accepting connections now, so the server may still have been starting")
 		d.Fixes = []checks.Fix{{Desc: "run it again now that " + addr + " is up", Safe: true, Apply: func() error { return nil }}}
 		return d
 	}
