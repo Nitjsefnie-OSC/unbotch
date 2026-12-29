@@ -60,3 +60,16 @@ func TestClickHouseContainer(t *testing.T) {
 		t.Errorf("no login in the settings: none needed, got %q", got)
 	}
 }
+
+// An ASP.NET project's login is in its connection string.
+func TestConnectionStringLogin(t *testing.T) {
+	root := testkit.Setup(t, map[string]string{"api/appsettings.json": "\ufeff" + `{"ConnectionStrings":{"Db":"Host=localhost;Port=5433;Database=shop;Username=u;Password=secret1"}}`,
+		"api/api.csproj": `<Project Sdk="Microsoft.NET.Sdk.Web"><PackageReference Include="Npgsql" /></Project>`})
+	ns := plan.FindNeeds(root, "api", nil, nil)
+	if len(ns) != 1 || ns[0].Port != 5433 {
+		t.Fatalf("needs: %+v", ns)
+	}
+	if env, _ := containerLogin(root, ns[0]); strings.Join(env, " ") != "POSTGRES_USER=u POSTGRES_DB=shop POSTGRES_PASSWORD=secret1" {
+		t.Errorf("login: %q", env)
+	}
+}

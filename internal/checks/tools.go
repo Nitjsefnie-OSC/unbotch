@@ -105,7 +105,7 @@ func Python() string {
 
 func LangOfExt(f string) string {
 	return map[string]string{".py": "python", ".js": "node", ".mjs": "node", ".cjs": "node", ".ts": "node",
-		".go": "go", ".java": "java", ".c": "c", ".cpp": "c", ".cc": "c", ".cxx": "c", ".rs": "rust", ".rb": "ruby", ".php": "php"}[strings.ToLower(filepath.Ext(f))]
+		".go": "go", ".java": "java", ".c": "c", ".cpp": "c", ".cc": "c", ".cxx": "c", ".rs": "rust", ".rb": "ruby", ".php": "php", ".cs": "dotnet"}[strings.ToLower(filepath.Ext(f))]
 }
 
 func LangOfCmd(a []string) string {
@@ -125,6 +125,8 @@ func LangOfCmd(a []string) string {
 		return "rust"
 	case n == "ruby", n == "bundle", n == "rails", n == "rake", n == "irb", n == "rackup", n == "rspec", n == "gem":
 		return "ruby"
+	case n == "dotnet":
+		return "dotnet"
 	case n == "php", n == "composer", n == "artisan", n == "phpunit":
 		return "php"
 	}

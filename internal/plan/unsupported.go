@@ -23,7 +23,7 @@ var otherStacks = []struct{ glob, name string }{
 var rubyApp = regexp.MustCompile(`(?m)^\s*gem\s+["'](?:rails|sinatra|hanami|puma|unicorn|rack|jekyll|roda|grape)["']`)
 
 // halfKnown are languages unbotch runs, but not every project of.
-var halfKnown = map[string]bool{"Ruby": true, "PHP": true}
+var halfKnown = map[string]bool{"Ruby": true, "PHP": true, ".NET": true}
 
 // otherStack is a stack unbotch doesn't support, and the file that says it's here.
 type otherStack struct{ Name, File string }
@@ -64,11 +64,19 @@ func unsupported(root string, alongside bool) []otherStack {
 // knownPart: the plan has this folder's Ruby or PHP already, as a part or a library.
 func knownPart(root, dir, stack string) bool {
 	scan := scanRuby
-	if stack == "PHP" {
+	dirs := []string{dir}
+	switch stack {
+	case "PHP":
 		scan = scanPHP
+	case ".NET": // a solution's projects are in folders below it
+		scan, dirs = scanDotnet, projectDirs(root)
 	}
-	parts, lib := scan(root, dir)
-	return lib || len(parts) > 0
+	for _, d := range dirs {
+		if parts, lib := scan(root, d); lib || len(parts) > 0 {
+			return true
+		}
+	}
+	return false
 }
 
 // escapeGlob keeps a folder whose name has [ in it (Next.js routes do) from being read as a pattern.

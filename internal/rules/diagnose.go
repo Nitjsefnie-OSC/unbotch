@@ -66,8 +66,10 @@ func firstMatch(t *Target, r *Result) *checks.Diagnosis {
 		rules = append(rules, rubyRules)
 	case "php":
 		rules = append(rules, phpRules)
+	case "dotnet":
+		rules = append(rules, dotnetRules)
 	default: // unknown command: let each language have a look
-		rules = append(rules, rubyRules, phpRules, pythonSetup, pythonMore, pythonRules, nodeMore, installOutput, resolveRules, nodeRules, goMore, goRules, springRules, javaMore, javaRules, rustSetup, rustRules, cRules)
+		rules = append(rules, dotnetRules, rubyRules, phpRules, pythonSetup, pythonMore, pythonRules, nodeMore, installOutput, resolveRules, nodeRules, goMore, goRules, springRules, javaMore, javaRules, rustSetup, rustRules, cRules)
 	}
 	rules = append(rules, missingFile, system)
 	for _, f := range rules {
@@ -161,7 +163,7 @@ func notFound(t *Target, r *Result) *checks.Diagnosis {
 		d.Fixes = append(d.Fixes, checks.Fix{Desc: "use " + p + " instead", Safe: true, Apply: func() error { t.Cmd[0] = p; return nil }})
 	} else if n == "make" && runtime.GOOS == "windows" {
 		d.Advise("install it with: winget install ezwinports.make   (Makefiles written for Linux may still need Git Bash)")
-	} else if n == "mvn" || n == "gradle" || n == "java" || n == "go" || n == "node" || n == "gcc" || n == "g++" || n == "rustc" || n == "ruby" || n == "php" || n == "composer" {
+	} else if n == "mvn" || n == "gradle" || n == "java" || n == "go" || n == "node" || n == "gcc" || n == "g++" || n == "rustc" {
 		d.Advise("install %s, then open a new terminal so PATH is refreshed", n)
 	} else if how := ToolInstall(n, runtime.GOOS); how != "" {
 		for _, l := range []struct{ file, tool string }{{"uv.lock", "uv"}, {"poetry.lock", "poetry"}, {"Pipfile", "pipenv"}} {

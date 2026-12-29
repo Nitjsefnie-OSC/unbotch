@@ -20,6 +20,9 @@ func TestMovePortRubyPHP(t *testing.T) {
 		"php artisan serve":                "php artisan serve --port=3001",
 		"php -S localhost:8000 -t public":  "php -S localhost:3001 -t public",
 		"bundle exec ruby app.rb":          "",
+		"dotnet run":                       "dotnet run -- --urls http://localhost:3001",
+		"dotnet run --project a.csproj":    "dotnet run --project a.csproj -- --urls http://localhost:3001",
+		"dotnet run -- --seed":             "",
 		"php artisan serve --port=8000":    "",
 		"ruby bin/rails server -p 3000 -e": "",
 	} {

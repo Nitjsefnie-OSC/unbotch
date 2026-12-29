@@ -51,6 +51,12 @@ func lockFile(p *plan.UpPart) string {
 		names = []string{"go.sum", "go.mod"}
 	case "ruby":
 		names = []string{"Gemfile.lock", "Gemfile"}
+	case "dotnet":
+		names = []string{"packages.lock.json"}
+		fs, _ := filepath.Glob(filepath.Join(p.Dir, "*.*proj"))
+		for _, f := range fs {
+			names = append(names, filepath.Base(f))
+		}
 	case "php":
 		names = []string{"composer.lock", "composer.json"}
 	case "python":

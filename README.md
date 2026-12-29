@@ -204,7 +204,8 @@ JavaScript, TypeScript, Go, Java, C, C++ and basic Rust.
 | Rust | Compile errors, a missing linker or OpenSSL, an old Rust | Cargo | From 0.9 |
 | Ruby | Bundler, Rails start-up, common crashes | From 0.9: Rails, Sinatra, Rack, Jekyll | From 0.9 |
 | PHP | Composer, Laravel start-up, missing extensions | From 0.9: Laravel, `public/index.php`, `index.php` | From 0.9 |
-| .NET, Deno | Not yet | Not yet | Not yet |
+| C#, F# (.NET) | Compile errors, NuGet, a missing SDK or runtime, start-up crashes | From 0.9: ASP.NET Core, Blazor, Aspire, console apps | From 0.9 |
+| Deno | Not yet | Not yet | Not yet |
 
 Services `unbotch up` can start in a container of its own: MongoDB, PostgreSQL, MySQL, Redis,
 RabbitMQ, Kafka, Elasticsearch, NATS, Meilisearch, Memcached and Mailpit (for mail), and from 0.9
@@ -239,12 +240,12 @@ answer needs, not that a person judged it.
   you can do. A command it suggests that could replace one carries a warning
   saying what would be lost. When it ends, it stops what it started and nothing
   else.
-- Run parts that aren't Node, Go, Python, Java, Rust, Ruby or PHP with `unbotch up` (0.8.0 and
+- Run parts that aren't Node, Go, Python, Java, Rust, Ruby, PHP or .NET with `unbotch up` (0.8.0 and
   older: Node and Go only).
 - Always read a project right: on 30 public projects it had never seen, its plan
   was fully right for 13. With 30 projects, the true rate could be anywhere from
-  27% to 61%. On 10 larger ones it was fully right for 1, and on 10 Ruby and PHP
-  ones for 4, before the fixes that followed.
+  27% to 61%. On 10 larger ones it was fully right for 1, on 10 Ruby and PHP
+  ones for 4, and on 10 .NET ones for none, before the fixes that followed.
 - Notice a wrong answer, or recognise every error. It never edits your code.
 
 ## How it works

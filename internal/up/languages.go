@@ -27,7 +27,8 @@ var kindOf = map[string]string{
 	"mvn": "java", "mvnw": "java", "gradle": "java", "gradlew": "java", "java": "java",
 	"cargo": "rust",
 	"ruby":  "ruby", "bundle": "ruby", "rails": "ruby", "rackup": "ruby", "puma": "ruby", "jekyll": "ruby",
-	"php": "php", "composer": "php", "symfony": "php",
+	"dotnet": "dotnet",
+	"php":    "php", "composer": "php", "symfony": "php",
 }
 
 // partKind says whether unbotch up can run a part: by its run command.
@@ -187,6 +188,8 @@ func movePort(p *plan.UpPart, port int) (how string, apply func()) {
 		return "with --port " + n, func() { p.Run += " --port " + n }
 	case has(`\brails (?:server|s)\s*$|\b(?:puma|rackup)\s*$`):
 		return "with -p " + n, func() { p.Run = strings.TrimSpace(p.Run) + " -p " + n }
+	case has(`^dotnet run(?: --project \S+)?\s*$`):
+		return "with --urls http://localhost:" + n, func() { p.Run = strings.TrimSpace(p.Run) + " -- --urls http://localhost:" + n }
 	case has(`\bjekyll (?:serve|s)\b`):
 		return "with --port " + n, func() { p.Run += " --port " + n }
 	case has(`\bartisan serve\b`):
