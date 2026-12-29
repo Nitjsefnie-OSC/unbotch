@@ -108,11 +108,15 @@ func preparePart(p *plan.UpPart) bool {
 			mark(p, "install")
 		}
 	}
+	var waiting []string
 	for _, s := range p.Setup {
-		if checks.Exists(marker(p, "setup "+s)) {
-			continue
+		if !checks.Exists(marker(p, "setup "+s)) {
+			waiting = append(waiting, s)
 		}
-		if term.Questions.Confirm(p.Name+": run the one-time setup step "+s+"?") != term.Yes {
+	}
+	all := setupAll(p, waiting)
+	for _, s := range waiting {
+		if !all && term.Questions.Confirm(p.Name+": run the one-time setup step "+s+"?") != term.Yes {
 			plan.UpSay(p, "setup", term.Yellow("skipped: ")+s)
 			continue
 		}
