@@ -75,16 +75,17 @@ jobs:
       - run: python tools/errorpages/build.py . --check "$env:RUNNER_TEMP/score.md" "$env:RUNNER_TEMP/held.md"
         if: always()
   error-pages:
-    # site/errors/, the doc pages (docs/*.md and two README sections) and site/sitemap.xml are
-    # built by tools/errorpages: fails if they weren't rebuilt after a change to their sources.
+    # site/errors/, the doc pages (docs/*.md and two README sections), site/sitemap.xml and the
+    # error table unbotch explain uses (internal/explain/pages.go) are built by tools/errorpages:
+    # fails if they weren't rebuilt after a change to their sources.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - run: python3 tools/errorpages/build.py .
       - run: |
-          if [ -n "$(git status --porcelain -- site)" ]; then
-            git status --short -- site
-            echo "::error::The site pages are out of date. Run python3 tools/errorpages/build.py . and commit site/."
+          if [ -n "$(git status --porcelain -- site internal/explain/pages.go)" ]; then
+            git status --short -- site internal/explain/pages.go
+            echo "::error::The site pages are out of date. Run python3 tools/errorpages/build.py . and commit site/ and internal/explain/pages.go."
             exit 1
           fi
   test:

@@ -10,6 +10,7 @@ Everything unbotch does, in detail. The [README](../README.md) is the short vers
     unbotch PORT=3000 go run .  bash-style variables, on Windows too
     unbotch port 8080           what is blocking this port?
     unbotch doctor              check this machine, no project needed
+    unbotch explain "error..."  what an error means, with nothing to run
     unbotch plan [folder]       how to run this project, worked out from its files
     unbotch init [folder]       write that as RUN.md
     unbotch up [part]           start the project's Node and Go parts, in order
@@ -218,6 +219,25 @@ anything.
 Each problem has its fix under it, for you to run. A tool that isn't installed isn't a
 problem: you may not need it. It exits 1 when something installed is broken, and 0
 otherwise. `unbotch doctor --json` prints the same as JSON, for scripts.
+
+## explain
+`unbotch explain` says what an error means when there's no program for unbotch to run: an
+error from a tutorial, a CI log, or a friend's screenshot typed out. Give it the text in
+any of three ways:
+
+    unbotch explain "Error: listen EADDRINUSE: address already in use :::3000"
+    npm run dev 2>&1 | unbotch explain
+    unbotch explain build.log
+
+With no argument and nothing piped in, it asks you to paste the error. It reads the end of a
+long log, where the error is.
+
+It uses the same rules as a real run, so the checks look at this machine and this folder:
+run it in the project where the error happened when you can. When a rule knows a fix,
+explain names it but doesn't apply it; run the command through unbotch to get it. When the
+error has a page on the site, it links to it, and when no rule knows the error but a page
+does, it gives the page's cause and fix. When nothing knows it, it says so and doesn't
+guess. It exits 0 when it knew the error, 1 when it didn't, and 2 when there was no text.
 
 ## What it can't do
 - Notice a wrong answer. If the program exits normally, unbotch stays quiet.

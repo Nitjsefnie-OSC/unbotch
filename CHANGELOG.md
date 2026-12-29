@@ -15,6 +15,10 @@ What changed in each release of unbotch. The format follows
   It names what's broken (like Windows' Microsoft Store python, or java and javac from two
   installs) with the fix, changes nothing, exits 1 when something installed is broken, and
   has `--json`.
+- `unbotch explain` says what an error means with no program to run: pass the text, pipe a
+  log in (`npm run dev 2>&1 | unbotch explain`) or name a log file. It uses the same rules
+  as a real run, links the error's page on the website, falls back to the page's cause and
+  fix when no rule knows it, and says plainly when it doesn't recognise the error.
 
 ### Fixed
 
