@@ -122,6 +122,7 @@ FOOT = """</main>
 <footer class="foot">
   <div class="w">
     <span>MIT licence · v0.8.0</span>
+    <span>Made by <a href="https://www.vikaspritam.dev" rel="author">Vikas Pritam (coldpacket)</a></span>
     <a href="{up}#install">Install unbotch</a>
     <a href="https://github.com/pritam-ago/unbotch/issues">Report a missed error</a>
     <a href="{up}problems/">How it was scored</a>

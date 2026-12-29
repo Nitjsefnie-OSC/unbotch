@@ -265,3 +265,5 @@ with the error text, and it can become a rule.
 - [Security](SECURITY.md): reporting a problem privately
 - [Code of conduct](CODE_OF_CONDUCT.md)
 - License: MIT
+
+Made by [Vikas Pritam (coldpacket)](https://www.vikaspritam.dev)

@@ -7,6 +7,11 @@ What changed in each release of unbotch. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The website's footer and the README name the author, Vikas Pritam (coldpacket), with a link to
+  his site.
+
 ### Fixed
 
 - When two goroutines use the same Go map at once, the line from Go's race detector is no longer
