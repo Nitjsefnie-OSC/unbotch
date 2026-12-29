@@ -9,6 +9,12 @@ What changed in each release of unbotch. The format follows
 
 ### Added
 
+- `unbotch report --github <command>` for GitHub Actions: it writes why the step failed to the
+  job summary and puts one annotation on the line that broke. A step that passes adds nothing.
+  `--out file` writes the report somewhere other than unbotch-report.md.
+  ([#115](https://github.com/pritam-ago/unbotch/pull/115))
+- `unbotch report` reads a shell step like `bash -c "cd web && npm ci && npm test"` command by
+  command, so the rules for `npm ci` still apply inside it. ([#115](https://github.com/pritam-ago/unbotch/pull/115))
 - Linux's file watcher limit (`ENOSPC: System limit for number of file watchers reached`) is
   named as what it is, with the machine's `fs.inotify.max_user_watches`, instead of "the disk is
   full". For Node dev servers it runs with polling for this run and gives the sysctl that makes
@@ -26,6 +32,8 @@ What changed in each release of unbotch. The format follows
 
 ### Fixed
 
+- `unbotch report` keeps the program's stdout whatever the tool, so `go test` and `pytest`
+  failures, which print there, are seen. ([#115](https://github.com/pritam-ago/unbotch/pull/115))
 - Stopping a port's owner now waits until every program it started has ended, not only until the
   port is free. ([#84](https://github.com/pritam-ago/unbotch/pull/84))
 
