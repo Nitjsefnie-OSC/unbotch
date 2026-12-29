@@ -9,12 +9,19 @@ What changed in each release of unbotch. The format follows
 
 ### Added
 
+- Spring Boot's `Failed to configure a DataSource: 'url' attribute is not specified` is
+  explained: it names the JDBC driver in the build and gives the spring.datasource.url line for
+  it. When a profile's settings (like application-dev.properties) have the URL and no profile is
+  active, it offers to run with SPRING_PROFILES_ACTIVE set to it, for this run only.
 - `unbotch doctor` checks the machine, with no project needed: git, Node.js and npm, Python
   with pip and venv, Java and javac, Go, whether Docker is running, PATH folders with tools in
   them that aren't on PATH, and which program holds ports 3000, 5173, 5432, 8000 and 8080.
   It names what's broken (like Windows' Microsoft Store python, or java and javac from two
   installs) with the fix, changes nothing, exits 1 when something installed is broken, and
   has `--json`.
+- When a project uses pgvector (its client package, a migration that creates the vector
+  extension, or a Prisma schema that lists it), `unbotch up` starts PostgreSQL from
+  pgvector/pgvector:pg16 instead of the official image, which doesn't have the extension.
 - `unbotch explain` says what an error means with no program to run: pass the text, pipe a
   log in (`npm run dev 2>&1 | unbotch explain`) or name a log file. It uses the same rules
   as a real run, links the error's page on the website, falls back to the page's cause and
@@ -44,6 +51,14 @@ What changed in each release of unbotch. The format follows
   more of their client packages: meilisearch, memjs and amqp-connection-manager (Node),
   elasticsearch, meilisearch, pymemcache and aio-pika (Python), and the Elasticsearch,
   Meilisearch and memcache modules (Go).
+- `unbotch setup` reads what a project needs (Node, Python, Go, Java with Maven or Gradle,
+  Rust, pnpm or Yarn, Docker and the databases it connects to, with the versions its files
+  ask for), shows what this machine lacks, and installs it through winget, scoop, Homebrew,
+  apt or dnf after showing the exact commands and asking. It never runs anything from the
+  project, says when it uses sudo, checks that apt or dnf would install a new enough version,
+  and leaves pinned Node versions and starting databases to you. `unbotch setup <folder>`
+  looks at every repository under a folder. `--yes` installs without asking; `--dry-run`
+  only shows the commands.
 - `unbotch services` lists the containers `unbotch up` made, for every project: image, running
   or not, the address it's on and the volume its data is in. `unbotch services logs <name>`
   shows the last lines of one's log, and `stop` and `start` take names (or a part of one). It

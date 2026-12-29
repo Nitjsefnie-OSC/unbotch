@@ -99,6 +99,9 @@ func serviceOfImage(image string) string {
 	return ""
 }
 
+// ServiceOfImage names the service a container image runs, like "postgres" for postgres:16, or "".
+func ServiceOfImage(image string) string { return serviceOfImage(image) }
+
 // serviceAtPort names the service a port usually belongs to, or "".
 func serviceAtPort(port int) string {
 	for _, s := range checks.SortedKeys(ServicePort) {

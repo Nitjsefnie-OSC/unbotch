@@ -11,6 +11,7 @@ Everything unbotch does, in detail. The [README](../README.md) is the short vers
     unbotch port 8080           what is blocking this port?
     unbotch doctor              check this machine, no project needed
     unbotch explain "error..."  what an error means, with nothing to run
+    unbotch setup [folder]      install what this project needs and this machine lacks
     unbotch plan [folder]       how to run this project, worked out from its files
     unbotch init [folder]       write that as RUN.md
     unbotch up [part]           start the project's Node and Go parts, in order
@@ -141,7 +142,8 @@ build, test, run, ready.
   down, and their one-time helpers; with a port variable for this run when a new
   container must be on another port); an installed Windows service (it shows the
   admin command, and waits); or a new container for MongoDB, PostgreSQL, MySQL,
-  Redis, RabbitMQ, Kafka (one KRaft node that tells clients the app's port),
+  Redis (PostgreSQL from pgvector/pgvector when the project uses pgvector), RabbitMQ,
+  Kafka (one KRaft node that tells clients the app's port),
   Elasticsearch (single node, security off), NATS (with JetStream), Meilisearch,
   Memcached or Mailpit, named unbotch-<project>-<service>, on 127.0.0.1 only, its
   data in a named volume labelled made-by=unbotch (Memcached and Mailpit keep
@@ -272,6 +274,41 @@ explain names it but doesn't apply it; run the command through unbotch to get it
 error has a page on the site, it links to it, and when no rule knows the error but a page
 does, it gives the page's cause and fix. When nothing knows it, it says so and doesn't
 guess. It exits 0 when it knew the error, 1 when it didn't, and 2 when there was no text.
+
+## setup
+`unbotch setup` reads what a project needs, compares it with this machine, and installs
+what's missing through the system's package manager, after showing the exact commands and
+asking. It only reads the project's files: nothing in the project runs, and the installs run
+from your home folder, not from the project.
+
+- **What it reads:** Node from package.json (and its `engines`), `.nvmrc` and `.node-version`;
+  pnpm or Yarn from the lock file or `packageManager`; Python from requirements.txt,
+  pyproject.toml (`requires-python`), Pipfile, `.python-version` and runtime.txt; Go from
+  go.mod (`go` and `toolchain`); Java from pom.xml and build.gradle (the release they compile
+  for), with Maven or Gradle when there's no mvnw or gradlew; Rust from Cargo.toml;
+  `.tool-versions`; Docker from a compose file; and the databases the project connects to
+  (PostgreSQL, MySQL, Redis, MongoDB), as `unbotch plan` finds them. A database a compose
+  file runs needs Docker, not a database of its own, and so do RabbitMQ, Kafka and the other
+  services `unbotch up` starts in a container.
+- **What it compares with:** the versions `unbotch doctor` finds. Each need is ok, missing,
+  old (older than the project asks for), other (a pin like `.nvmrc` that a newer version may
+  not satisfy), broken (like Python without pip), or stopped (a database or Docker that's
+  installed but not running).
+- **How it installs:** with winget (or scoop) on Windows, Homebrew on macOS, and apt or dnf on
+  Linux. It never downloads an installer itself. On Linux it uses sudo, says so first, and
+  runs `apt-get update` before apt installs. Before an apt or dnf install of a version the
+  project needs, it checks what apt or dnf would install, and when that's too old it says so
+  instead of installing it.
+- **What stays yours:** a pinned Node version (use a version manager like fnm or nvm),
+  starting a database or Docker, anything the package manager has no package for (it names
+  the site, and for databases the `docker run` line), and any agreement winget or an
+  installer shows.
+
+It asks once for all the commands. Answer no and it asks for each one. `--yes` (or `-y`)
+installs without asking, and `--dry-run` (or `-n`) only shows the commands. With nobody to
+ask, it installs nothing. `unbotch setup ~/code` looks at every repository under a folder and
+puts their needs together, the newest version each one asks for. It exits 0 when nothing is
+missing or everything chosen installed, and 1 when something is still to do.
 
 ## Beginner mode
 `--learn`, or `UNBOTCH_LEARN=1` in the environment, adds one plain line for each word in

@@ -28,13 +28,13 @@ func Diagnose(t *Target, r *Result) *checks.Diagnosis {
 	case "go":
 		rules = append(rules, goMore, goRules)
 	case "java":
-		rules = append(rules, javaMore, javaRules)
+		rules = append(rules, springRules, javaMore, javaRules)
 	case "c":
 		rules = append(rules, cRules)
 	case "rust":
 		rules = append(rules, rustRules)
 	default: // unknown command: let each language have a look
-		rules = append(rules, pythonMore, pythonRules, nodeMore, installOutput, resolveRules, nodeRules, goMore, goRules, javaMore, javaRules, rustRules, cRules)
+		rules = append(rules, pythonMore, pythonRules, nodeMore, installOutput, resolveRules, nodeRules, goMore, goRules, springRules, javaMore, javaRules, rustRules, cRules)
 	}
 	rules = append(rules, missingFile, system)
 	for _, f := range rules {
