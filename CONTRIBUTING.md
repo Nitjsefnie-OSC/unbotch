@@ -43,6 +43,11 @@ A rule is a function `func(t *Target, r *Result) *checks.Diagnosis`. It reads th
 program's output in `r.Out` and returns a `Diagnosis`, or `nil` if the error
 isn't its business. The first rule that returns one wins.
 
+Rules are asked about the error the program stopped on before anything it printed earlier
+(`crash.go` cuts the output in two), so a warning it coped with isn't taken for the cause. If
+your rule's error text is something programs often log and survive, add a program that does so
+to `decoys` in `crash_test.go`.
+
 ## A full example, step by step
 
 The error: on Windows, Python opens text files with the system's own encoding

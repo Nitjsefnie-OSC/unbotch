@@ -96,6 +96,11 @@ What changed in each release of unbotch. The format follows
 
 ### Fixed
 
+- A problem the program coped with is no longer blamed for the crash that came after it. When a
+  program prints "port 3000 is in use, using 3001 instead" and then stops on another error, the
+  cause is the error it stopped on, and the earlier line is only mentioned, with no fix offered
+  for it. When the output doesn't show which of two errors stopped the program, the cause is
+  marked "likely, not certain", and `-y` doesn't apply its fix without asking.
 - A misspelled package name is never installed. `import reqeusts`, `flsk` in requirements.txt,
   `require('expres')` and `expresss` in package.json now get the package they were probably
   meant to be (one letter off a bundled list of popular PyPI and npm names) and the line to

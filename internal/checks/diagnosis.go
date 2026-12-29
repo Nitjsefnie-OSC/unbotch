@@ -31,7 +31,10 @@ type Diagnosis struct {
 	Fixes  []Fix
 	Ok     bool
 	Live   bool // found while the program still runs
+	Likely bool // the program printed another error after this one, so it may not be what stopped it
 	Echo   bool // no rule knew it: the cause only repeats the program's own error
+
+	Earlier string // a line about another problem, printed before the one that stopped it
 }
 
 func (d *Diagnosis) Check(f string, a ...any) { d.Checks = append(d.Checks, fmt.Sprintf(f, a...)) }
@@ -40,12 +43,19 @@ func (d *Diagnosis) Advise(f string, a ...any) {
 	d.Advice = append(d.Advice, fmt.Sprintf(f, a...))
 }
 
+// EarlierNote tells of the other problem, without saying whether it matters: that isn't known.
+func (d *Diagnosis) EarlierNote() string {
+	return "earlier  before that it printed this, which may or may not matter: " + d.Earlier
+}
+
 func (d *Diagnosis) Print(took time.Duration) {
 	head := term.Red("\nWhy it failed: ")
 	if d.Ok {
 		head = term.Green("\nOK: ")
 	} else if d.Live {
 		head = term.Yellow("\nWhile it runs: ")
+	} else if d.Likely {
+		head = term.Yellow("\nWhy it failed (likely, not certain): ")
 	}
 	term.Say(head + d.Cause)
 	if d.File != "" {
@@ -54,6 +64,9 @@ func (d *Diagnosis) Print(took time.Duration) {
 	// What was checked in mint, what to do in orange, details dim: the cause stands out first.
 	for _, c := range d.Checks {
 		term.Say("  " + term.Bold(term.Mint("checked")) + "  " + term.Mint(c))
+	}
+	if d.Earlier != "" {
+		term.Say("  " + term.Dim(d.EarlierNote()))
 	}
 	for _, a := range d.Advice {
 		term.Say("  " + term.Bold(term.Accent("try")) + "      " + term.Accent(a))
