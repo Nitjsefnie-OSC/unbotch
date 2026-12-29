@@ -1,8 +1,8 @@
 # Common setup and run problems
 
-The 100 setup and run problems this list covers, for Node (MERN, Next.js) and Go projects, and 4 more
-(101 to 104) found on 2026-12-29 by running fresh starter projects (Vite, Next.js, Angular, Express,
-Flask, Spring Boot and others) the way someone learning to code would. The 4 are scored as work on.
+The 100 setup and run problems this list covers, for Node (MERN, Next.js) and Go projects, and 5 more
+(101 to 105) found on 2026-12-29 by running fresh starter projects (Vite, Next.js, Angular, Express,
+Flask, Spring Boot and others) the way someone learning to code would. The 5 are scored as work on.
 
 **Where the error text comes from.** Each error text was searched on GitHub issues, and is shown
 only where it was found word for word in the linked issue, its title or a comment. Where it
@@ -186,12 +186,13 @@ The split was made with a fixed seed (20261223) and committed before any work on
 | 102 | Gradle: a Spring Boot project has no run task | `Task 'run' not found in root project` | [issue](https://github.com/grails-samples/grails-petclinic/issues/29) | sometimes | EXPLAIN | work on |
 | 103 | Gradle wants a Java release that isn't installed (toolchain) | `Cannot find a Java installation on your machine` | [issue](https://github.com/skiptools/skip/issues/161) | rare | EXPLAIN | work on |
 | 104 | Express 5 says it's listening, then quits: the port was taken | `app.listen() error behavior is different in Express 4 vs. 5, if port is occupied` | [issue](https://github.com/expressjs/express/issues/6191) | rare | EXPLAIN | work on |
+| 105 | A misspelled package name, which could install a look-alike (typosquatting) | `No matching distribution found for reqeusts` | [issue](https://github.com/pypa/pip/issues/10421) | rare | EXPLAIN | work on |
 
 ## Counts
 
 | | FIX | EXPLAIN | CAN'T SEE |
 |---|---|---|---|
-| work on (74) | 26 | 45 | 3 |
+| work on (75) | 26 | 46 | 3 |
 | held back (30) | 12 | 16 | 2 |
 
-Verified: 95 of 104. Unverified: 9.
+Verified: 96 of 105. Unverified: 9.

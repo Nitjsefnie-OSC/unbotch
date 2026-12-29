@@ -19,6 +19,8 @@
   <url><loc>https://pritam-ago.github.io/unbotch/errors/npm-err-code-eresolve/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/npm-err-code-enoent/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/npm-err-missing-script-start/</loc></url>
+  <url><loc>https://pritam-ago.github.io/unbotch/errors/npm-err-code-etarget-no-matching-version/</loc></url>
+  <url><loc>https://pritam-ago.github.io/unbotch/errors/npm-err-404-not-found/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/err-pnpm-peer-dep-issues-unmet-peer-dependencies/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/sh-next-not-found/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/is-not-recognized-as-an-internal-or-external-command/</loc></url>
@@ -86,4 +88,5 @@
   <url><loc>https://pritam-ago.github.io/unbotch/errors/gradle-task-run-not-found-in-root-project/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/gradle-cannot-find-a-java-installation-on-your-machine/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/express-5-listening-on-port-then-quits/</loc></url>
+  <url><loc>https://pritam-ago.github.io/unbotch/errors/no-matching-distribution-found-misspelled-package/</loc></url>
 </urlset>

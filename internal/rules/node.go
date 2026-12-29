@@ -36,6 +36,7 @@ func nodeRules(t *Target, r *Result) *checks.Diagnosis {
 		d := &checks.Diagnosis{Cause: m[1] + " isn't available because the project's packages aren't installed"}
 		d.Check("there's a package.json but no node_modules folder")
 		d.Fixes = []checks.Fix{install}
+		guardInstall(d, "node")
 		return d
 	}
 	if m := checks.Find(`Cannot find (?:module|package) '([^']+)'`, r.Out); m != nil {
@@ -61,10 +62,15 @@ func nodeRules(t *Target, r *Result) *checks.Diagnosis {
 		if p.Dependencies[pkg] != "" || p.DevDependencies[pkg] != "" {
 			d.Check("%s is in package.json but isn't installed", pkg)
 			d.Fixes = []checks.Fix{install}
+			guardInstall(d, "node")
 		} else if typo := checks.Closest(pkg, append(checks.SortedKeys(p.Dependencies), checks.SortedKeys(p.DevDependencies)...)); typo != "" {
 			// package.json has a near name: adding the right one would fail on the wrong one first.
 			d.Check("package.json lists %q, which looks like a typo for %s", typo, pkg)
 			d.Advise("fix the name in package.json (%q to %q), then run %s install", typo, pkg, checks.NpmTool())
+		} else if want := likelyTypo(pkg, popularNpm); want != "" {
+			// Never offer to add a near-miss of a popular name: look-alike packages wait for that typo.
+			d.Check("%s isn't in package.json, and it's one letter off %s, a package people use a lot: probably a typo", pkg, want)
+			d.Advise("fix the require or import to %q. Installing %q could fetch a look-alike package made to catch this typo", want, pkg)
 		} else {
 			d.Check("%s isn't in package.json", pkg)
 			d.Fixes = []checks.Fix{{Desc: checks.NpmTool() + " add " + pkg, Apply: func() error {
