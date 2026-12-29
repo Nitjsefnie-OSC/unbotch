@@ -21,7 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://pritam-ago.github.io/unbotch/og-2026-12-29.png">
 <link rel="preload" href="../../fonts/schibsted-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../style.css?v=6">
+<link rel="stylesheet" href="../../style.css?v=7">
 </head>
 <body>
 <header class="w top">
@@ -29,43 +29,60 @@
   <nav aria-label="Links"><a href="../../errors/">Errors</a><a href="../../docs/">Docs</a><a href="https://github.com/pritam-ago/unbotch">GitHub</a></nav>
 </header>
 <main>
-<article class="err w">
-  <p class="kicker"><a href="../">Errors</a> · Ports</p>
-  <h1><code>Error: Port 5173 is already in use</code></h1>
-  <p class="lede">Vite&#x27;s port is taken (strictPort).</p>
-</article>
-
-<section class="band" aria-label="The error">
-  <div class="w">
-    <p class="cap"><span>what you see</span></p>
+<section class="ehero w">
+  <div>
+    <p class="kicker"><a href="../">Errors</a> · Ports</p>
+    <h1><code>Error: Port 5173 is already in use</code></h1>
+    <p class="lede">Vite&#x27;s port is taken (strictPort).</p>
+    <p class="verdict"><span class="tag">Explains it</span><span class="lab">its real error text replayed in the test</span></p>
+  </div>
+  <div class="term" aria-label="The error">
+    <p class="cap"><span>what you see</span><span>Ports</span></p>
 <pre tabindex="0"><span class="e">Error: Port 5173 is already in use</span></pre>
   </div>
 </section>
 
-<section class="err w">
-  <h2>Why it happens</h2>
-  <p>Vite was told to use exactly this port (strictPort), so it refuses to pick another when the port is taken.</p>
-
-  <h2>Fix it by hand</h2>
-  <ol class="steps">
+<section class="w erows">
+  <article class="row">
+    <div class="row-l">
+      <h2 class="tt">Why it happens</h2>
+      <p>Vite was told to use exactly this port (strictPort), so it refuses to pick another when the port is taken.</p>
+    </div>
+    <div class="panel fixp">
+      <p class="lab">fix it by hand</p>
+      <ol class="steps">
     <li>Stop whatever holds 5173: <code>lsof -i :5173</code> (macOS, Linux) or <code>netstat -ano | findstr :5173</code> (Windows).</li>
     <li>Or start Vite on another port: <code>npx vite --port 5174</code>, or change <code>server.port</code> in vite.config.</li>
-  </ol>
+      </ol>
+    </div>
+  </article>
 
-  <h2>unbotch explains this</h2>
-  <p>It names the port and checks whether something still holds it.</p>
-  <p class="note">Run your project through it, for example <code>unbotch npm start</code> or <code>unbotch go run .</code>. For this one it tells you the cause, and the fix is yours to make. This was tested by replaying this error's real text, not by causing the failure itself, so it shows that unbotch recognises the error. <a href="../../problems/#p7">The scoring</a> lists the misses too. No LLM, and nothing leaves your machine.</p>
-  <p class="go"><a href="../../#install">Install unbotch</a></p>
+  <article class="row">
+    <div class="row-l">
+      <h2 class="tt"><span>unbotch</span> explains it</h2>
+      <p>It names the port and checks whether something still holds it.</p>
+      <div class="ctas"><a class="btn pri" href="../../#install">Install unbotch</a><a class="btn" href="../../problems/#p7">How it was scored</a></div>
+    </div>
+    <div class="term" aria-label="How to try it">
+      <p class="cap"><span>run your project through it</span><span>no LLM · nothing leaves your machine</span></p>
+<pre tabindex="0"><span class="f">$</span> unbotch npm start
+<span class="f">$</span> unbotch go run .
+<span class="f">$</span> unbotch python app.py
+<span class="d"># it names the cause; the fix is yours to make</span></pre>
+      <p class="cap low"><span>This was tested by replaying this error's real text, not by causing the failure itself, so it shows that unbotch recognises the error.</span></p>
+    </div>
+  </article>
 </section>
 
-<section class="err w rel">
-  <h2>Related errors</h2>
-  <ul>
-    <li><a href="../eaddrinuse-address-already-in-use/"><code>listen EADDRINUSE: address already in use</code></a></li>
-    <li><a href="../something-is-already-running-on-port-3000/"><code>Something is already running on port 3000</code></a></li>
-    <li><a href="../go-bind-address-already-in-use/"><code>bind: address already in use</code></a></li>
-    <li><a href="../only-one-usage-of-each-socket-address-is-normally-permitted/"><code>Only one usage of each socket address (protocol/network address/port) is normally permitted</code></a></li>
+<section class="w erel">
+  <p class="lab">related errors · Ports</p>
+  <ul class="egrid">
+    <li><a href="../eaddrinuse-address-already-in-use/"><code>listen EADDRINUSE: address already in use</code><span>fixes</span></a></li>
+    <li><a href="../something-is-already-running-on-port-3000/"><code>Something is already running on port 3000</code><span>explains</span></a></li>
+    <li><a href="../go-bind-address-already-in-use/"><code>bind: address already in use</code><span>fixes</span></a></li>
+    <li><a href="../only-one-usage-of-each-socket-address-is-normally-permitted/"><code>Only one usage of each socket address (protocol/network address/port) is normally permitted</code><span>explains</span></a></li>
   </ul>
+  <p class="more"><a href="../">All 64 errors →</a></p>
 </section>
 </main>
 <footer class="foot">

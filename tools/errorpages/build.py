@@ -106,7 +106,7 @@ HEAD = """<!DOCTYPE html>
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{base}og-2026-12-29.png">
 <link rel="preload" href="{up}fonts/schibsted-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{up}style.css?v=6">
+<link rel="stylesheet" href="{up}style.css?v=7">
 </head>
 <body>
 <header class="w top">
@@ -153,42 +153,63 @@ for n in sorted(E):
     else:
         tested = "This was tested by replaying this error's real text, not by causing the failure itself, so it shows that unbotch recognises the error."
     related = [m for m in by_sec[r["section"]] if m != n][:6]
-    rel = "\n".join(f'    <li><a href="../{E[m]["slug"]}/"><code>{esc(title_of(m))}</code></a></li>' for m in related)
-    body = f"""<article class="err w">
-  <p class="kicker"><a href="../">Errors</a> · {esc(r['section'])}</p>
-  <h1><code>{esc(t)}</code></h1>
-  <p class="lede">{esc(r['problem'])}.</p>
-</article>
-
-<section class="band" aria-label="The error">
-  <div class="w">
-    <p class="cap"><span>what you see</span></p>
+    rel = "\n".join(f'    <li><a href="../{E[m]["slug"]}/"><code>{esc(title_of(m))}</code><span>{"fixes" if m in FIXED else "explains"}</span></a></li>' for m in related)
+    tag = '<span class="tag fix">Fixes it</span>' if fixed else '<span class="tag">Explains it</span>'
+    how = "caused for real in the test" if n in REAL else "its real error text replayed in the test"
+    try_lines = ("<span class=\"d\"># it asks before it changes anything</span>" if fixed
+                 else "<span class=\"d\"># it names the cause; the fix is yours to make</span>")
+    body = f"""<section class="ehero w">
+  <div>
+    <p class="kicker"><a href="../">Errors</a> · {esc(r['section'])}</p>
+    <h1><code>{esc(t)}</code></h1>
+    <p class="lede">{esc(r['problem'])}.</p>
+    <p class="verdict">{tag}<span class="lab">{how}</span></p>
+  </div>
+  <div class="term" aria-label="The error">
+    <p class="cap"><span>what you see</span><span>{esc(r['section'])}</span></p>
 <pre tabindex="0"><span class="e">{esc(t)}</span></pre>
   </div>
 </section>
 
-<section class="err w">
-  <h2>Why it happens</h2>
-  <p>{inline(e['cause'])}</p>
-
-  <h2>Fix it by hand</h2>
-  <ol class="steps">
+<section class="w erows">
+  <article class="row">
+    <div class="row-l">
+      <h2 class="tt">Why it happens</h2>
+      <p>{inline(e['cause'])}</p>
+    </div>
+    <div class="panel fixp">
+      <p class="lab">fix it by hand</p>
+      <ol class="steps">
 {steps}
-  </ol>
+      </ol>
+    </div>
+  </article>
 
-  <h2>{verdict}</h2>
-  <p>{inline(re.sub(r'^(Fixes|Explains) it\. ', '', e['does']))}</p>
-  <p class="note">Run your project through it, for example <code>unbotch npm start</code> or <code>unbotch go run .</code>. {"It asks before it changes anything. " if fixed else "For this one it tells you the cause, and the fix is yours to make. "}{tested} <a href="../../problems/#p{n}">The scoring</a> lists the misses too. No LLM, and nothing leaves your machine.</p>
-  <p class="go"><a href="../../#install">Install unbotch</a></p>
+  <article class="row">
+    <div class="row-l">
+      <h2 class="tt"><span>unbotch</span> {"fixes" if fixed else "explains"} it</h2>
+      <p>{inline(re.sub(r'^(Fixes|Explains) it\. ', '', e['does']))}</p>
+      <div class="ctas"><a class="btn pri" href="../../#install">Install unbotch</a><a class="btn" href="../../problems/#p{n}">How it was scored</a></div>
+    </div>
+    <div class="term" aria-label="How to try it">
+      <p class="cap"><span>run your project through it</span><span>no LLM · nothing leaves your machine</span></p>
+<pre tabindex="0"><span class="f">$</span> unbotch npm start
+<span class="f">$</span> unbotch go run .
+<span class="f">$</span> unbotch python app.py
+{try_lines}</pre>
+      <p class="cap low"><span>{tested}</span></p>
+    </div>
+  </article>
 </section>
 """
     if rel:
         body += f"""
-<section class="err w rel">
-  <h2>Related errors</h2>
-  <ul>
+<section class="w erel">
+  <p class="lab">related errors · {esc(r['section'])}</p>
+  <ul class="egrid">
 {rel}
   </ul>
+  <p class="more"><a href="../">All {len(E)} errors →</a></p>
 </section>
 """
     d = os.path.join(out_dir, e["slug"])
@@ -197,24 +218,6 @@ for n in sorted(E):
         f.write(HEAD.format(title=esc(f"{t}: cause and fix"), desc=esc(desc), url=url, up="../../", base=BASE))
         f.write(body)
         f.write(FOOT.format(up="../../"))
-
-# Index of all error pages
-lists = []
-for s, ns in by_sec.items():
-    items = "\n".join(f'    <li><a href="{E[n]["slug"]}/"><code>{esc(title_of(n))}</code></a><span>{"fixes" if n in FIXED else "explains"}{"" if n in REAL else ", text replayed"}</span></li>' for n in ns)
-    lists.append(f'  <h2>{esc(s)}</h2>\n  <ul class="list">\n{items}\n  </ul>')
-idx = f"""<article class="err w">
-  <h1>Errors unbotch knows.</h1>
-  <p class="lede">{len(E)} setup errors from Node, Go, Docker and databases. Each page has the cause, the fix by hand, and what unbotch does. Only errors it fixed or explained when tested are listed. Some were tested for real; for the rest, marked "text replayed", the test only replayed the error text.</p>
-</article>
-<section class="err w">
-{chr(10).join(lists)}
-</section>
-"""
-with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
-    f.write(HEAD.format(title="Errors unbotch knows: causes and fixes", desc=esc(f"{len(E)} common setup errors from Node, Go, Docker and databases, with the cause, the fix by hand, and what unbotch does."), url=BASE + "errors/", up="../", base=BASE))
-    f.write(idx)
-    f.write(FOOT.format(up="../"))
 
 # The home page's chart of the errors it knows, by kind: kept in step with the pages above.
 counts = sorted(by_sec.items(), key=lambda kv: -len(kv[1]))
@@ -233,6 +236,35 @@ chart = f"""<!-- errors-chart:start -->
     </table>
     <p class="fine">From the break test: {real_all} caused for real and {len(E) - real_all} replayed. It fixes {len(FIXED)} and explains {len(E) - len(FIXED)}, each with the cause and the fix by hand. <a href="errors/">All {len(E)} errors</a></p>
 <!-- errors-chart:end -->"""
+# Index of all error pages
+lists = []
+toc = []
+for s_name, ns in sorted(by_sec.items(), key=lambda kv: -len(kv[1])):
+    sid = re.sub(r'[^a-z0-9]+', '-', s_name.lower()).strip('-')
+    toc.append(f'<a href="#{sid}">{esc(s_name)} <span>{len(ns)}</span></a>')
+    items = "\n".join(f'    <li><a href="{E[n]["slug"]}/"><code>{esc(title_of(n))}</code><span>{"fixes" if n in FIXED else "explains"} · {"caused for real" if n in REAL else "text replayed"}</span></a></li>' for n in ns)
+    lists.append(f'  <h2 id="{sid}">{esc(s_name)} <span>{len(ns)}</span></h2>\n  <ul class="egrid">\n{items}\n  </ul>')
+idx_chart = chart.replace(' <a href="errors/">All %d errors</a>' % len(E), "")
+idx = f"""<section class="ehero w">
+  <div>
+    <p class="kicker"><a href="../">unbotch</a> · errors</p>
+    <h1>{len(E)} errors unbotch knows. <span>Each with its fix.</span></h1>
+    <p class="lede">Setup errors from Node, Go, Python, Docker and databases. Each page has the cause, the fix by hand, and what unbotch does. Only errors it fixed or explained when tested are listed.</p>
+    <nav class="etoc" aria-label="Kinds">{"".join(toc)}</nav>
+  </div>
+  <figure class="panel">
+{idx_chart}
+  </figure>
+</section>
+<section class="w elist">
+{chr(10).join(lists)}
+</section>
+"""
+with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
+    f.write(HEAD.format(title="Errors unbotch knows: causes and fixes", desc=esc(f"{len(E)} common setup errors from Node, Go, Docker and databases, with the cause, the fix by hand, and what unbotch does."), url=BASE + "errors/", up="../", base=BASE))
+    f.write(idx)
+    f.write(FOOT.format(up="../"))
+
 home = os.path.join(repo, "site/index.html")
 page = open(home, encoding="utf-8").read()
 a, b = page.index("<!-- errors-chart:start -->"), page.index("<!-- errors-chart:end -->") + len("<!-- errors-chart:end -->")

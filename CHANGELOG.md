@@ -30,6 +30,8 @@ What changed in each release of unbotch. The format follows
 - The docs the website linked to on GitHub are pages on the site now, built from the repo:
   the 100 problems, the 30 projects, the reference, how it works, adding a language, the steps
   for each system and what it can't do yet.
+- The error pages and the errors index use the home page's layout: the error beside the title,
+  the cause and the fix by hand side by side, and the errors grouped by kind with the chart.
 
 ## [0.7.0] - 2026-12-29
 

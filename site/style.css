@@ -311,3 +311,50 @@ main > .err:last-child { padding-bottom: 76px; }
 }
 .doc { min-height: 62vh; }
 .doc ol li::marker { font: .9em var(--mono); color: var(--soft); }
+
+/* Error pages and the errors index, in the home page's layout */
+.ehero { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; align-items: start; padding-top: 44px; padding-bottom: 56px; }
+.ehero h1 { font-size: clamp(30px, 3.6vw, 52px); line-height: 1.05; letter-spacing: -.03em; overflow-wrap: anywhere; text-wrap: balance; }
+.ehero h1 code { font-size: .86em; font-weight: 600; letter-spacing: -.03em; }
+.ehero h1 span { color: var(--soft); }
+.ehero .lede { font-size: 18px; margin-top: 20px; max-width: 32em; }
+.ehero .term pre { padding: 22px 0 28px; font-size: 14.5px; }
+.ehero .panel .chart { margin-top: 16px; }
+.verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 26px; }
+.tag { font: 600 12.5px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; padding: 8px 10px; background: var(--rule); color: var(--ink); }
+.tag.fix { background: var(--brick); color: #fff; }
+.verdict .lab { margin: 0; }
+.erows { padding-bottom: 24px; }
+.erows .row:first-child { margin-top: 0; }
+.erows .tt { font-size: clamp(30px, 3vw, 42px); }
+.erows .row-l .ctas { margin-top: auto; padding-top: 26px; }
+.fixp { border-left: 0; padding: 30px 32px; }
+.fixp .lab { display: block; margin-bottom: 10px; }
+.fixp .steps li { margin: 12px 0; }
+.erows .term .cap.low { padding-top: 0; }
+.egrid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); border-top: 1px solid var(--ink); }
+.egrid li { border-bottom: 1px solid var(--rule); }
+.egrid a { display: flex; flex-direction: column; gap: 4px; padding: 14px 18px 14px 0; text-decoration: none; color: var(--ink); height: 100%; }
+.egrid a code { font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.egrid a span { font: 12.5px/1.4 var(--mono); color: var(--soft); }
+.egrid a:hover code { color: var(--brick); }
+.erel { padding-top: 40px; padding-bottom: 76px; }
+.erel .lab { display: block; margin-bottom: 14px; }
+.erel .more { margin-top: 22px; font-weight: 600; }
+.etoc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+.etoc a { font-size: 15px; font-weight: 600; text-decoration: none; color: var(--ink); background: var(--paper); padding: 9px 14px; }
+.etoc a span { font: 400 13px var(--mono); color: var(--soft); margin-left: 4px; }
+.etoc a:hover { color: var(--brick); }
+.elist { padding-bottom: 76px; }
+.elist h2 { font-size: clamp(24px, 2.6vw, 32px); margin: 48px 0 14px; scroll-margin-top: 20px; }
+.elist h2:first-child { margin-top: 8px; }
+.elist h2 span { color: var(--soft); font-weight: 400; }
+@media (max-width: 980px) {
+  .ehero { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+}
+@media (max-width: 640px) {
+  .ehero { padding-top: 28px; padding-bottom: 36px; }
+  .fixp { border-left: 1px solid var(--ink); border-top: 0; padding: 24px 20px; }
+  .egrid { grid-template-columns: minmax(0, 1fr); }
+  .erel { padding-bottom: 56px; }
+}
