@@ -161,6 +161,9 @@ func planStarts(root, project string, dirs []string, missing []plan.Need, winSer
 		if !ok {
 			continue
 		}
+		if n.Service == "postgres" && usesPgvector(root, dirs) {
+			img.image = pgvectorImage // the official image has no vector extension
+		}
 		covered[n.Service] = true
 		name := "unbotch-" + slug(project) + "-" + n.Service
 		s := svcStart{kind: "container", needs: []plan.Need{n}, container: name, image: img.image,
