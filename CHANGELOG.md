@@ -18,6 +18,11 @@ What changed in each release of unbotch. The format follows
   `Please run "prisma generate"` or pnpm's `use "pnpm install --no-frozen-lockfile"`, is now
   passed on. The pattern that reads it never matched before. npm's `Run "npm help ci"` and other
   help commands are left out.
+- When a Java build asks for a release its compiler doesn't support, unbotch no longer assumes
+  the JDK is too old. It checks the Java in JAVA_HOME and on PATH, and when they are all newer it
+  says the JDK may have dropped that old release. Contributed by Pablo-Loyola-Tantaruna.
+  ([#107](https://github.com/pritam-ago/unbotch/pull/107), closes
+  [#98](https://github.com/pritam-ago/unbotch/issues/98))
 
 ### Docs and website
 
