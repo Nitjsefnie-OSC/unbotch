@@ -74,7 +74,7 @@ func main() {
 		}}
 		d := Diagnose(target, &Result{Exit: 1, Out: mavenReleaseError})
 		all := d.Cause + "\n" + strings.Join(d.Checks, "\n") + "\n" + strings.Join(d.Advice, "\n")
-		for _, want := range []string{"the build asks for Java 25", "JAVA_HOME: Java 8", "older than Java 25", "java on PATH: Java 27", "Java 25 or newer", "compiler"} {
+		for _, want := range []string{"the build asks for Java 25", "JAVA_HOME: Java 8 (older than Java 25)", "java on PATH: Java 27 (newer than Java 25)", "compiler"} {
 			if !strings.Contains(all, want) {
 				t.Errorf("want %q in:\n%s", want, all)
 			}
@@ -87,7 +87,7 @@ func main() {
 	t.Run("newer candidate does not prove the compiler is old", func(t *testing.T) {
 		d := Diagnose(&Target{Lang: "java", Cmd: []string{"mvn", "compile"}, Env: []string{"PATH=" + path27}}, &Result{Exit: 1, Out: mavenReleaseError})
 		all := d.Cause + "\n" + strings.Join(d.Checks, "\n") + "\n" + strings.Join(d.Advice, "\n")
-		for _, want := range []string{"JAVA_HOME: Java 25", "Java 25 or newer", "java on PATH: Java 27", "toolchain"} {
+		for _, want := range []string{"JAVA_HOME: Java 25 (requested release)", "java on PATH: Java 27 (newer than Java 25)", "toolchain"} {
 			if !strings.Contains(all, want) {
 				t.Errorf("want %q in:\n%s", want, all)
 			}
@@ -107,12 +107,12 @@ func main() {
 			"JAVA_HOME=" + newHome, "PATH=" + path27,
 		}}, &Result{Exit: 2, Out: out})
 		all := d.Cause + "\n" + strings.Join(d.Checks, "\n") + "\n" + strings.Join(d.Advice, "\n")
-		for _, want := range []string{"the build asks for Java 7", "JAVA_HOME: Java 25", "java on PATH: Java 27", "Java 7 or newer", "may have dropped", "raise --release", "older JDK", "javac -version", "PATH"} {
+		for _, want := range []string{"the build asks for Java 7", "JAVA_HOME: Java 25 (newer than Java 7)", "java on PATH: Java 27 (newer than Java 7)", "may have dropped", "raise --release", "older JDK", "javac -version", "PATH"} {
 			if !strings.Contains(all, want) {
 				t.Errorf("want %q in:\n%s", want, all)
 			}
 		}
-		for _, unwanted := range []string{"meets Java", "lower the release", "use JDK 7 or newer", "pom.xml", "toolchain"} {
+		for _, unwanted := range []string{"meets Java", "Java 7 or newer", "lower the release", "use JDK 7 or newer", "pom.xml", "toolchain"} {
 			if strings.Contains(all, unwanted) {
 				t.Errorf("unwanted %q in:\n%s", unwanted, all)
 			}
@@ -169,6 +169,29 @@ func main() {
 			if strings.Contains(all, "lower the release") || len(d.Fixes) != 0 {
 				t.Errorf("removed option must not suggest lowering the release or offer a fix: %+v", d)
 			}
+		}
+	})
+
+	t.Run("removed option labels newer visible Java without suggesting compatibility", func(t *testing.T) {
+		// Actual output from Temurin javac 21.0.13.1 with -source 7 -target 7.
+		out := "error: Source option 7 is no longer supported. Use 8 or later.\n" +
+			"error: Target option 7 is no longer supported. Use 8 or later.\n"
+		home21 := filepath.Join(dir, "JDK 21")
+		bin21 := install(filepath.Join(home21, "bin"), "openjdk version \"21.0.13.1\"\n")
+		d := Diagnose(&Target{Lang: "java", Cmd: []string{"javac", "-source", "7", "-target", "7", "Main.java"}, Env: []string{
+			"JAVA_HOME=" + home21, "PATH=" + bin21,
+		}}, &Result{Exit: 2, Out: out})
+		checks := strings.Join(d.Checks, "\n")
+		for _, want := range []string{"JAVA_HOME: Java 21 (newer than Java 7)", "java on PATH: Java 21 (newer than Java 7)"} {
+			if !strings.Contains(checks, want) {
+				t.Errorf("want %q in:\n%s", want, checks)
+			}
+		}
+		if strings.Contains(checks, "Java 7 or newer") {
+			t.Errorf("version checks must not imply release support:\n%s", checks)
+		}
+		if advice := strings.Join(d.Advice, "\n"); !strings.Contains(advice, "Java 8 or later") || !strings.Contains(advice, "older JDK") {
+			t.Errorf("missing removed-release advice:\n%s", advice)
 		}
 	})
 

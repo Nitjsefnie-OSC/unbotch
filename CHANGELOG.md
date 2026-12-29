@@ -229,6 +229,8 @@ What changed in each release of unbotch. The format follows
 - Java compiler errors such as `Source option 7 is no longer supported. Use 8 or later.`
   now explain the unsupported release and recommend the minimum supported source/target
   level or a compatible older JDK, even if no Java version can be checked.
+- Java release checks label the visible runtime as older, the requested release, or newer,
+  without implying that a newer JDK necessarily supports an old release.
 
 ### Docs and website
 

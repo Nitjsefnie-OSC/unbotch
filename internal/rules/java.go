@@ -153,9 +153,12 @@ func javaRelease(t *Target, want, minimum int) *checks.Diagnosis {
 		if got := javaMajor(t, command); got > 0 {
 			newer = newer || got > want
 			sameOrOlder = sameOrOlder || got <= want
-			relation := fmt.Sprintf("Java %d or newer", want)
-			if got < want {
+			relation := "requested release"
+			switch {
+			case got < want:
 				relation = fmt.Sprintf("older than Java %d", want)
+			case got > want:
+				relation = fmt.Sprintf("newer than Java %d", want)
 			}
 			d.Check("%s: Java %d (%s)", label, got, relation)
 		} else {
