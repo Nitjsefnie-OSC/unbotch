@@ -3,6 +3,7 @@ package rules
 import (
 	"fmt"
 	"regexp"
+	"runtime"
 	"strings"
 
 	"github.com/pritam-ago/unbotch/internal/checks"
@@ -96,6 +97,7 @@ func peerPair(out string) (wanter, pkg, rng, has string, ok bool) {
 func nativePkg(out string) string {
 	for _, re := range []string{
 		`(?m)^(?:npm (?:ERR!|error) path|error) \S*node_modules[\\/]((?:@[\w.-]+[\\/])?[\w.-]+)`,
+		`gyp ERR! cwd \S*node_modules[\\/]((?:@[\w.-]+[\\/])?[\w.-]+)`,
 		`node_modules[\\/]((?:@[\w.-]+[\\/])?[\w.-]+): Running (?:pre|post)?install script, failed`,
 		`((?:@[\w.-]+/)?[\w.-]+)@\d[\w.-]*:? (?:pre|post)?install`,
 	} {
@@ -104,6 +106,54 @@ func nativePkg(out string) string {
 		}
 	}
 	return ""
+}
+
+// gypNode is the Node version node-gyp built for, from its own log.
+var gypNode = regexp.MustCompile(`gyp ERR! node -v v?(\d+(?:\.\d+)*)`)
+
+// buildTools says which of what node-gyp needs isn't installed (Python, make, a C++ compiler),
+// and names what was found. On Windows the compiler comes with Visual Studio, which isn't on
+// PATH, so only Python is checked there.
+func buildTools() (missing []string, found string) {
+	var have []string
+	py := checks.First("python3", "python")
+	if py == "" {
+		missing = append(missing, "Python")
+	} else {
+		have = append(have, py)
+	}
+	if runtime.GOOS != "windows" {
+		if cc := checks.First("c++", "g++", "clang++"); cc == "" {
+			missing = append(missing, "a C++ compiler")
+		} else {
+			have = append(have, cc)
+		}
+		if checks.Has("make") {
+			have = append(have, "make")
+		} else {
+			missing = append(missing, "make")
+		}
+	}
+	return missing, strings.Join(have, ", ")
+}
+
+// pnpmPeers reads pnpm's tree of unmet peers: "react-dom 18.3.1 wants react@^18.3.1, but the
+// project has 17.0.2", one line each, the first one first.
+func pnpmPeers(out string) []string {
+	var lines []string
+	owner := ""
+	for _, l := range strings.Split(out, "\n") {
+		if m := regexp.MustCompile(`[└├]─┬ (\S+) (\S+)`).FindStringSubmatch(l); m != nil {
+			owner = m[1] + " " + m[2]
+			continue
+		}
+		if m := regexp.MustCompile(`✕ unmet peer (\S+?)@(\S+): found (\S+)`).FindStringSubmatch(l); m != nil && owner != "" {
+			lines = append(lines, fmt.Sprintf("%s wants %s@%s, but the project has %s", owner, m[1], m[2], m[3]))
+		} else if m := regexp.MustCompile(`✕ missing peer (\S+?)@(\S+)`).FindStringSubmatch(l); m != nil && owner != "" {
+			lines = append(lines, fmt.Sprintf("%s wants %s@%s, and the project doesn't have it", owner, m[1], m[2]))
+		}
+	}
+	return lines
 }
 
 // nativeInstead: packages known not to build on recent Node, and what to use instead.
@@ -163,8 +213,14 @@ func InstallWhy(out, cmd string) *installFailure {
 		f.Advice = append(f.Advice, "or update the package that wants the older version, if a newer one supports yours")
 		return f
 	case strings.Contains(out, "ERR_PNPM_PEER_DEP_ISSUES"):
-		return &installFailure{Cause: "some packages' peer dependencies aren't met", Way: withFlag(cmd, "--config.strict-peer-dependencies=false"),
+		f := &installFailure{Cause: "some packages' peer dependencies aren't met", Way: withFlag(cmd, "--config.strict-peer-dependencies=false"),
 			Risk: "it installs them anyway: a package whose peer is missing or the wrong version may not work"}
+		if p := pnpmPeers(out); len(p) > 0 {
+			f.Cause = "pnpm found a peer dependency clash: " + p[0]
+			f.Checks = p[1:]
+		}
+		f.Advice = append(f.Advice, "the lasting fix: move one of them to a version that agrees with the other")
+		return f
 	case strings.Contains(out, "can only install packages when your package.json and package-lock.json"):
 		return &installFailure{Cause: "package-lock.json doesn't match package.json, and npm ci won't change it",
 			Way: strings.Replace(cmd, "npm ci", "npm install", 1), Risk: "it updates package-lock.json to match",
@@ -181,6 +237,16 @@ func InstallWhy(out, cmd string) *installFailure {
 			Advice: []string{"it needs Python and a C++ compiler (on Windows: Visual Studio Build Tools), or a version of the package that supports this Node"}}
 		if pkg != "" {
 			f.Cause = pkg + " builds native code, and that build failed"
+		}
+		if missing, found := buildTools(); len(missing) > 0 {
+			f.Cause += ": " + strings.Join(missing, " and ") + " isn't installed"
+		} else if runtime.GOOS != "windows" { // there, the compiler isn't on PATH to check
+			f.Checks = append(f.Checks, "the build tools are here ("+found+"), so the package's own code didn't compile")
+			node := "this Node"
+			if m := gypNode.FindStringSubmatch(out); m != nil {
+				node = "Node " + m[1]
+			}
+			f.Advice = []string{"a version of the package that supports " + node + ", or the Node it was written for, usually builds. The build's own error is the first \"error:\" line above"}
 		}
 		if a := nativeInstead[pkg]; a != "" {
 			f.Advice = append([]string{a}, f.Advice...)
@@ -224,6 +290,27 @@ func installRule(t *Target, r *Result) *checks.Diagnosis {
 	if f.Way != "" {
 		way := strings.Fields(f.Way)
 		d.Fixes = []checks.Fix{{Desc: "install again with " + f.Way + " (it risks this: " + f.Risk + ")", Apply: func() error { t.Cmd = way; return nil }}}
+	}
+	for _, a := range f.Advice {
+		d.Advise("%s", a)
+	}
+	return d
+}
+
+// installOutput: an install that failed inside another command, like a setup script, npm
+// rebuild or a package's own install step. Its output is as plain as an install's, so it gets
+// the same explanation, but no fix: the command isn't an install unbotch can repeat with a flag.
+func installOutput(t *Target, r *Result) *checks.Diagnosis {
+	if !strings.Contains(r.Out, "gyp ERR!") && !strings.Contains(r.Out, "ERR_PNPM_PEER_DEP_ISSUES") {
+		return nil
+	}
+	f := InstallWhy(r.Out, "")
+	if f == nil {
+		return nil
+	}
+	d := &checks.Diagnosis{Cause: f.Cause}
+	for _, c := range f.Checks {
+		d.Check("%s", c)
 	}
 	for _, a := range f.Advice {
 		d.Advise("%s", a)

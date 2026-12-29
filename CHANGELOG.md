@@ -19,6 +19,15 @@ What changed in each release of unbotch. The format follows
   log in (`npm run dev 2>&1 | unbotch explain`) or name a log file. It uses the same rules
   as a real run, links the error's page on the website, falls back to the page's cause and
   fix when no rule knows it, and says plainly when it doesn't recognise the error.
+- Seven more of the scored setup problems are explained: a pnpm `--filter` that matches no
+  package (it lists the workspace's real names), an `@/` path alias nothing sets up (it reads
+  tsconfig.json or jsconfig.json), a Node module like `fs` bundled for the browser (it names the
+  file and the client component it comes through), next/image's unlisted host (it gives the
+  `remotePatterns` line), and pnpm's unmet peers (it names which package wants which version).
+  `next dev` logging these while it keeps serving is noticed too.
+- A failed native build (node-gyp) says whether Python, make and a C++ compiler are installed,
+  and when they are, that the package's own code didn't build on this Node. It and pnpm's peer
+  clash are explained inside a setup script or `npm rebuild` too, not only in an install.
 - Projects just made with a starter command now run with a plain `unbotch`: Vite (React, Vue,
   Svelte, vanilla), Create React App, Angular, Next.js, Nuxt, SvelteKit, Astro and React Router.
   Before they were installed, unbotch only said to run `npm install`; now it offers to, as it

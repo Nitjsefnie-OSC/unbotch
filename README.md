@@ -215,8 +215,8 @@ an error, it shows the first error line, and what changed since the program last
 worked (packages, tool versions, .env names, commits), as facts, not a guess.
 
 How often is it right? On [100 common setup problems](docs/problems.md), broken
-on purpose: of 62 it worked on, it fixed or explained 51, and was wrong once. Of
-28 it never saw, it fixed or explained only 10, and was wrong 3 times.
+on purpose: of 62 it worked on, it fixed or explained 59, and was wrong once. Of
+28 it never saw, it fixed or explained only 13, and was wrong 3 times.
 
 ## What it can't do
 
