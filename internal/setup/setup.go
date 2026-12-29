@@ -354,6 +354,7 @@ func (m *Machine) Setup(dir string, o Options) int {
 		return 0
 	}
 	items, mgr, _ := m.Check(needs)
+	fmt.Fprintln(w, paint(term.Dim, "setup is experimental: read the commands before you say yes."))
 	fmt.Fprintln(w)
 	tint := map[string]func(string) string{"ok": term.Mint, "missing": term.Red, "old": term.Yellow, "broken": term.Red, "stopped": term.Yellow, "other": term.Yellow}
 	var said []string

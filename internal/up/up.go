@@ -119,6 +119,10 @@ func UpCommand(args []string, o checks.Options) int {
 		}
 	}
 	if len(parts) == 0 {
+		if s := plan.Unsupported(root, false); s != "" && len(pl.Parts) == 0 {
+			term.Say(term.Red("unbotch up: ") + s)
+			return 2
+		}
 		term.Say(term.Red("unbotch up: ") + "nothing to run here. unbotch plan shows what I found")
 		return 2
 	}

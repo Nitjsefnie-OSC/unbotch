@@ -48,17 +48,17 @@
     <p class="ctas"><a class="btn pri" href="#run">See a real run →</a><a class="btn" href="docs/">Read the docs</a></p>
   </div>
   <figure class="hero-r panel" aria-labelledby="score-h">
-    <figcaption><b id="score-h">Scored on problems it had never seen</b><span>out of each set, higher is better</span></figcaption>
+    <figcaption><b id="score-h">How often it was right</b><span>out of each set, higher is better</span></figcaption>
     <table class="chart">
-      <tr><th scope="row">Known setup problems<small>fixed or explained · wrong once</small></th><td><div class="bar"><i style="width:95.2%"></i></div></td><td class="v"><b>59</b> of 62</td></tr>
-      <tr><th scope="row">Held back from every rule<small>fixed or explained · wrong 3 times</small></th><td><div class="bar"><i style="width:46.4%"></i></div></td><td class="v"><b>13</b> of 28</td></tr>
-      <tr><th scope="row">Public projects it hadn't seen<small>run plan fully right</small></th><td><div class="bar"><i style="width:43.3%"></i></div></td><td class="v"><b>13</b> of 30</td></tr>
+      <tr><th scope="row">Setup problems its rules were written for<small>fixed or explained · wrong once</small></th><td><div class="bar"><i style="width:95.2%"></i></div></td><td class="v"><b>59</b> of 62</td></tr>
+      <tr><th scope="row">Held back, scored before any rule for them<small>fixed or explained · wrong 3 times</small></th><td><div class="bar"><i style="width:46.4%"></i></div></td><td class="v"><b>13</b> of 28</td></tr>
+      <tr><th scope="row">Public projects it hadn't seen<small>run plan fully right · 30 is few: 27% to 61%</small></th><td><div class="bar"><i style="width:43.3%"></i></div></td><td class="v"><b>13</b> of 30</td></tr>
     </table>
     <p class="sub">And one set it was fixed for <span class="nx">next release</span></p>
     <table class="chart">
       <tr><th scope="row">Projects just made with a starter<small>run with a plain unbotch · was 7</small></th><td><div class="bar seen"><i style="width:91.3%"></i></div></td><td class="v"><b>21</b> of 23</td></tr>
     </table>
-    <p class="fine">Every problem was run through unbotch. Some were caused for real, like a port actually held; the rest replay their real error text. Misses are counted. <a href="problems/">The 100 problems</a> · <a href="projects/">The 30 projects</a> · <a href="starters/">The starters</a></p>
+    <p class="fine">Every problem was run through unbotch. Some were caused for real, like a port actually held; most replay their real error text. "Explained" means the answer had a word a right answer needs. Three held-back problems have rules now, so that set is no longer unseen. <a href="problems/">The 100 problems</a> · <a href="projects/">The 30 projects</a> · <a href="starters/">The starters</a></p>
   </figure>
 </section>
 
@@ -285,7 +285,7 @@ scoop install unbotch/unbotch</code></pre></td><td class="c"><button type="butto
     <dt><code>unbotch up</code></dt><dd>start every Node and Go part, in order</dd>
     <dt><code>unbotch plan</code></dt><dd>how to run this project, from its files</dd>
     <dt><code>unbotch -n app.py</code></dt><dd>only diagnose</dd>
-    <dt><code>unbotch setup</code></dt><dd>install what this project needs and this machine lacks <span class="nx">next release</span></dd>
+    <dt><code>unbotch setup</code></dt><dd>install what this project needs and this machine lacks (experimental) <span class="nx">next release</span></dd>
     <dt><code>unbotch doctor</code></dt><dd>check this machine, no project needed <span class="nx">next release</span></dd>
     <dt><code>unbotch explain "…"</code></dt><dd>what an error means, with nothing to run <span class="nx">next release</span></dd>
     <dt><code>unbotch services</code></dt><dd>list, stop and start the containers <code>up</code> made <span class="nx">next release</span></dd>

@@ -11,7 +11,7 @@ Everything unbotch does, in detail. The [README](../README.md) is the short vers
     unbotch port 8080           what is blocking this port?
     unbotch doctor              check this machine, no project needed
     unbotch explain "error..."  what an error means, with nothing to run
-    unbotch setup [folder]      install what this project needs and this machine lacks
+    unbotch setup [folder]      (experimental) install what this project needs and this machine lacks
     unbotch plan [folder]       how to run this project, worked out from its files
     unbotch init [folder]       write that as RUN.md
     unbotch up [part]           start the project's Node and Go parts, in order
@@ -281,6 +281,9 @@ does, it gives the page's cause and fix. When nothing knows it, it says so and d
 guess. It exits 0 when it knew the error, 1 when it didn't, and 2 when there was no text.
 
 ## setup
+**Experimental.** It has been tested on few machines, so read the commands it shows before you
+answer, and expect its output to change.
+
 `unbotch setup` reads what a project needs, compares it with this machine, and installs
 what's missing through the system's package manager, after showing the exact commands and
 asking. It only reads the project's files: nothing in the project runs, and the installs run

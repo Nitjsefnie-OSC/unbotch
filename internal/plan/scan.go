@@ -48,6 +48,13 @@ func ScanProject(root string) *Plan {
 	case len(pl.Parts) == 0:
 		pl.Text = "I found only libraries here, nothing to run: " + strings.Join(pl.Libraries, ", ")
 	}
+	if len(pl.Parts) == 0 {
+		if s := Unsupported(root, false); s != "" {
+			pl.Text = s
+		}
+	} else if s := Unsupported(root, true); s != "" {
+		pl.Text = strings.TrimSpace(pl.Text + "\n" + s)
+	}
 	return pl
 }
 
