@@ -78,7 +78,7 @@ var containerImages = map[string]containerImage{
 	"clickhouse":  {image: "clickhouse/clickhouse-server:25.8", dataDir: "/var/lib/clickhouse", port: 8123},
 	"qdrant":      {image: "qdrant/qdrant:v1.15.5", dataDir: "/qdrant/storage", port: 6333},
 	// MinIO's images are gone from Docker Hub. This one speaks S3 too, and a folder is a bucket.
-	"s3": {image: "versity/versitygw:v1.12.0", dataDir: "/data", port: 9000, cmd: []string{"--port", ":9000", "--health", "/health", "posix", "/data"}},
+	"s3": {image: "versity/versitygw:v1.12.0", dataDir: "/data", port: 9000, cmd: []string{"--port", ":9000", "posix", "/data"}},
 	"elasticsearch": {image: "elasticsearch:8.19.9", dataDir: "/usr/share/elasticsearch/data", port: 9200, env: func(int) []string {
 		return []string{"discovery.type=single-node", "xpack.security.enabled=false", "ES_JAVA_OPTS=-Xms512m -Xmx512m"}
 	}},

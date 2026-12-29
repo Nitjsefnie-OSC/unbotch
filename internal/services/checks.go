@@ -55,8 +55,6 @@ func readyCommands(kind string, port int) [][]string {
 		return [][]string{{"timeout", "10", "/opt/kafka/bin/kafka-broker-api-versions.sh", "--bootstrap-server", "localhost:" + p}}
 	case "elasticsearch":
 		return [][]string{{"curl", "-fs", "http://127.0.0.1:" + p + "/_cluster/health?wait_for_status=yellow&timeout=1s"}}
-	case "s3": // only unbotch's own image: MinIO has neither tool nor page
-		return [][]string{{"wget", "-q", "-O", "/dev/null", "http://127.0.0.1:" + p + "/health"}}
 	case "clickhouse":
 		return [][]string{{"wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8123/ping"}}
 	case "qdrant": // its image has no curl or wget
