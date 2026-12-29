@@ -12,7 +12,8 @@ What changed in each release of unbotch. The format follows
 - "Use it in CI" in the README and on the website: the
   [unbotch GitHub Action](https://github.com/marketplace/actions/unbotch), with a step to copy.
 - winget manifests for 0.7.0 in `packaging/winget`.
-- Website: the CI section shows a real job summary from `unbotch report --github`, install
+- Website: the CI section shows a real job summary from `unbotch report --github` (its step
+  example matches it, and Copy and Marketplace line up), install
   commands wrap on phones instead of being cut off, and error pages line up their error band
   with the text.
 

@@ -110,7 +110,9 @@ button { font: inherit; cursor: pointer; }
 #ci { padding-top: 28px; }
 .ci-use { padding-bottom: 76px; }
 .ci-use .ways { margin-top: 28px; }
-.ways td.c .mkt { display: block; text-align: right; font-size: 15px; color: var(--soft); white-space: nowrap; padding: 4px 0; }
+.acts { display: flex; flex-direction: column; align-items: flex-end; }
+.act { display: inline-flex; align-items: center; min-height: 44px; color: var(--brick); font-weight: 600; font-size: 15px; text-decoration: none; white-space: nowrap; }
+.act:hover { color: var(--brick); text-decoration: underline; }
 .mini { font-size: 17px; font-weight: 600; letter-spacing: 0; margin: 44px 0 0; }
 .then { display: grid; grid-template-columns: max-content 1fr; gap: 10px 32px; margin-top: 14px; font-size: 16px; }
 .then code { font-size: 15px; }
@@ -153,7 +155,6 @@ main > .err:last-child { padding-bottom: 76px; }
   .band pre { font-size: 12.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
   .cmd pre { font-size: 14px; padding: 13px 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
   .ways pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-  .ways td.c .mkt { padding-top: 0; }
   #install { padding-bottom: 40px; }
   .ci-use { padding-bottom: 56px; }
   #ci { padding-top: 20px; }
