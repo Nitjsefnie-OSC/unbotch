@@ -68,6 +68,8 @@ What changed in each release of unbotch. The format follows
 - A package.json `setup` script that runs `git checkout` or `git reset` is no longer a setup step:
   it would move your clone to another version.
 - A Go program whose server is a subcommand (`web`, `serve` or `server`) is run with it.
+- When Windows itself holds a port (PID 4), often for IIS, unbotch says so and how to stop that. It
+  used to suggest `taskkill /PID 4 /F`, which can't work.
 - A busy port reported by PHP's server is read as that port, not as part of the time before it.
 - A refused connection from Laravel or Ruby now names the address and the service.
 - Plans of real projects had parts, ports and needs that were wrong: `next dev --turbo` was taken
