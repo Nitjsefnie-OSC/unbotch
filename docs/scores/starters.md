@@ -48,12 +48,12 @@ step passed first).
 |---|---|---|
 | Packages not installed yet (every Node starter) | explained only, on Linux and macOS | installs them (it already did on Windows) |
 | Node too old (Node 18, Vite 8) | repeated the crash: `... does not provide an export named 'styleText'` | "this Node is too old for vite: it needs Node ^20.19.0 \|\| >=22.12.0", and the version to install |
-| No .env (.env.example has the key) | offers to create .env, then says which value to fill in | same, with a line on what an environment variable is |
+| No .env (.env.example has the key) | offers to create .env, then says which value to fill in | same (with --learn, a line on what an environment variable is) |
 | Port taken, Express 5 hello world | nothing: Express 5 prints "listening" and quits | names the program holding the port its code uses |
 | Package name typo in package.json (`expresss`) | offered `npm add express`, which failed on the typo | names the typo and the line to fix |
 | Package name typo in requirements.txt (`flsk`) | offers to pip install flask (asks), which works | same: the typo in requirements.txt isn't named |
 | Import typo (`import reqeusts`) | offers to pip install reqeusts (asks), which fails | same |
-| Packages in .venv, run with the system Python | runs with .venv, fixed | same, with a line on what a virtual environment is |
+| Packages in .venv, run with the system Python | runs with .venv, fixed | same (with --learn, a line on what a virtual environment is) |
 | Run from the folder above the project | "I can't tell how to run this folder"; with `npm run dev`, "change the path in your code" | "frontend/ has a project: cd frontend" |
 | Command typo (`nmp`, `pyhton`) | "isn't installed, or isn't on your PATH" | "npm is installed: a typo?", with a fix to run it |
 | Windows PATH problems | not tried: these runs were on Linux | |
