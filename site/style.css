@@ -56,6 +56,7 @@ button { font: inherit; cursor: pointer; }
 /* Terminal bands */
 .band { background: var(--term); color: var(--t-ink); }
 .band pre { font-size: 14.5px; line-height: 1.7; padding: 28px 0 34px; }
+.band pre + .cap.low { margin-top: -10px; }
 .cap { display: flex; justify-content: space-between; align-items: center; gap: 8px 20px; flex-wrap: wrap; font: 13px/1.5 var(--mono); color: var(--t-dim); padding-top: 22px; }
 .cap.low { padding: 0 0 24px; }
 .cap a { color: var(--t-ink); }
@@ -91,6 +92,9 @@ button { font: inherit; cursor: pointer; }
 .more a { padding: 6px 0; }
 
 /* Install */
+.hrow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; }
+.hmeta { display: flex; gap: 18px; font-size: 15px; color: var(--soft); }
+.hmeta span { font: 13px/1.5 var(--mono); }
 .ways { width: 100%; border-collapse: collapse; margin-top: 36px; }
 .ways th, .ways td { text-align: left; vertical-align: top; padding: 16px 16px 16px 0; border-top: 1px solid var(--rule); }
 .ways tr:last-child > * { border-bottom: 1px solid var(--rule); }
@@ -113,7 +117,7 @@ button { font: inherit; cursor: pointer; }
 .acts { display: flex; flex-direction: column; align-items: flex-end; }
 .act { display: inline-flex; align-items: center; min-height: 44px; color: var(--brick); font-weight: 600; font-size: 15px; text-decoration: none; white-space: nowrap; }
 .act:hover { color: var(--brick); text-decoration: underline; }
-.mini { font-size: 17px; font-weight: 600; letter-spacing: 0; margin: 44px 0 0; }
+.mini { font: 400 13px/1.5 var(--mono); color: var(--soft); letter-spacing: 0; margin: 44px 0 0; }
 .then { display: grid; grid-template-columns: max-content 1fr; gap: 10px 32px; margin-top: 14px; font-size: 16px; }
 .then code { font-size: 15px; }
 .then dd { color: var(--soft); }
