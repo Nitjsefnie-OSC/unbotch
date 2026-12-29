@@ -41,6 +41,14 @@ What changed in each release of unbotch. The format follows
   more of their client packages: meilisearch, memjs and amqp-connection-manager (Node),
   elasticsearch, meilisearch, pymemcache and aio-pika (Python), and the Elasticsearch,
   Meilisearch and memcache modules (Go).
+- `unbotch setup` reads what a project needs (Node, Python, Go, Java with Maven or Gradle,
+  Rust, pnpm or Yarn, Docker and the databases it connects to, with the versions its files
+  ask for), shows what this machine lacks, and installs it through winget, scoop, Homebrew,
+  apt or dnf after showing the exact commands and asking. It never runs anything from the
+  project, says when it uses sudo, checks that apt or dnf would install a new enough version,
+  and leaves pinned Node versions and starting databases to you. `unbotch setup <folder>`
+  looks at every repository under a folder. `--yes` installs without asking; `--dry-run`
+  only shows the commands.
 
 ### Fixed
 
