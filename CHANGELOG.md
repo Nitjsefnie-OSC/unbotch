@@ -96,6 +96,13 @@ What changed in each release of unbotch. The format follows
 
 ### Changed
 
+- A project in a language unbotch can't run (Ruby, PHP, Elixir, .NET, Dart, Swift, Scala and
+  others) is named, with the file that shows it, instead of "nothing to run" or "only
+  libraries". When it's beside parts unbotch can run, `unbotch plan` says it was left out.
+- `unbotch setup` is marked experimental.
+- The README and site say how the scores were made: which problems had rules written for them,
+  that three held-back ones have rules now, that most cases replay the error text, and how wide
+  the range is for 30 projects.
 - `-y` no longer installs packages without asking. `npm install` and `pip install` download code
   and can run install scripts, so they're asked about, with a line that says so, as are
   `npm rebuild` and `prisma generate`. `-y` still applies fixes that change only this run, like

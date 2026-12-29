@@ -18,6 +18,15 @@ setup to fix it, asking first), **EXPLAIN** (it can say the cause; the change is
 **Work on / held back.** A random 70 are worked on; 30 are held back to score once, untouched.
 The split was made with a fixed seed (20261223) and committed before any work on them.
 
+**No longer held back in full.** The held-back score, 13 of 28 fixed or explained and 3 wrong, was
+taken before any rule was written for them. Since then 14, 22 and 72 have had rules or fixes that
+cover them, so a higher score on this set now doesn't show how unbotch does on a problem it hasn't
+seen. A new set will be drawn for that.
+
+**What "explained" means.** The answer had at least one word a right answer needs. It's a check a
+program can make, not a person's judgement. Most problems replay the error text, which tests that
+unbotch recognises it, not that it checks the machine well.
+
 ## Ports
 
 | # | Problem | Error text | Source | How often | unbotch | Set |

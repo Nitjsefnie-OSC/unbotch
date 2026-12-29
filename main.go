@@ -35,7 +35,7 @@ const usage = `unbotch - run it, find out why it failed, fix the setup, run it a
                               Docker and busy ports (--json for scripts)
   unbotch explain "error..."  say what an error means, with no program to run;
                               or pipe a log in: npm start 2>&1 | unbotch explain
-  unbotch setup [folder]      install what this project needs and this machine lacks,
+  unbotch setup [folder]      (experimental) install what this project needs and this machine lacks,
                               through winget, scoop, brew, apt or dnf, after asking
                               (a folder of repos works too; --dry-run only shows)
   unbotch services            list the containers unbotch up made; logs, stop, start

@@ -156,6 +156,9 @@ func detectProject(t *rules.Target) error {
 			return nil
 		}
 	}
+	if s := plan.Unsupported(".", false); s != "" && len(plan.ScanProject(".").Parts) == 0 {
+		return errors.New(s)
+	}
 	if f := loneFile(); f != "" { // hello.py, script.js: a beginner's one-file program
 		fileTarget(t, []string{f})
 		return nil

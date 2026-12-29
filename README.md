@@ -168,7 +168,7 @@ Status: early. The latest release is 0.7.0: [release notes and checksums](https:
     unbotch report app.py       write unbotch-report.md to share, secrets removed
     unbotch doctor              check this machine: runtimes, PATH, Docker, busy ports
     unbotch explain "error..."  what an error means, with no program to run
-    unbotch setup [folder]      install what a project needs, through your package manager
+    unbotch setup [folder]      (experimental) install what a project needs, through your package manager
 
 `-y` applies fixes that change only this run, like a port or a variable, without asking (installs still ask); `-n` only diagnoses. `--learn` is beginner mode: it
 adds a plain line for each word that may be new, like PATH, a port or a lockfile.
@@ -217,9 +217,13 @@ fix, like a wrong database password or Docker not running. When no rule knows
 an error, it shows the first error line, and what changed since the program last
 worked (packages, tool versions, .env names, commits), as facts, not a guess.
 
-How often is it right? On [100 common setup problems](docs/problems.md), broken
-on purpose: of 62 it worked on, it fixed or explained 59, and was wrong once. Of
-28 it never saw, it fixed or explained only 13, and was wrong 3 times.
+How often is it right? On [100 common setup problems](docs/problems.md): of 62 its
+rules were written for, it fixed or explained 59, and was wrong once. Of 28 held
+back, scored before any rule was written for them, it fixed or explained only 13,
+and was wrong 3 times. Three of those have rules now, so that set no longer shows
+how it does on problems it hasn't seen. Some problems were caused for real; most
+replay the real error text, and "explained" means the answer had a word a right
+answer needs, not that a person judged it.
 
 ## What it can't do
 
@@ -235,14 +239,14 @@ on purpose: of 62 it worked on, it fixed or explained 59, and was wrong once. Of
   else.
 - Run parts that aren't Node or Go with `unbotch up`.
 - Always read a project right: on 30 public projects it had never seen, its plan
-  was fully right for 13.
+  was fully right for 13. With 30 projects, the true rate could be anywhere from
+  27% to 61%.
 - Notice a wrong answer, or recognise every error. It never edits your code.
 
 ## How it works
 
 No LLM inside: plain rules, each with a test, then a check on your machine.
-Nothing is sent anywhere. It installs packages your project already lists, and
-asks before installing anything else.
+Nothing is sent anywhere. It asks before it installs anything.
 
 ## Did it help?
 
