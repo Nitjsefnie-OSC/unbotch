@@ -13,7 +13,7 @@ Things worth reporting, for example:
 - unbotch running, installing or stopping something it shouldn't, or without asking when
   it should ask;
 - `unbotch report` leaving a secret in the report;
-- `unbotch up` running a RUN.md that changed without asking again.
+- `unbotch up` running a RUN.md that changed without asking again;
 - `install.sh` or a release download that could be swapped or tampered with.
 
 ## Checking a download
