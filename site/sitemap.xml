@@ -11,9 +11,11 @@
   <url><loc>https://pritam-ago.github.io/unbotch/install/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/limits/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/eaddrinuse-address-already-in-use/</loc></url>
+  <url><loc>https://pritam-ago.github.io/unbotch/errors/listen-eacces-permission-denied-0-0-0-0-80/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/something-is-already-running-on-port-3000/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/go-bind-address-already-in-use/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/only-one-usage-of-each-socket-address-is-normally-permitted/</loc></url>
+  <url><loc>https://pritam-ago.github.io/unbotch/errors/attempt-to-access-a-socket-in-a-way-forbidden-by-its-access-permissions/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/vite-port-5173-is-already-in-use/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/error-cannot-find-module/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/npm-err-code-eresolve/</loc></url>
@@ -64,6 +66,7 @@
   <url><loc>https://pritam-ago.github.io/unbotch/errors/open-pipe-dockerdesktoplinuxengine-the-system-cannot-find-the-file-specified/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/docker-bind-failed-port-is-already-allocated/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/docker-ports-are-not-available-exposing-port-tcp/</loc></url>
+  <url><loc>https://pritam-ago.github.io/unbotch/errors/permission-denied-while-trying-to-connect-to-the-docker-daemon-socket/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/exec-docker-entrypoint-sh-no-such-file-or-directory/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/docker-pull-access-denied/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/getaddrinfo-enotfound/</loc></url>
@@ -75,6 +78,7 @@
   <url><loc>https://pritam-ago.github.io/unbotch/errors/eacces-permission-denied-mkdir/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/eperm-operation-not-permitted-rename/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/cannot-be-loaded-because-running-scripts-is-disabled-on-this-system/</loc></url>
+  <url><loc>https://pritam-ago.github.io/unbotch/errors/git-permission-denied-publickey/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/typescript-error-ts2307-cannot-find-module/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/typescript-error-ts2688-cannot-find-type-definition-file-for/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/pnpm-no-projects-matched-the-filters/</loc></url>

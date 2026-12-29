@@ -22,6 +22,8 @@ What changed in each release of unbotch. The format follows
 - .NET errors are explained: compile errors at their line, packages and versions NuGet doesn't
   have, an SDK or runtime that isn't installed, a missing HTTPS certificate or `dotnet ef`, an
   empty connection string, and the line where a program crashed.
+- Four refusals that were called a file permission problem get their real cause: Docker's socket, a
+  git server that doesn't take your SSH key, a port below 1024, and a port Windows has reserved.
 - Trusting a plan with `composer install` covers the scripts Composer runs by itself.
 - `unbotch up` can start S3 storage, ClickHouse and Qdrant in a container of its own. S3 storage
   takes the access keys in the app's .env, and gets the buckets it names. `unbotch plan` knows

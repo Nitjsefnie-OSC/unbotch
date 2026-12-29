@@ -19,7 +19,7 @@ setup to fix it, asking first), **EXPLAIN** (it can say the cause; the change is
 The split was made with a fixed seed (20261223) and committed before any work on them.
 
 **No longer held back in full.** The held-back score, 13 of 28 fixed or explained and 3 wrong, was
-taken before any rule was written for them. Since then 14, 22, 72 and 97 have had rules or fixes that
+taken before any rule was written for them. Since then 6, 14, 22, 69, 72, 84 and 97 have had rules or fixes that
 cover them, so a higher score on this set now doesn't show how unbotch does on a problem it hasn't
 seen. A new set will be drawn for that.
 
@@ -36,7 +36,7 @@ unbotch recognises it, not that it checks the machine well.
 | 3 | Create React App finds its port taken | `Something is already running on port 3000` | unverified | common | FIX | work on |
 | 4 | Go: address already in use | `bind: address already in use` | [issue](https://github.com/Chaguar/orderer/issues/1489) | common | FIX | held back |
 | 5 | Windows: only one program may use a socket address | `Only one usage of each socket address (protocol/network address/port) is normally permitted` | [issue](https://github.com/2E0LXY/ultimate-meshcore/issues/8) | common | FIX | held back |
-| 6 | Windows: a port is reserved or blocked | `An attempt was made to access a socket in a way forbidden by its access permissions` | [issue](https://github.com/atc0005/check-cert/issues/200) | sometimes | EXPLAIN | held back |
+| 6 | Windows: a port is reserved or blocked | `attempt was made to access a socket` | [issue](https://github.com/atc0005/check-cert/issues/200) | sometimes | EXPLAIN | held back |
 | 7 | Vite's port is taken (strictPort) | `Error: Port 5173 is already in use` | unverified | common | FIX | work on |
 
 ## Packages
