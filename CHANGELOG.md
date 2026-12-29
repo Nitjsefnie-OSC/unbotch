@@ -81,6 +81,13 @@ What changed in each release of unbotch. The format follows
 
 ### Fixed
 
+- A misspelled package name is never installed. `import reqeusts`, `flsk` in requirements.txt,
+  `require('expres')` and `expresss` in package.json now get the package they were probably
+  meant to be (one letter off a bundled list of popular PyPI and npm names) and the line to
+  fix, instead of an offer to install the misspelled name, which could fetch a look-alike
+  package published to catch that typo. An install that would fetch such a name asks first,
+  even with -y, and says which name looks wrong. npm's 404 and pip's "No matching
+  distribution" say the same.
 - `python -m flask` and `python -m uvicorn` without the package installed (`python3: No module
   named flask`) are now recognised, and uvicorn's reloader, which keeps running when the app
   can't import a package, is diagnosed while it runs.

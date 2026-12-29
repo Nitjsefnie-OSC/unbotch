@@ -46,6 +46,9 @@ you've refused them all.
 - Running your project's own database migrations when a table is missing.
 - Moving to another port when other files point at the old one.
 - Anything that downloads or changes more than this run.
+- Installing a project's packages when package.json or a requirements file lists a name one
+  letter off a popular package (`reqeusts`, `expresss`): it names the one it was probably meant
+  to be. A misspelled name in an import or an error is never offered for install at all.
 
 ## What it explains, for you to fix
 Crashes in your own code, with the exact line. For Python it also shows the

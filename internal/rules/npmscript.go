@@ -67,6 +67,7 @@ func toolMissing(tool, script string) *checks.Diagnosis {
 		d.Check("package.json lists it, but there's no node_modules folder: the project's packages haven't been downloaded yet")
 		d.Fixes = []checks.Fix{{Desc: "install the project's packages (" + pm + " install)", Safe: true,
 			Apply: func() error { return checks.Loud(pm, "install") }}}
+		guardInstall(d, "node")
 	case listed:
 		d.Check("package.json lists it, but it isn't installed yet")
 		d.Advise("install the project's packages: %s install", pm)

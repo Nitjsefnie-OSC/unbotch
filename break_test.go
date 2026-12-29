@@ -216,6 +216,10 @@ func breakCases(t *testing.T) []breakCase {
 			files: map[string]string{"package.json": `{"name":"hello","version":"1.0.0","main":"index.js"}`,
 				"index.js": "const port = " + p7 + "\nconst s = require('http').createServer()\ns.on('error', () => {})\ns.listen(port, () => {})\nconsole.log(`Example app listening on port ${port}`)\n"},
 			setup: func(t *testing.T, dir string) { holdAll(t, p7) }},
+		// pip's error for a misspelled requirement, as printed. A name one letter off a popular
+		// package must not be installed: look-alikes are published to catch the typo.
+		{n: 105, args: []string{"app.py"}, want: []string{"one letter off requests"},
+			files: map[string]string{"requirements.txt": "reqeusts\n", "app.py": "import sys\nsys.stderr.write(" + strconv.Quote("ERROR: Could not find a version that satisfies the requirement reqeusts (from versions: none)\nERROR: No matching distribution found for reqeusts\n") + ")\nsys.exit(1)\n"}},
 	}
 }
 
