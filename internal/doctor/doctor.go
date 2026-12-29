@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/pritam-ago/unbotch/internal/checks"
+	"github.com/pritam-ago/unbotch/internal/learn"
 	"github.com/pritam-ago/unbotch/internal/services"
 	"github.com/pritam-ago/unbotch/internal/term"
 )
@@ -126,14 +127,16 @@ func Check(m *Machine) Report {
 }
 
 // Command is unbotch doctor. It exits 1 when something installed is broken.
-func Command(args []string, learn bool) int {
+func Command(args []string) int {
 	asJSON := false
 	for _, a := range args {
 		switch a {
 		case "--json":
 			asJSON = true
+		case "--learn":
+			learn.On = true
 		default:
-			fmt.Fprintf(os.Stderr, "unknown doctor option %s\n\nusage: unbotch doctor [--json]\n", a)
+			fmt.Fprintf(os.Stderr, "unknown doctor option %s\n\nusage: unbotch doctor [--json] [--learn]\n", a)
 			return 2
 		}
 	}
@@ -141,7 +144,7 @@ func Command(args []string, learn bool) int {
 	if asJSON {
 		WriteJSON(os.Stdout, r)
 	} else {
-		Print(os.Stdout, r, term.StyledOut(), learn)
+		Print(os.Stdout, r, term.StyledOut())
 	}
 	if r.Problems > 0 {
 		return 1
@@ -156,7 +159,7 @@ func WriteJSON(w io.Writer, r Report) {
 }
 
 // Print writes the report for people: one line per item, its fix under it.
-func Print(w io.Writer, r Report, colour, learn bool) {
+func Print(w io.Writer, r Report, colour bool) {
 	paint := func(f func(string) string, s string) string {
 		if colour {
 			return f(s)
@@ -181,6 +184,7 @@ func Print(w io.Writer, r Report, colour, learn bool) {
 			flushFree()
 			group = it.Group
 			fmt.Fprintln(w, "\n"+paint(term.Bold, titles[group]))
+			text = append(text, titles[group])
 		}
 		if it.Status == Free {
 			free = append(free, fmt.Sprint(it.Port))
@@ -203,7 +207,7 @@ func Print(w io.Writer, r Report, colour, learn bool) {
 		if it.Fix != "" {
 			fmt.Fprintln(w, "            "+paint(term.Accent, "fix: "+it.Fix))
 		}
-		text = append(text, it.Detail, it.Fix)
+		text = append(text, it.Name, it.Detail, it.Fix)
 	}
 	flushFree()
 	fmt.Fprintln(w)
@@ -219,14 +223,8 @@ func Print(w io.Writer, r Report, colour, learn bool) {
 		}
 		fmt.Fprintln(w, ". Each has its fix under it.")
 	}
-	if learn {
-		Learn(w, strings.Join(text, "\n"), colour)
-	}
+	learn.Block(w, strings.Join(text, "\n"), func(s string) string { return paint(term.Dim, s) })
 }
-
-// Learn is set by the learn package, so doctor needs no import of it: it prints the beginner notes
-// for the words in s.
-var Learn = func(w io.Writer, s string, colour bool) {}
 
 func pad(s string, n int) string {
 	if len(s) >= n {

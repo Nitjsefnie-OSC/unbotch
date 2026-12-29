@@ -33,7 +33,7 @@ func TestExplainReplayedErrors(t *testing.T) {
 		}
 		n++
 		var b bytes.Buffer
-		explain.Print(&b, r, false, false)
+		explain.Print(&b, r, false)
 		out := strings.ToLower(b.String())
 		if !r.Known {
 			t.Errorf("problem %d isn't recognised:\n%s\n%s", c.n, text, out)
