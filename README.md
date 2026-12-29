@@ -119,7 +119,7 @@ may block it. The steps for each system are below.
 **Windows**, with the .zip:
 
 1. Right-click the .zip and choose **Extract All**.
-2. Open the new folder, right-click an empty spot and choose **Open in Terminal**.
+2. Open the new folder, then the `unbotch-v0.6.0-windows-amd64` folder inside it (`arm64` on ARM). Right-click an empty spot there and choose **Open in Terminal**.
 3. Run `.\unbotch -v`. It answers `unbotch 0.6.0`.
 
 To run it from any folder, paste this in the same terminal, then open a new one and run `unbotch -v`:

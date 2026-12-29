@@ -12,18 +12,21 @@ from errors import E
 repo = sys.argv[1]
 BASE = "https://pritam-ago.github.io/unbotch/"
 FIXED = {n for n, e in E.items() if e["does"].startswith("Fixes it")}
+# Which break-test cases cause the failure for real; the rest replay its error text.
+REAL = {int(m.group(1)) for m in re.finditer(r"\{n: (\d+), real: true", open(os.path.join(repo, "break_test.go"), encoding="utf-8").read())}
 
 
 def check(paths):
-    scores = {}
+    scores, kinds = {}, {}
     for p in paths:
         if not os.path.exists(p):
             print(f"::warning::no score file at {p}, so its problems weren't checked")
             continue
         for line in open(p, encoding="utf-8"):
-            m = re.match(r"\|\s*(\d+)\s*\|[^|]*\|\s*([A-Z' ]+?)\s*\|", line)
+            m = re.match(r"\|\s*(\d+)\s*\|\s*(\w+)\s*\|\s*([A-Z' ]+?)\s*\|", line)
             if m:
-                scores[int(m.group(1))] = m.group(2)
+                scores[int(m.group(1))] = m.group(3)
+                kinds[int(m.group(1))] = m.group(2)
     if not scores:
         print("::warning::no scores found, nothing checked")
         return 0
@@ -40,6 +43,8 @@ def check(paths):
             bad.append(f"problem {n} has a page that says unbotch {page.lower()} it, but it scored {s}: fix the rule, or take the page out of tools/errorpages/errors.py")
         elif s != page:
             bad.append(f"problem {n}'s page says {page} but it scored {s}: update its 'does' text in tools/errorpages/errors.py")
+        if n in kinds and (kinds[n] == "real") != (n in REAL):
+            bad.append(f"problem {n} ran as {kinds[n]} but its page says {'real' if n in REAL else 'replayed'}: rebuild the pages")
     for b in bad:
         print(f"::error::{b}")
     print(f"checked {len(scores)} scores against {len(E)} pages: {len(bad)} out of step")
@@ -139,6 +144,10 @@ for n in sorted(E):
     fixed = n in FIXED
     verdict = "unbotch fixes this" if fixed else "unbotch explains this"
     steps = "\n".join(f"    <li>{inline(s)}</li>" for s in e["fix"])
+    if n in REAL:
+        tested = "This was tested by causing the failure for real in a small project and running it through unbotch."
+    else:
+        tested = "This was tested by replaying this error's real text, not by causing the failure itself, so it shows that unbotch recognises the error."
     related = [m for m in by_sec[r["section"]] if m != n][:6]
     rel = "\n".join(f'    <li><a href="../{E[m]["slug"]}/"><code>{esc(title_of(m))}</code></a></li>' for m in related)
     body = f"""<article class="err w">
@@ -165,7 +174,7 @@ for n in sorted(E):
 
   <h2>{verdict}</h2>
   <p>{inline(re.sub(r'^(Fixes|Explains) it\. ', '', e['does']))}</p>
-  <p class="note">Run your project through it, for example <code>unbotch npm start</code> or <code>unbotch go run .</code>. {"It asks before it changes anything. " if fixed else "For this one it tells you the cause, and the fix is yours to make. "}This was checked by breaking a project on purpose and running it for real; <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/problems.md">the scoring</a> lists the misses too. No LLM, and nothing leaves your machine.</p>
+  <p class="note">Run your project through it, for example <code>unbotch npm start</code> or <code>unbotch go run .</code>. {"It asks before it changes anything. " if fixed else "For this one it tells you the cause, and the fix is yours to make. "}{tested} <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/problems.md">The scoring</a> lists the misses too. No LLM, and nothing leaves your machine.</p>
   <p class="go"><a href="../../#install">Install unbotch</a></p>
 </section>
 """
@@ -188,11 +197,11 @@ for n in sorted(E):
 # Index of all error pages
 lists = []
 for s, ns in by_sec.items():
-    items = "\n".join(f'    <li><a href="{E[n]["slug"]}/"><code>{esc(title_of(n))}</code></a><span>{"fixes" if n in FIXED else "explains"}</span></li>' for n in ns)
+    items = "\n".join(f'    <li><a href="{E[n]["slug"]}/"><code>{esc(title_of(n))}</code></a><span>{"fixes" if n in FIXED else "explains"}{"" if n in REAL else ", text replayed"}</span></li>' for n in ns)
     lists.append(f'  <h2>{esc(s)}</h2>\n  <ul class="list">\n{items}\n  </ul>')
 idx = f"""<article class="err w">
   <h1>Errors unbotch knows.</h1>
-  <p class="lede">{len(E)} setup errors from Node, Go, Docker and databases. Each page has the cause, the fix by hand, and what unbotch does. Only errors it fixed or explained when tested are listed.</p>
+  <p class="lede">{len(E)} setup errors from Node, Go, Docker and databases. Each page has the cause, the fix by hand, and what unbotch does. Only errors it fixed or explained when tested are listed. Some were tested for real; for the rest, marked "text replayed", the test only replayed the error text.</p>
 </article>
 <section class="err w">
 {chr(10).join(lists)}
