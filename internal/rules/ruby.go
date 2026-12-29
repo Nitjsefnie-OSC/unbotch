@@ -116,7 +116,7 @@ func rubyRules(t *Target, r *Result) *checks.Diagnosis {
 // rubyMissing: require didn't find name. It never offers to install a gem that no Gemfile lists.
 func rubyMissing(t *Target, name string) *checks.Diagnosis {
 	d := &checks.Diagnosis{Cause: "Ruby can't find " + name}
-	if strings.ContainsAny(name, `/\`) && (filepath.IsAbs(name) || strings.HasPrefix(name, ".")) {
+	if strings.ContainsAny(name, `/\`) && (filepath.IsAbs(name) || strings.HasPrefix(name, "/") || strings.HasPrefix(name, ".")) {
 		d.Advise("that's a file of the project: check its path in the require line")
 		return d
 	}
