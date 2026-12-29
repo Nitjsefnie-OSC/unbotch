@@ -114,7 +114,7 @@ func pythonRules(t *Target, r *Result) *checks.Diagnosis {
 		}
 		return d
 	}
-	if m := checks.Find(`(?m)^\s*((?:Syntax|Indentation|Tab)Error): (.+)$`, r.Out); m != nil {
+	if m := checks.Find(`(?m)^\s*((?:Syntax|Indentation|Tab)Error): (.+)$`, r.Out); m != nil && !nodeBuiltinMissing.MatchString(r.Out) && !strings.Contains(r.Out, "\nNode.js v") { // JavaScript's SyntaxError reads the same
 		d := &checks.Diagnosis{Cause: "Python can't read this file: " + m[2]}
 		if strings.Contains(m[2], "Missing parentheses in call to 'print'") {
 			d.Advise("this is Python 2 code. Use print(...)")

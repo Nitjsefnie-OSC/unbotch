@@ -56,3 +56,15 @@ func TestMinVersion(t *testing.T) {
 		}
 	}
 }
+
+// Pasted with no node_modules here (unbotch explain): Node's own module lacking the export
+// still says too old, and Python's SyntaxError rule stays out of it.
+func TestNodeTooOldNoPackages(t *testing.T) {
+	testkit.InDir(t, t.TempDir())
+	for _, lang := range []string{"node", "python", ""} {
+		d := Diagnose(&Target{Lang: lang, Cmd: []string{"node"}}, &Result{Exit: 1, Out: viteOnNode18})
+		if !strings.Contains(d.Cause, "too old") {
+			t.Errorf("lang %q: %s", lang, upkit.DiagText(d))
+		}
+	}
+}

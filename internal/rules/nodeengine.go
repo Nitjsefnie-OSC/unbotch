@@ -19,13 +19,10 @@ var stackPackage = regexp.MustCompile(`node_modules[\\/]((?:@[\w.-]+[\\/])?[\w.-
 // one. npm only warns about "engines" when it installs (EBADENGINE), so the first sign is often
 // a crash deep in the package, such as a missing export from node:util.
 func nodeTooOld(t *Target, r *Result) *checks.Diagnosis {
-	if r.Exit == 0 || !strings.Contains(r.Out, "node_modules") && !npmScriptLine.MatchString(r.Out) {
+	if r.Exit == 0 || !strings.Contains(r.Out, "node_modules") && !npmScriptLine.MatchString(r.Out) && !nodeBuiltinMissing.MatchString(r.Out) {
 		return nil
 	}
 	have := nodeVersionNow()
-	if have == "" {
-		return nil
-	}
 	var pkgs []string
 	if m := npmScriptLine.FindStringSubmatch(r.Out); m != nil { // the tool the script runs: vite, next, ng
 		tool := strings.Fields(m[2])[0]
@@ -37,7 +34,7 @@ func nodeTooOld(t *Target, r *Result) *checks.Diagnosis {
 	for _, m := range stackPackage.FindAllStringSubmatch(r.Out, -1) {
 		pkgs = append(pkgs, strings.ReplaceAll(m[1], `\`, "/"))
 	}
-	seen := map[string]bool{}
+	seen, read := map[string]bool{}, false
 	for _, name := range pkgs {
 		if seen[name] {
 			continue
@@ -48,7 +45,8 @@ func nodeTooOld(t *Target, r *Result) *checks.Diagnosis {
 			continue
 		}
 		want := p.Engines["node"]
-		if min := minVersion(want); min != "" && versionLess(have, min) {
+		read = read || want != ""
+		if min := minVersion(want); have != "" && min != "" && versionLess(have, min) {
 			d := &checks.Diagnosis{Cause: fmt.Sprintf("this Node is too old for %s: it needs Node %s, and this is Node %s", name, want, have)}
 			d.Check(`node_modules/%s/package.json says so in "engines"`, name)
 			d.Advise("install Node %s or newer from nodejs.org (Node runs the project's JavaScript; nvm or fnm can keep several versions)", min)
@@ -56,8 +54,19 @@ func nodeTooOld(t *Target, r *Result) *checks.Diagnosis {
 			return d
 		}
 	}
+	// No package said which Node it wants (or there's no node_modules here, as with a pasted
+	// error): a package asking Node's own modules for something they don't have is still the
+	// sign of a Node older than the package.
+	if m := nodeBuiltinMissing.FindStringSubmatch(r.Out); m != nil && !read {
+		d := &checks.Diagnosis{Cause: fmt.Sprintf("a package uses %s from Node's %s module, which this Node doesn't have: Node is probably too old for it", m[2], m[1])}
+		d.Advise(`check which Node the package wants ("engines" in its package.json under node_modules), and install that version or newer`)
+		return d
+	}
 	return nil
 }
+
+// nodeBuiltinMissing is Node failing to find an export of one of its own modules.
+var nodeBuiltinMissing = regexp.MustCompile(`requested module '(node:[\w/]+)' does not provide an export named '(\w+)'`)
 
 // minVersion is the lowest version a semver range allows ("^20.19.0 || >=22.12.0" is 20.19.0),
 // or "" when it allows any or can't be read: then nothing is said.

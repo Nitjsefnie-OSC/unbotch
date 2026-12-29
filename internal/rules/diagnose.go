@@ -19,12 +19,12 @@ import (
 type rule func(t *Target, r *Result) *checks.Diagnosis
 
 func Diagnose(t *Target, r *Result) *checks.Diagnosis {
-	rules := []rule{notFound, watchLimit, npmScriptRule, portRule, envFileRule, envRule, mongooseUndefinedRule, composeNameRule, patternRules, ipv6Local, refused, dbRules, netRules, dockerRules}
+	rules := []rule{notFound, watchLimit, npmScriptRule, nodeTooOld, portRule, envFileRule, envRule, mongooseUndefinedRule, composeNameRule, patternRules, ipv6Local, refused, dbRules, netRules, dockerRules}
 	switch t.Lang {
 	case "python":
 		rules = append(rules, pythonMore, pythonRules)
 	case "node":
-		rules = append(rules, nodeTooOld, nodeMore, installRule, nodeRules)
+		rules = append(rules, nodeMore, installRule, nodeRules)
 	case "go":
 		rules = append(rules, goMore, goRules)
 	case "java":
@@ -34,7 +34,7 @@ func Diagnose(t *Target, r *Result) *checks.Diagnosis {
 	case "rust":
 		rules = append(rules, rustRules)
 	default: // unknown command: let each language have a look
-		rules = append(rules, pythonMore, pythonRules, nodeTooOld, nodeMore, nodeRules, goMore, goRules, javaMore, javaRules, rustRules, cRules)
+		rules = append(rules, pythonMore, pythonRules, nodeMore, nodeRules, goMore, goRules, javaMore, javaRules, rustRules, cRules)
 	}
 	rules = append(rules, missingFile, system)
 	for _, f := range rules {
