@@ -46,6 +46,7 @@ type svcStart struct {
 	hostname                          bool     // run it with the container's name as its host name
 	ui                                int      // a web page it serves on this port, published when free
 	uiName                            string
+	buckets                           []string // S3 buckets the app names, made once it is ready
 }
 
 // containerImage is how unbotch starts one kind of service in a new container: its image, the
@@ -74,6 +75,10 @@ var containerImages = map[string]containerImage{
 	"meilisearch": {image: "getmeili/meilisearch:v1.16", dataDir: "/meili_data", port: 7700},
 	"rabbitmq":    {image: "rabbitmq:4-management", dataDir: "/var/lib/rabbitmq", port: 5672, hostname: true, ui: 15672, uiName: "RabbitMQ's management page (guest, or the app's login)"},
 	"kafka":       {image: "apache/kafka:4.1.1", dataDir: "/var/lib/kafka/data", port: 9092, env: kafkaEnv},
+	"clickhouse":  {image: "clickhouse/clickhouse-server:25.8", dataDir: "/var/lib/clickhouse", port: 8123},
+	"qdrant":      {image: "qdrant/qdrant:v1.15.5", dataDir: "/qdrant/storage", port: 6333},
+	// MinIO's images are gone from Docker Hub. This one speaks S3 too, and a folder is a bucket.
+	"s3": {image: "versity/versitygw:v1.12.0", dataDir: "/data", port: 9000, cmd: []string{"--port", ":9000", "posix", "/data"}},
 	"elasticsearch": {image: "elasticsearch:8.19.9", dataDir: "/usr/share/elasticsearch/data", port: 9200, env: func(int) []string {
 		return []string{"discovery.type=single-node", "xpack.security.enabled=false", "ES_JAVA_OPTS=-Xms512m -Xmx512m"}
 	}},
@@ -172,6 +177,12 @@ func planStarts(root, project string, dirs []string, missing []plan.Need, winSer
 			s.volume = name + "-data"
 		}
 		s.secretEnv, s.cmd = containerLogin(root, n)
+		if n.Service == "s3" {
+			s.buckets = s3Buckets(root, n)
+		}
+		if n.Service == "clickhouse" && n.Port == clickhouseNative {
+			s.target = clickhouseNative
+		}
 		if s.cmd == nil {
 			s.cmd = img.cmd
 		}
@@ -355,6 +366,25 @@ func containerLogin(root string, n plan.Need) (env []string, cmd []string) {
 			add("REDIS_PASSWORD", pass)
 			cmd = []string{"sh", "-c", `exec redis-server --requirepass "$REDIS_PASSWORD"`}
 		}
+	case "s3":
+		id, key := "minioadmin", "minioadmin" // MinIO's own defaults, which much code falls back to
+		if a, b := besideNeed(root, n, s3KeyID), besideNeed(root, n, s3Secret); a != "" && b != "" {
+			id, key = a, b
+		}
+		add("ROOT_ACCESS_KEY", id)
+		add("ROOT_SECRET_KEY", key)
+	case "clickhouse":
+		if u == nil || u.Scheme != "clickhouse" { // an http address: the login has settings of its own
+			user = besideNeed(root, n, regexp.MustCompile(`(?i)CLICKHOUSE_?USER(?:NAME)?$`))
+			pass = besideNeed(root, n, regexp.MustCompile(`(?i)CLICKHOUSE_?PASS(?:WORD)?$`))
+			db = besideNeed(root, n, regexp.MustCompile(`(?i)CLICKHOUSE_?(?:DB|DATABASE)(?:_?NAME)?$`))
+		}
+		add("CLICKHOUSE_USER", user)
+		add("CLICKHOUSE_PASSWORD", pass)
+		add("CLICKHOUSE_DB", db)
+		if pass == "" {
+			add("CLICKHOUSE_SKIP_USER_SETUP", "1") // else the image lets a user without a password in only from inside
+		}
 	case "rabbitmq": // without these, the image's own guest login, which the app most likely uses
 		if user != "" && pass != "" && !(user == "guest" && pass == "guest") {
 			add("RABBITMQ_DEFAULT_USER", user)
@@ -365,6 +395,43 @@ func containerLogin(root string, n plan.Need) (env []string, cmd []string) {
 		}
 	}
 	return env, cmd
+}
+
+// clickhouseNative is ClickHouse's other port, for clients that speak its own protocol.
+const clickhouseNative = 9000
+
+var (
+	s3KeyID    = regexp.MustCompile(`(?i)(?:S3|AWS|MINIO)\w*ACCESS_?KEY(?:_?ID)?$|MINIO_ROOT_USER$`)
+	s3Secret   = regexp.MustCompile(`(?i)(?:S3|AWS|MINIO)\w*SECRET(?:_?ACCESS)?(?:_?KEY)?$|MINIO_ROOT_PASSWORD$`)
+	s3Bucket   = regexp.MustCompile(`(?i)BUCKET(?:_?NAME)?$`)
+	bucketName = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$`)
+)
+
+// besideNeed is the first setting whose name matches, in the .env file the need came from.
+func besideNeed(root string, n plan.Need, name *regexp.Regexp) string {
+	file, _, ok := envSource(n.From)
+	if !ok {
+		return ""
+	}
+	for _, e := range plan.EnvEntries(filepath.Join(root, file)) {
+		if e.Value != "" && name.MatchString(e.Key) && !(name == s3KeyID && strings.Contains(strings.ToUpper(e.Key), "SECRET")) {
+			return e.Value
+		}
+	}
+	return ""
+}
+
+// s3Buckets are the buckets the app's settings name.
+func s3Buckets(root string, n plan.Need) []string {
+	var out []string
+	if file, _, ok := envSource(n.From); ok {
+		for _, e := range plan.EnvEntries(filepath.Join(root, file)) {
+			if s3Bucket.MatchString(e.Key) && bucketName.MatchString(e.Value) && !checks.Contains(out, e.Value) {
+				out = append(out, e.Value)
+			}
+		}
+	}
+	return out
 }
 
 // envSource splits a need's From, "api/.env:1 DATABASE_URL", into file and key.

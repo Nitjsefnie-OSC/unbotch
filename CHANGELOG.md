@@ -17,6 +17,10 @@ What changed in each release of unbotch. The format follows
   Their migrations are setup steps, asked first. Laravel's app key is only made when .env has
   none. Redis and MySQL count as needs only when Laravel's settings choose them.
 - Trusting a plan with `composer install` covers the scripts Composer runs by itself.
+- `unbotch up` can start S3 storage, ClickHouse and Qdrant in a container of its own. S3 storage
+  takes the access keys in the app's .env, and gets the buckets it names. `unbotch plan` knows
+  ClickHouse's and Qdrant's Node and Python clients and their addresses.
+- A compose file that pulls minio/minio or minio/mc is told those images are gone from Docker Hub.
 - When two parts share a .env, `unbotch up` asks about it once.
 - When its port is busy, `unbotch up` can move a Spring Boot, Django, Flask, uvicorn, Rails, Rack,
   Jekyll, Laravel or `php -S` part to

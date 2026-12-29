@@ -68,10 +68,12 @@ var serviceKinds = []struct {
 	{"kafka", []string{"kafka"}, []string{"kafka", "cp-kafka", "redpanda"}},
 	{"elasticsearch", nil, []string{"elasticsearch", "opensearch"}},
 	{"nats", []string{"nats"}, []string{"nats"}},
-	{"s3", []string{"s3"}, []string{"minio"}},
+	{"s3", []string{"s3"}, []string{"minio", "versitygw", "rustfs"}},
 	{"mail", []string{"smtp", "smtps"}, []string{"mailpit", "mailhog"}},
 	{"memcached", []string{"memcached", "memcache"}, []string{"memcached"}},
 	{"meilisearch", nil, []string{"meilisearch"}},
+	{"clickhouse", []string{"clickhouse"}, []string{"clickhouse-server", "clickhouse"}},
+	{"qdrant", nil, []string{"qdrant"}},
 }
 
 func serviceOfScheme(scheme string) string {
@@ -191,7 +193,7 @@ func addressesIn(s, keyHint string) []Need {
 // speaksHTTP: an http address on a service's usual port is that service only when it speaks HTTP.
 // Port 9000 is many programs' own, so it takes a setting's name to say S3.
 func speaksHTTP(svc, scheme string) bool {
-	return (scheme != "http" && scheme != "https") || svc == "elasticsearch" || svc == "meilisearch"
+	return (scheme != "http" && scheme != "https") || svc == "elasticsearch" || svc == "meilisearch" || svc == "clickhouse" || svc == "qdrant"
 }
 
 // envEntry is one line of a .env file.
@@ -766,7 +768,8 @@ func NeedsOf(p *UpPart, all []*UpPart) []Need {
 
 var ServiceNames = map[string]string{"postgres": "PostgreSQL", "mysql": "MySQL", "redis": "Redis", "mongodb": "MongoDB",
 	"rabbitmq": "RabbitMQ", "kafka": "Kafka", "elasticsearch": "Elasticsearch", "nats": "NATS",
-	"s3": "MinIO/S3 storage", "mail": "Mailpit/MailHog (mail)", "memcached": "Memcached", "meilisearch": "Meilisearch"}
+	"s3": "MinIO/S3 storage", "mail": "Mailpit/MailHog (mail)", "memcached": "Memcached", "meilisearch": "Meilisearch",
+	"clickhouse": "ClickHouse", "qdrant": "Qdrant"}
 
 // PortFor is the port of c that serves kind: its usual one, or its only one.
 func (c ComposeSvc) PortFor(kind string) (ComposePort, bool) {

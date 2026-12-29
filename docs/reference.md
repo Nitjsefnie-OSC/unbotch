@@ -165,7 +165,9 @@ build, test, run, ready.
   Redis (PostgreSQL from pgvector/pgvector when the project uses pgvector), RabbitMQ,
   Kafka (one KRaft node that tells clients the app's port),
   Elasticsearch (single node, security off), NATS (with JetStream), Meilisearch,
-  Memcached or Mailpit, named unbotch-<project>-<service>, on 127.0.0.1 only, its
+  Memcached, Mailpit, ClickHouse, Qdrant or S3 storage (versity/versitygw, since MinIO's
+  images are gone from Docker Hub; with the app's own keys, and the buckets its .env names
+  made in it), named unbotch-<project>-<service>, on 127.0.0.1 only, its
   data in a named volume labelled made-by=unbotch (Memcached and Mailpit keep
   none, so they get none), Mailpit's inbox on 8025 and RabbitMQ's management page
   on 15672 when those ports are free, login details from .env passed by name
