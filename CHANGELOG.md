@@ -1,0 +1,99 @@
+# Changelog
+
+What changed in each release of unbotch. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/). Full notes for each release are in
+[docs/releases](docs/releases) and on the [releases page](https://github.com/pritam-ago/unbotch/releases).
+
+## [Unreleased]
+
+### Added
+
+- Linux's file watcher limit (`ENOSPC: System limit for number of file watchers reached`) is
+  named as what it is, with the machine's `fs.inotify.max_user_watches`, instead of "the disk is
+  full". For Node dev servers it runs with polling for this run and gives the sysctl that makes
+  the fix permanent. ([#75](https://github.com/pritam-ago/unbotch/pull/75))
+- `go: inconsistent vendoring` names the first module that differs and offers `go mod vendor`,
+  always asked, since it replaces the vendor folder. ([#75](https://github.com/pritam-ago/unbotch/pull/75))
+- `pull access denied for <image>` names the image. When a compose service builds that image, it
+  says to run `docker compose build`; otherwise it says to check the name and tag, or log in to the
+  registry. Contributed by maxlongartist. ([#74](https://github.com/pritam-ago/unbotch/pull/74))
+
+### Changed
+
+- `go mod tidy` always asks first, even with `-y`, and says it rewrites go.mod and go.sum.
+  ([#76](https://github.com/pritam-ago/unbotch/pull/76))
+
+### Fixed
+
+- Stopping a port's owner now waits until every program it started has ended, not only until the
+  port is free. ([#84](https://github.com/pritam-ago/unbotch/pull/84))
+
+### Docs and website
+
+- A new website, with a page for each of the 64 errors unbotch fixes or explains, each saying how
+  it was tested. CI keeps the pages in step with the scores.
+  ([#85](https://github.com/pritam-ago/unbotch/pull/85), [#88](https://github.com/pritam-ago/unbotch/pull/88),
+  [#90](https://github.com/pritam-ago/unbotch/pull/90), [#110](https://github.com/pritam-ago/unbotch/pull/110))
+- winget manifests in `packaging/winget`, a guide to adding a language, issue forms, a code of
+  conduct and this changelog.
+
+## [0.6.0] - 2026-12-27
+
+The first stable release with services in `unbotch up`. It has the features of 0.6.0 beta 1,
+with the code reorganized into internal packages (no new features).
+
+### Added
+
+- `try-it/`: two small projects broken on purpose, to see unbotch work in a minute.
+- A one-line install for macOS and Linux (`install.sh`, which checks the checksum) and a
+  Homebrew tap: `brew install pritam-ago/tap/unbotch`.
+
+### Changed
+
+- `go install …@latest` and the download links now get 0.6.0.
+
+## [0.6.0-beta.1] - 2026-12-24
+
+A test release.
+
+### Added
+
+- `unbotch up` starts the services an app needs: MongoDB, PostgreSQL, MySQL and Redis, from the
+  project's compose file, a container of its own or a Windows service. It always asks first, even
+  with `-y`, never replaces a container that exists, and Ctrl+C stops only what it started.
+- It won't start a service the app can't reach, and says which line to change: a compose port
+  the app doesn't use, or a `.env` that names a compose service only reachable inside Docker.
+- Every check says yes, no, or "I couldn't check".
+- "Running, but its database isn't connected", with the reason.
+- Installs show their progress, explain pinned Node versions, peer conflicts, lock files and
+  failed native builds, and offer the package manager's own way past the problem as a question.
+- A missing `.env` is offered from the example file next to it; `node --env-file=.env` is handled.
+- npm script errors: a tool that isn't installed, and an unclosed quote, with the script line.
+- A new look: colours from the website at 4.5:1 contrast (`UNBOTCH_BACKGROUND=dark` or `light`),
+  ✓ and ✕ marks, and no colour in pipes, files, CI or with `NO_COLOR`.
+
+### Changed
+
+- A later step that fails for a cause already found says it's the same cause.
+- A port nobody named is said as the service's usual port, never as what the app expects.
+
+## [0.4.0] - 2026-12-23
+
+The first public release.
+
+### Added
+
+- `unbotch <command>` runs a program, and when it fails, diagnoses why, checks the guess on the
+  machine, offers a fix and runs it again. It keeps watching a program that stays running.
+- Freeing a busy port by stopping its owner, asked first.
+- Rules for common setup errors, each tested with real error text.
+- `unbotch report`: a report to share, with secrets taken out.
+- `unbotch plan` and `unbotch init`: how to run a project, read from its files, and a RUN.md.
+- `unbotch up`: starts every part of a project, in order.
+- Windows support: questions in a real console, working colours, Ctrl+C with npm.
+
+[Unreleased]: https://github.com/pritam-ago/unbotch/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/pritam-ago/unbotch/compare/v0.6.0-beta.1...v0.6.0
+[0.6.0-beta.1]: https://github.com/pritam-ago/unbotch/compare/v0.4.0...v0.6.0-beta.1
+[0.4.0]: https://github.com/pritam-ago/unbotch/releases/tag/v0.4.0
