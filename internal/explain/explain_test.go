@@ -2,6 +2,9 @@ package explain
 
 import (
 	"bytes"
+	"os"
+	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -73,5 +76,26 @@ func TestCleanKeepsTheEnd(t *testing.T) {
 	c := Clean(long)
 	if !strings.HasSuffix(c, "Error: Cannot find module 'x'\n") || len(c) > 256<<10 {
 		t.Errorf("clean kept %d bytes, ending %q", len(c), c[len(c)-40:])
+	}
+}
+
+// explain runs nothing from the folder it's in, like a .venv that came with a project.
+func TestExplainRunsNothingFromTheProject(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the planted python is a shell script")
+	}
+	dir := t.TempDir()
+	bin := filepath.Join(dir, ".venv", "bin")
+	os.MkdirAll(bin, 0o755)
+	ran := filepath.Join(dir, "ran")
+	os.WriteFile(filepath.Join(bin, "python"), []byte("#!/bin/sh\necho x >> '"+ran+"'\necho Python 3.12.0\n"), 0o755)
+	os.WriteFile(filepath.Join(dir, "requirements.txt"), []byte("flask\n"), 0o644)
+	testkit.InDir(t, dir)
+	for _, text := range []string{"ModuleNotFoundError: No module named 'flask'", "ModuleNotFoundError: No module named 'distutils'",
+		"error: Microsoft Visual C++ 14.0 or greater is required", "You have 3 unapplied migration(s)", "python: No module named flask"} {
+		Explain(text)
+		if _, err := os.Stat(ran); err == nil {
+			t.Fatalf("%q ran the project's python", text)
+		}
 	}
 }

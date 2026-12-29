@@ -45,10 +45,35 @@ type Diagnosis struct {
 	Likely bool // the program printed another error after this one, so it may not be what stopped it
 	Echo   bool // no rule knew it: the cause only repeats the program's own error
 
+	shared map[string]string // a check with a value in it, and what a report says instead
+
 	Earlier string // a line about another problem, printed before the one that stopped it
 }
 
 func (d *Diagnosis) Check(f string, a ...any) { d.Checks = append(d.Checks, fmt.Sprintf(f, a...)) }
+
+// CheckValue adds a variable's value when it crashed. The terminal shows it. Reports, which are
+// made to be shared, say only that it was there: it can be anyone's personal data.
+func (d *Diagnosis) CheckValue(name, typ, value string) {
+	if d.shared == nil {
+		d.shared = map[string]string{}
+	}
+	c := fmt.Sprintf("when it crashed, %s was %s (%s)", name, value, typ)
+	d.shared[c] = fmt.Sprintf("when it crashed, %s was a value of type %s (left out: it may be personal)", name, typ)
+	d.Checks = append(d.Checks, c)
+}
+
+// SharedChecks are the checks as a report says them.
+func (d *Diagnosis) SharedChecks() []string {
+	var out []string
+	for _, c := range d.Checks {
+		if s, ok := d.shared[c]; ok {
+			c = s
+		}
+		out = append(out, c)
+	}
+	return out
+}
 
 func (d *Diagnosis) Advise(f string, a ...any) {
 	d.Advice = append(d.Advice, fmt.Sprintf(f, a...))

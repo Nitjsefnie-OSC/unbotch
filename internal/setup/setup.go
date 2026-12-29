@@ -430,10 +430,17 @@ func (m *Machine) Setup(dir string, o Options) int {
 		return 1
 	}
 	chosen := todo
-	if !o.Yes {
+	if o.Yes && sudo { // the commands were worked out from the project's files, and change the whole system
+		fmt.Fprintln(w, paint(term.Dim, "--yes doesn't answer for sudo, so this is asked."))
+	}
+	if !o.Yes || sudo {
 		switch m.Ask(fmt.Sprintf("Run these %d commands?", len(cmds))) {
 		case term.NoOne:
-			fmt.Fprintln(w, paint(term.Dim, "Nothing installed: there's no one to ask. Run unbotch setup in a terminal, or with --yes."))
+			noOne := "Nothing installed: there's no one to ask. Run unbotch setup in a terminal, or with --yes."
+			if sudo {
+				noOne = "Nothing installed: there's no one to ask, and sudo is always asked about. Run the commands above yourself, or unbotch setup in a terminal."
+			}
+			fmt.Fprintln(w, paint(term.Dim, noOne))
 			return 1
 		case term.No:
 			chosen = nil

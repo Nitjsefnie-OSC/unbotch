@@ -26,7 +26,7 @@ func goParts(t *testing.T, runmd string, parts map[string]string) string {
 	}
 	dir := testkit.Setup(t, files)
 	t.Setenv("UNBOTCH_CONFIG_DIR", t.TempDir())
-	if err := plan.Trust(dir, plan.PlanHash(runmd)); err != nil {
+	if err := plan.Trust(dir, plan.TrustHash(dir, runmd)); err != nil {
 		t.Fatal(err)
 	}
 	return dir
@@ -225,7 +225,7 @@ func TestUpBuildLineStopsWaitingParts(t *testing.T) {
 		"b/b.js":              "console.log('b ran')\n",
 	})
 	t.Setenv("UNBOTCH_CONFIG_DIR", t.TempDir())
-	if err := plan.Trust(dir, plan.PlanHash(runmd)); err != nil {
+	if err := plan.Trust(dir, plan.TrustHash(dir, runmd)); err != nil {
 		t.Fatal(err)
 	}
 	out, code, _ := testkit.RunIn(t, dir, "up")

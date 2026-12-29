@@ -83,7 +83,7 @@ func pythonRules(t *Target, r *Result) *checks.Diagnosis {
 			return d
 		}
 		if v := checks.VenvPython(); v != "" && t.pyExe() != v {
-			if _, err := checks.Quiet(20*time.Second, nil, v, "-c", "import "+top); err == nil {
+			if checks.VenvHas(top) { // looked for, not imported: that would run the project's own files
 				d.Check("it's installed in %s, but you ran a different Python", v)
 				d.Fixes = append(d.Fixes, checks.Fix{Desc: "run with the project's virtual environment", Safe: true,
 					Keep:  "activate the environment before running",
@@ -174,7 +174,7 @@ func pythonRules(t *Target, r *Result) *checks.Diagnosis {
 	if r.Py != nil {
 		d.File, d.Line = r.Py.File, r.Py.Line
 		for _, l := range r.Py.Locals {
-			d.Check("when it crashed, %s was %s (%s)", l[0], l[2], l[1])
+			d.CheckValue(l[0], l[1], l[2])
 		}
 	}
 	switch {
@@ -205,8 +205,8 @@ func pythonMore(t *Target, r *Result) *checks.Diagnosis {
 			pkg = m[1] + m[2]
 		}
 		d := &checks.Diagnosis{Cause: "pip had to build " + pkg + " from source, and that needs a C compiler"}
-		if v, err := checks.Quiet(5*time.Second, nil, checks.Python(), "--version"); err == nil {
-			d.Check("this is %s. A very new Python may not have ready-made packages (wheels) for %s yet", strings.TrimSpace(v), pkg)
+		if v := checks.PythonVersion(checks.Python()); v != "" {
+			d.Check("this is %s. A very new Python may not have ready-made packages (wheels) for %s yet", v, pkg)
 		}
 		d.Advise("install a compiler (Windows: Microsoft C++ Build Tools; Linux: build-essential and python3-dev), or use a Python version %s has wheels for", pkg)
 		return d
@@ -234,8 +234,8 @@ func noDistutils(t *Target, r *Result) *checks.Diagnosis {
 	} else {
 		d.Advise("the lasting fix: use packaging.version instead of distutils.version, and setuptools instead of distutils.core")
 	}
-	if v, err := checks.Quiet(5*time.Second, nil, py, "--version"); err == nil {
-		d.Check("this is %s", strings.TrimSpace(v))
+	if v := checks.PythonVersion(py); v != "" {
+		d.Check("this is %s", v)
 	}
 	d.Fixes = []checks.Fix{{Desc: "install setuptools into this Python (" + py + " -m pip install setuptools), which brings a stand-in for distutils", Does: checks.Installs,
 		Keep:  "undo it with: " + py + " -m pip uninstall setuptools",
