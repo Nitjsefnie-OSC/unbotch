@@ -19,7 +19,7 @@ setup to fix it, asking first), **EXPLAIN** (it can say the cause; the change is
 The split was made with a fixed seed (20261223) and committed before any work on them.
 
 **No longer held back in full.** The held-back score, 13 of 28 fixed or explained and 3 wrong, was
-taken before any rule was written for them. Since then 14, 22 and 72 have had rules or fixes that
+taken before any rule was written for them. Since then 14, 22, 72 and 97 have had rules or fixes that
 cover them, so a higher score on this set now doesn't show how unbotch does on a problem it hasn't
 seen. A new set will be drawn for that.
 
