@@ -40,6 +40,9 @@ func Diagnose(t *Target, r *Result) *checks.Diagnosis {
 	for _, f := range rules {
 		if d := f(t, r); d != nil {
 			for _, c := range programSuggests(r.Out) {
+				if ranAlready(c, t.Cmd) {
+					continue // "`npm ci` can only install packages when ..." names what failed: it's not advice
+				}
 				d.Advise("the program itself suggests: %s%s", c, dockerCost(c))
 			}
 			if d.File == "" {

@@ -193,3 +193,19 @@ func TestAnnotation(t *testing.T) {
 		t.Errorf("unknown error: %s", got)
 	}
 }
+
+// A package and its version (ms@2.1.3) looks like an email address, but a version isn't a
+// domain: npm's "Missing: ms@2.1.3 from lock file" stays readable. Real addresses still go.
+func TestRedactKeepsPackageVersions(t *testing.T) {
+	for _, keep := range []string{"npm error Missing: ms@2.1.3 from lock file", "added @scope/pkg@1.0.0", "lodash@4.17.21",
+		"react@18.2.0-rc.1", "typescript@5.4.0-beta"} {
+		if got, n := redact(keep, nil); got != keep || n.names != 0 {
+			t.Errorf("%q became %q", keep, got)
+		}
+	}
+	for _, addr := range []string{"someone@example.com", "first.last+ci@mail.example.co.uk", "dev@163.com"} {
+		if got, _ := redact("commit by <"+addr+">", nil); strings.Contains(got, addr) || !strings.Contains(got, "<email>") {
+			t.Errorf("%s not redacted: %q", addr, got)
+		}
+	}
+}

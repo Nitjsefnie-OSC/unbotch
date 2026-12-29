@@ -32,6 +32,21 @@ func programSuggests(out string) []string {
 	return cmds
 }
 
+// ranAlready: the command the program names is the one that just failed (or that command
+// with fewer arguments), so repeating it as the program's advice would send you round in a circle.
+func ranAlready(suggested string, cmd []string) bool {
+	s := strings.Fields(suggested)
+	if len(cmd) == 0 || len(s) == 0 || len(s) > len(cmd) || s[0] != checks.ToolName(cmd[0]) {
+		return false
+	}
+	for i := 1; i < len(s); i++ {
+		if s[i] != cmd[i] {
+			return false
+		}
+	}
+	return true
+}
+
 // dockerCost says, beside a docker command someone else suggests, what it can delete or replace.
 // "" for one that only starts, lists or reads.
 func dockerCost(cmd string) string {
