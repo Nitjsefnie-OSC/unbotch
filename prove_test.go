@@ -49,7 +49,7 @@ func copyProject(t *testing.T, name string, vars map[string]string) string {
 	if os.Getenv("UNBOTCH_CONFIG_DIR") == "" || !strings.HasPrefix(os.Getenv("UNBOTCH_CONFIG_DIR"), os.TempDir()) {
 		t.Setenv("UNBOTCH_CONFIG_DIR", t.TempDir())
 	}
-	if err := plan.Trust(dst, plan.PlanHash(runmd)); err != nil {
+	if err := plan.Trust(dst, plan.TrustHash(dst, runmd)); err != nil {
 		t.Fatal(err)
 	}
 	return dst

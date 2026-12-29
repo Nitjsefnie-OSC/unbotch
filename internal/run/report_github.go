@@ -39,7 +39,7 @@ func githubText(t *rules.Target, r *rules.Result, d *checks.Diagnosis, version s
 	if len(d.Checks)+len(d.Advice)+len(d.Fixes)+len(d.Earlier) > 0 {
 		b.WriteString("\n")
 	}
-	for _, c := range d.Checks {
+	for _, c := range d.SharedChecks() {
 		fmt.Fprintf(&b, "- checked: %s\n", c)
 	}
 	if d.Earlier != "" {

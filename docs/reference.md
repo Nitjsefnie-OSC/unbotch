@@ -117,8 +117,9 @@ fully right for 13 (7 of 20, then 6 of 10 after fixes). Check what it writes.
 there's none). For each part, one short line per step: check, install, setup,
 build, test, run, ready.
 
-- **Trust first.** The first time, and whenever RUN.md changes, it shows every
-  command and asks. The answer is kept in your config folder, never in the
+- **Trust first.** The first time, and whenever RUN.md or a script its commands
+  lead to changes (npm scripts and install hooks, shell scripts, makefiles), it
+  shows every command and those scripts, and asks. The answer is kept in your config folder, never in the
   project. -y doesn't skip this.
 - **Checks.** Tools on PATH, ports free (and who holds them), two parts on one
   port, a missing .env when there's a .env.example (offered, never overwritten),
@@ -309,7 +310,7 @@ from your home folder, not from the project.
   installer shows.
 
 It asks once for all the commands. Answer no and it asks for each one. `--yes` (or `-y`)
-installs without asking, and `--dry-run` (or `-n`) only shows the commands. With nobody to
+installs without asking, except with sudo, which is always asked about, and `--dry-run` (or `-n`) only shows the commands. With nobody to
 ask, it installs nothing. `unbotch setup ~/code` looks at every repository under a folder and
 puts their needs together, the newest version each one asks for. It exits 0 when nothing is
 missing or everything chosen installed, and 1 when something is still to do.

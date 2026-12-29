@@ -238,9 +238,9 @@ func TestSetupDryRunInstallsNothing(t *testing.T) {
 }
 
 func TestSetupYesRunsUpdateFirst(t *testing.T) {
-	f := newFake("linux", []string{"apt-get"}, map[string]Have{})
-	if code := f.Setup(goProject(t), Options{Yes: true}); code != 0 {
-		t.Errorf("exit %d:\n%s", code, f.out.String())
+	f := newFake("linux", []string{"apt-get"}, map[string]Have{}, term.Yes)
+	if code := f.Setup(goProject(t), Options{Yes: true}); code != 0 || len(f.asked) != 1 {
+		t.Errorf("sudo is asked about, even with --yes: exit %d, asked %q:\n%s", code, f.asked, f.out.String())
 	}
 	got := ""
 	for _, c := range f.installed {
@@ -376,5 +376,13 @@ func TestOtherServicesNeedDocker(t *testing.T) {
 	n := needOf(Scan(dir), "docker")
 	if n == nil || !strings.Contains(strings.Join(n.From, ","), "RabbitMQ in a container") {
 		t.Errorf("RabbitMQ: %+v", Scan(dir))
+	}
+}
+
+// --yes with sudo and nobody there installs nothing.
+func TestSetupYesDoesNotAnswerForSudo(t *testing.T) {
+	f := newFake("linux", []string{"apt-get"}, map[string]Have{})
+	if code := f.Setup(goProject(t), Options{Yes: true}); code != 1 || len(f.installed) != 0 || !strings.Contains(f.out.String(), "sudo is always asked about") {
+		t.Errorf("exit %d, installed %v:\n%s", code, f.installed, f.out.String())
 	}
 }

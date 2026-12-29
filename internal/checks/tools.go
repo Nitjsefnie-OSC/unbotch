@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"runtime"
 	"strings"
+	"time"
 )
 
 func Has(cmd string) bool { _, err := exec.LookPath(cmd); return err == nil }
@@ -43,6 +44,49 @@ func VenvPython() string {
 		}
 	}
 	return ""
+}
+
+// VenvHas says whether the project's virtual environment has a module, by looking at its files.
+// Asking the environment's own Python would run a file that came with the project.
+func VenvHas(module string) bool {
+	v := VenvPython()
+	if v == "" {
+		return false
+	}
+	env := filepath.Dir(filepath.Dir(v))
+	for _, lib := range []string{filepath.Join(env, "lib", "python*", "site-packages"), filepath.Join(env, "Lib", "site-packages")} {
+		for _, f := range []string{module, module + ".py", module + ".*.so", module + ".*.pyd"} {
+			if m, _ := filepath.Glob(filepath.Join(lib, f)); len(m) > 0 {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// PythonVersion is "Python 3.12.1", or "" when it isn't known. The project's virtual
+// environment isn't run for it: its settings file says.
+func PythonVersion(py string) string {
+	if v := VenvPython(); v != "" && samePath(py, v) {
+		for _, l := range ReadLines(filepath.Join(filepath.Dir(filepath.Dir(v)), "pyvenv.cfg")) {
+			k, val, _ := strings.Cut(l, "=")
+			if k = strings.TrimSpace(k); k == "version" || k == "version_info" {
+				return "Python " + strings.TrimSpace(val)
+			}
+		}
+		return ""
+	}
+	out, err := Quiet(5*time.Second, nil, py, "--version")
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(out)
+}
+
+func samePath(a, b string) bool {
+	x, _ := filepath.Abs(a)
+	y, _ := filepath.Abs(b)
+	return x == y
 }
 
 func Python() string {

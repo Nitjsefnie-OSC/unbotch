@@ -56,8 +56,7 @@ func Report(t *rules.Target, version string, o ReportOptions) int {
 		return r.Exit // it passed: nothing to add to the summary
 	}
 	env := map[string]string{}
-	files, _ := filepath.Glob(".env*")
-	for _, f := range files {
+	for _, f := range envFiles(".") {
 		for k, v := range checks.ParseEnvFile(f) {
 			env[k] = v
 		}
@@ -96,6 +95,27 @@ func Report(t *rules.Target, version string, o ReportOptions) int {
 	}
 	term.Say(term.Green("\nWrote ") + file + ". Secrets and personal details are taken out, but read it before you share it. Nothing was sent anywhere.")
 	return r.Exit
+}
+
+// envFiles are every .env file in the project, also in its parts' folders.
+func envFiles(dir string) []string {
+	var fs []string
+	filepath.WalkDir(dir, func(p string, e os.DirEntry, err error) error {
+		if err != nil {
+			return nil
+		}
+		if e.IsDir() {
+			if p != dir && checks.NotTheApp[e.Name()] {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if strings.HasPrefix(e.Name(), ".env") || strings.HasSuffix(e.Name(), ".env") {
+			fs = append(fs, p)
+		}
+		return nil
+	})
+	return fs
 }
 
 func appendFile(name, s string) error {
@@ -177,6 +197,9 @@ func reportText(t *rules.Target, r *rules.Result, d *checks.Diagnosis, version s
 	}
 	if d != nil {
 		fmt.Fprintf(&b, "\n## Diagnosis\n\n%s\n", d.Cause)
+		if d.Likely {
+			b.WriteString("\nThis is likely, not certain.\n")
+		}
 		if d.File != "" {
 			name := d.File
 			if rel := checks.RelPath(d.File); rel != "" {
@@ -184,8 +207,11 @@ func reportText(t *rules.Target, r *rules.Result, d *checks.Diagnosis, version s
 			}
 			fmt.Fprintf(&b, "\nAt %s:%d: `%s`\n", filepath.ToSlash(name), d.Line, rules.SrcLine(d.File, d.Line))
 		}
-		for _, c := range d.Checks {
+		for _, c := range d.SharedChecks() {
 			fmt.Fprintf(&b, "- checked: %s\n", c)
+		}
+		if d.Earlier != "" {
+			fmt.Fprintf(&b, "- %s\n", d.EarlierNote())
 		}
 		for _, a := range d.Advice {
 			fmt.Fprintf(&b, "- try: %s\n", a)

@@ -209,3 +209,24 @@ func TestRedactKeepsPackageVersions(t *testing.T) {
 		}
 	}
 }
+
+// Settings of a part in its own folder are secrets too, and a Python variable's value is left out.
+func TestReportNestedEnvAndValues(t *testing.T) {
+	py := checks.Python()
+	if !checks.Has(py) {
+		t.Skip("python not installed")
+	}
+	dir := testkit.Setup(t, map[string]string{"server/.env": "STRIPE=whatever-long-value\n",
+		"app.py": "import sys\nprint('using whatever-long-value', file=sys.stderr)\ncard = '4242424242424242'\nprint(card + 1)\n"})
+	out, _, _ := testkit.RunIn(t, dir, "report", "app.py")
+	b, err := os.ReadFile(filepath.Join(dir, "unbotch-report.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s := string(b); strings.Contains(s, "whatever-long-value") || strings.Contains(s, "4242424242424242") || !strings.Contains(s, "card was a value of type str") {
+		t.Errorf("the report:\n%s", s)
+	}
+	if !strings.Contains(out, "card was '4242424242424242'") {
+		t.Errorf("the terminal still shows it:\n%s", out)
+	}
+}

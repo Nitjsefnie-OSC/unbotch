@@ -103,6 +103,18 @@ What changed in each release of unbotch. The format follows
 - `-y` also asks when a cause is only likely, or when nothing on this machine could be checked for
   it. ([#77](https://github.com/pritam-ago/unbotch/issues/77))
 
+### Security
+
+- `unbotch explain` no longer runs the project's own `.venv` Python to see whether a module is
+  installed or which version it is. It looks at the environment's files, so an error explained in
+  a folder you don't trust runs nothing from it.
+- `unbotch up` asks again when a script behind a trusted command changes: npm scripts, install
+  hooks, shell scripts and makefiles. Before, only a changed command did. It shows those scripts
+  with the question. Every project is asked about once more after this update.
+- `unbotch report` takes out values from .env files in every folder of the project, not only the
+  top one, and leaves out the values of Python variables, which can be personal data.
+- `unbotch setup --yes` still asks before it uses sudo.
+
 ### Fixed
 
 - unbotch no longer says what it didn't see. A port that is free now is no longer said to have
