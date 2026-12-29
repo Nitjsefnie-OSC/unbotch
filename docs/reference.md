@@ -26,7 +26,10 @@ In a folder with nothing it knows how to run, a bare `unbotch` shows this help
 and exits 0. An unknown option, or a file or command it can't start, exits 2.
 
 ## What it fixes itself
-- packages that are declared but not installed (pip into a .venv, npm, yarn, pnpm, go mod)
+- packages that are declared but not installed (pip into a .venv, npm, yarn, pnpm, go mod),
+  as in a project just made with a starter (npm create vite, create-react-app, ng new)
+- a Flask or FastAPI file that only defines its app: it's served (flask run, uvicorn), since
+  `python app.py` would end at once
 - a .env file that nothing loaded
 - a busy port, if your code reads PORT: it runs on a free one for that run
 - the wrong Python, missing linker flags, C or Go files left out of the build
@@ -64,7 +67,10 @@ logins refused (Prisma P1000 too); MongoDB addresses in the wrong form; failed
 mongodb+srv:// lookups; MySQL 8's login method; a DNS server that didn't answer
 (EAI_AGAIN); require() of an ES-module-only package; NAME=value in a Windows npm
 script; PowerShell's script policy; a missing @types package; container scripts
-with Windows line endings. A command the program itself suggests (like
+with Windows line endings; a PostgreSQL role that doesn't exist, no server on
+its local socket, or an extension like pgvector it doesn't have; `docker compose`
+with no compose file here; a container name already taken; an image with no
+build for this machine. A command the program itself suggests (like
 `docker compose up -d`) is shown as its own advice.
 
 When no rule knows an error, it shows the first line that reads as an error, your

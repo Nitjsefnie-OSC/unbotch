@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/pritam-ago/unbotch/internal/checks"
+	"github.com/pritam-ago/unbotch/internal/plan"
 	"github.com/pritam-ago/unbotch/internal/rules"
 )
 
@@ -50,6 +51,9 @@ func fileTarget(t *rules.Target, args []string) bool {
 	switch t.Lang {
 	case "python":
 		t.Cmd = append([]string{checks.Python(), f}, rest...)
+		if srv := pyServer(f); srv != nil && len(rest) == 0 {
+			t.Cmd = append([]string{checks.Python()}, srv...)
+		}
 	case "node":
 		t.Cmd = append([]string{"node", f}, rest...)
 	case "go":
@@ -139,6 +143,11 @@ func detectProject(t *rules.Target) error {
 		} else if !win && checks.Exists("gradlew") {
 			g = "./gradlew"
 		}
+		b, _ := os.ReadFile("build.gradle")
+		k, _ := os.ReadFile("build.gradle.kts")
+		if strings.Contains(string(b)+string(k), "org.springframework.boot") {
+			return set("java", g, "bootRun") // Spring Boot's plugin has no run task
+		}
 		return set("java", g, "run")
 	}
 	for _, f := range []string{"main.py", "app.py", "run.py", "index.js", "server.js", "app.js", "main.go", "Main.java", "main.c", "main.cpp"} {
@@ -147,7 +156,76 @@ func detectProject(t *rules.Target) error {
 			return nil
 		}
 	}
+	if f := loneFile(); f != "" { // hello.py, script.js: a beginner's one-file program
+		fileTarget(t, []string{f})
+		return nil
+	}
+	if msg := nothingHere(); msg != "" {
+		return errors.New(msg)
+	}
 	return ErrNothingToRun
+}
+
+// pyServer is how to serve a Flask or FastAPI file that only defines its app: run with python,
+// it would exit at once, having started nothing. Nil when the file starts itself (__main__).
+func pyServer(f string) []string {
+	b, err := os.ReadFile(f)
+	src := string(b)
+	if err != nil || strings.Contains(src, "__main__") {
+		return nil
+	}
+	mod := strings.ReplaceAll(strings.TrimSuffix(filepath.ToSlash(filepath.Clean(f)), ".py"), "/", ".")
+	if m := checks.Find(`(?m)^(\w+)\s*=\s*(?:fastapi\.)?FastAPI\(`, src); m != nil {
+		return []string{"-m", "uvicorn", mod + ":" + m[1], "--reload"}
+	}
+	if m := checks.Find(`(?m)^(\w+)\s*=\s*(?:flask\.)?Flask\(`, src); m != nil {
+		if m[1] != "app" {
+			mod += ":" + m[1]
+		}
+		return []string{"-m", "flask", "--app", mod, "run"}
+	}
+	return nil
+}
+
+// loneFile is the only program file in the folder, if there's exactly one.
+func loneFile() string {
+	var found []string
+	page := checks.Exists("index.html") // its scripts are for the browser
+	for _, n := range checks.FileNames(".") {
+		if l := checks.LangOfExt(n); l == "python" || (l == "node" && !page) || l == "go" || l == "java" || l == "c" || l == "rust" {
+			if !strings.HasPrefix(n, "test_") && !strings.Contains(n, ".test.") && !strings.Contains(n, ".config.") && n != "setup.py" && n != "conftest.py" {
+				found = append(found, n)
+			}
+		}
+	}
+	if len(found) == 1 {
+		return found[0]
+	}
+	return ""
+}
+
+// nothingHere says why there's nothing to run, and where to go instead: a web page that only
+// needs a browser, or a project one folder down (run from the wrong folder). "" when it can't say.
+func nothingHere() string {
+	if checks.Exists("index.html") {
+		return "this folder is a web page (index.html), and there's nothing to start: open index.html in your browser.\n" +
+			"If the page loads other files with fetch() or uses JavaScript modules, the browser needs it served instead:\n" +
+			"  " + checks.Python() + " -m http.server 8000   then open http://localhost:8000"
+	}
+	var here []string
+	for _, p := range plan.ScanProject(".").Parts {
+		if p.Folder != "." && p.Run != "" {
+			here = append(here, p.Folder)
+		}
+	}
+	switch {
+	case len(here) == 1:
+		return fmt.Sprintf("there's nothing to run in this folder itself, but %s/ has a project. Run it from there:\n  cd %s\n  unbotch", here[0], filepath.FromSlash(here[0]))
+	case len(here) > 1:
+		return fmt.Sprintf("there's nothing to run in this folder itself, but %d folders inside have projects (%s).\n"+
+			"unbotch up starts them all, in order; or cd into one and run unbotch there", len(here), strings.Join(here, ", "))
+	}
+	return ""
 }
 
 // ErrNothingToRun: the folder has nothing unbotch knows how to run. A bare unbotch there

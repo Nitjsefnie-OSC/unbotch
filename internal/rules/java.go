@@ -24,6 +24,30 @@ var javaImport = map[string]string{"List": "java.util.List", "ArrayList": "java.
 	"Files": "java.nio.file.Files", "Path": "java.nio.file.Path", "Collectors": "java.util.stream.Collectors", "LocalDate": "java.time.LocalDate"}
 
 func javaRules(t *Target, r *Result) *checks.Diagnosis {
+	// Spring Initializr's build.gradle asks for one Java release (a "toolchain"), and Gradle
+	// won't use another one, even a newer one, unless it may download the one asked for.
+	if m := checks.Find(`Cannot find a Java installation on your machine \([^)]*\) matching: \{languageVersion=(\d+)`, r.Out); m != nil {
+		d := &checks.Diagnosis{Cause: fmt.Sprintf("the build asks for Java %s, and Gradle can't find a Java %s on this machine", m[1], m[1])}
+		if have := javaMajor(t, javaOnPath(t)); have > 0 {
+			d.Check("the java on your PATH is Java %d. Gradle uses only the release build.gradle names (its toolchain)", have)
+		}
+		d.Advise("install Java %s (a JDK, from adoptium.net or your package manager), then run again", m[1])
+		d.Advise("or let Gradle download it: add to settings.gradle  plugins { id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0' }")
+		return d
+	}
+	if m := checks.Find(`Task '([\w:-]+)' not found in (?:root )?project '([^']*)'`, r.Out); m != nil {
+		d := &checks.Diagnosis{Cause: fmt.Sprintf("Gradle has no task called %q in this project", m[1])}
+		b, _ := os.ReadFile("build.gradle")
+		k, _ := os.ReadFile("build.gradle.kts")
+		if n := len(t.Cmd) - 1; m[1] == "run" && n > 0 && t.Cmd[n] == "run" && strings.Contains(string(b)+string(k), "org.springframework.boot") {
+			d.Check("this is a Spring Boot project: its Gradle plugin starts the app with the task bootRun")
+			d.Fixes = []checks.Fix{{Desc: "run the bootRun task instead", Safe: true, Keep: "start it with: " + t.Cmd[0] + " bootRun",
+				Apply: func() error { t.Cmd[n] = "bootRun"; return nil }}}
+			return d
+		}
+		d.Advise("list the tasks this project has: %s tasks", t.Cmd[0])
+		return d
+	}
 	if m := checks.Find(`class file version (\d+)[\s\S]*?up to (\d+)`, r.Out); m != nil {
 		return &checks.Diagnosis{Cause: fmt.Sprintf("this was built for Java %d, but you're running Java %d", checks.Atoi(m[1])-44, checks.Atoi(m[2])-44),
 			Advice: []string{fmt.Sprintf("install Java %d or newer, or rebuild it with your version", checks.Atoi(m[1])-44)}}

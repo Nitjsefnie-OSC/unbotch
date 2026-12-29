@@ -61,6 +61,10 @@ func nodeRules(t *Target, r *Result) *checks.Diagnosis {
 		if p.Dependencies[pkg] != "" || p.DevDependencies[pkg] != "" {
 			d.Check("%s is in package.json but isn't installed", pkg)
 			d.Fixes = []checks.Fix{install}
+		} else if typo := checks.Closest(pkg, append(checks.SortedKeys(p.Dependencies), checks.SortedKeys(p.DevDependencies)...)); typo != "" {
+			// package.json has a near name: adding the right one would fail on the wrong one first.
+			d.Check("package.json lists %q, which looks like a typo for %s", typo, pkg)
+			d.Advise("fix the name in package.json (%q to %q), then run %s install", typo, pkg, checks.NpmTool())
 		} else {
 			d.Check("%s isn't in package.json", pkg)
 			d.Fixes = []checks.Fix{{Desc: checks.NpmTool() + " add " + pkg, Apply: func() error {
