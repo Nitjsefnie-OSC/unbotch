@@ -145,6 +145,23 @@ own process.
 | Set A, after its 17 fixes (re-judged quickly) | seen | about 12 of 20 |
 | Set B, scanned once, no fixes after | **unseen** | **6 of 10** (4 of 10 if creating .env counted as setup) |
 
+## Unseen set C: larger projects, chosen before scanning
+
+Picked and committed on 2026-12-29, after the fixes for 0.9 and before any of them was cloned
+or scanned. Sets A and B were mostly small apps and starters; these are larger programs people
+host themselves. Scanned once with the code at commit bf7a048, judged by the same rules.
+
+1. outline/outline
+2. linkwarden/linkwarden
+3. ether/etherpad-lite
+4. requarks/wiki
+5. miniflux/v2
+6. knadh/listmonk
+7. searxng/searxng
+8. netbox-community/netbox
+9. dani-garcia/vaultwarden
+10. halo-dev/halo
+
 ## Seen set: the projects the first fixes were made for
 
 20 public projects, cloned with `git clone --depth 1` into a temporary folder outside this
