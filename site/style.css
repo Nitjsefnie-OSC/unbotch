@@ -225,8 +225,10 @@ main > .err:last-child { padding-bottom: 76px; }
 
 /* The coverage strip, where Bun shows its users */
 .strip { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
-.strip .w { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 40px; padding-top: 18px; padding-bottom: 18px; font-size: 16px; font-weight: 600; }
-.strip i { font-style: normal; color: var(--rule); margin: 0 4px; }
+.strip .w { display: grid; grid-template-columns: max-content 1fr; gap: 14px 32px; align-items: baseline; padding-top: 22px; padding-bottom: 22px; font-size: 16px; font-weight: 600; }
+.strip .lab { margin: 0; }
+.strip ul { display: flex; flex-wrap: wrap; gap: 6px 26px; list-style: none; margin: 0; padding: 0; }
+.strip li { margin: 0; white-space: nowrap; }
 .lab { font: 400 12.5px/1.5 var(--mono); color: var(--soft); text-transform: uppercase; letter-spacing: .06em; margin-right: 12px; }
 
 /* Command rows: what it does on the left, its real output on the right */
@@ -260,7 +262,9 @@ main > .err:last-child { padding-bottom: 76px; }
   .panel { padding: 20px 18px 16px; }
   .chart th { width: auto; }
   .chart td:nth-child(2) { width: 34%; }
-  .strip .w { font-size: 15px; }
+  .strip .w { grid-template-columns: 1fr; gap: 6px; font-size: 15px; }
+  .strip ul + .lab { margin-top: 12px; }
+  .strip ul { gap: 4px 20px; }
 }
 .hero h1 span { text-wrap: balance; }
 .tt { margin: 0; }
@@ -435,8 +439,6 @@ body > .w, body > main, body > footer { width: 100%; }
 .nx { font: 12px var(--mono); color: var(--brick); margin-left: 6px; white-space: nowrap; }
 @media (max-width: 980px) { .pair { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) { .card .row-l { padding: 24px 20px; } .card .term { padding: 0 20px; } }
-.nxs { font-weight: 400; color: var(--soft); margin-left: 10px; }
-.nxs .lab { color: var(--brick); margin-right: 8px; }
 @media (min-width: 981px) {
   .pair { grid-template-rows: auto auto; row-gap: 0; }
   .card { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
@@ -446,4 +448,3 @@ body > .w, body > main, body > footer { width: 100%; }
 .panel .sub { font-size: 14px; font-weight: 600; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--ink); }
 .panel .sub + .chart { margin-top: 4px; }
 .chart .bar.seen i { background: var(--soft); }
-.nxs .lab { white-space: nowrap; }
