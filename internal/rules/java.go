@@ -114,9 +114,12 @@ func javaMore(t *Target, r *Result) *checks.Diagnosis {
 // compiler a build tool selected (e.g. through a toolchain).
 func javaRelease(t *Target, want int) *checks.Diagnosis {
 	d := &checks.Diagnosis{Cause: fmt.Sprintf("the build asks for Java %d, but its compiler doesn't support that release", want)}
+	newer, sameOrOlder := false, false
 	report := func(label, command string) {
 		if got := javaMajor(t, command); got > 0 {
-			relation := fmt.Sprintf("meets Java %d", want)
+			newer = newer || got > want
+			sameOrOlder = sameOrOlder || got <= want
+			relation := fmt.Sprintf("Java %d or newer", want)
 			if got < want {
 				relation = fmt.Sprintf("older than Java %d", want)
 			}
@@ -141,7 +144,21 @@ func javaRelease(t *Target, want int) *checks.Diagnosis {
 	}
 	report("java on PATH", javaOnPath(t))
 
-	d.Advise("check the JDK the build actually uses (mvn -version or Maven/Gradle toolchain settings); use JDK %d or newer and point JAVA_HOME at it, or lower the release in pom.xml or build.gradle", want)
+	// A newer runtime is not necessarily a compatible compiler: newer JDKs
+	// can drop old releases, and build toolchains may select a different JDK.
+	direct := len(t.Cmd) > 0 && checks.ToolName(t.Cmd[0]) == "javac"
+	if direct {
+		d.Advise("check javac -version for the compiler on PATH (or the explicit compiler path)")
+	} else {
+		d.Advise("check the JDK the build actually uses (mvn -version or Maven/Gradle toolchain settings)")
+	}
+	if newer && !sameOrOlder {
+		d.Advise("a newer JDK may have dropped support for Java %d; raise --release (or the configured source/target release), or use an older JDK that still supports Java %d", want, want)
+	} else if direct {
+		d.Advise("if it's older, use a JDK %d or newer that supports the requested release and put its bin directory on PATH, or lower the release", want)
+	} else {
+		d.Advise("if it's older, use JDK %d or newer that supports the requested release and point JAVA_HOME at it, or lower the release in pom.xml or build.gradle", want)
+	}
 	return d
 }
 

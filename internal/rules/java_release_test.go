@@ -74,7 +74,7 @@ func main() {
 		}}
 		d := Diagnose(target, &Result{Exit: 1, Out: mavenReleaseError})
 		all := d.Cause + "\n" + strings.Join(d.Checks, "\n") + "\n" + strings.Join(d.Advice, "\n")
-		for _, want := range []string{"the build asks for Java 25", "JAVA_HOME: Java 8", "older than Java 25", "java on PATH: Java 27", "meets Java 25", "compiler"} {
+		for _, want := range []string{"the build asks for Java 25", "JAVA_HOME: Java 8", "older than Java 25", "java on PATH: Java 27", "Java 25 or newer", "compiler"} {
 			if !strings.Contains(all, want) {
 				t.Errorf("want %q in:\n%s", want, all)
 			}
@@ -87,13 +87,38 @@ func main() {
 	t.Run("newer candidate does not prove the compiler is old", func(t *testing.T) {
 		d := Diagnose(&Target{Lang: "java", Cmd: []string{"mvn", "compile"}, Env: []string{"PATH=" + path27}}, &Result{Exit: 1, Out: mavenReleaseError})
 		all := d.Cause + "\n" + strings.Join(d.Checks, "\n") + "\n" + strings.Join(d.Advice, "\n")
-		for _, want := range []string{"JAVA_HOME: Java 25", "meets Java 25", "java on PATH: Java 27", "toolchain"} {
+		for _, want := range []string{"JAVA_HOME: Java 25", "Java 25 or newer", "java on PATH: Java 27", "toolchain"} {
 			if !strings.Contains(all, want) {
 				t.Errorf("want %q in:\n%s", want, all)
 			}
 		}
+		if !strings.Contains(all, "if it's older") || !strings.Contains(all, "use JDK 25 or newer") {
+			t.Errorf("missing conditional toolchain advice:\n%s", all)
+		}
 		if strings.Contains(all, "JDK doing the build is older") {
 			t.Errorf("diagnosis claims the selected compiler was known:\n%s", all)
+		}
+	})
+
+	t.Run("all visible JDKs are newer than the requested release", func(t *testing.T) {
+		// Actual output from Temurin javac 25.0.5.1: javac --release 7 Main.java.
+		out := "error: release version 7 not supported\nUsage: javac <options> <source files>\nuse --help for a list of possible options\n"
+		d := Diagnose(&Target{Lang: "java", Cmd: []string{"javac", "--release", "7", "Main.java"}, Env: []string{
+			"JAVA_HOME=" + newHome, "PATH=" + path27,
+		}}, &Result{Exit: 2, Out: out})
+		all := d.Cause + "\n" + strings.Join(d.Checks, "\n") + "\n" + strings.Join(d.Advice, "\n")
+		for _, want := range []string{"the build asks for Java 7", "JAVA_HOME: Java 25", "java on PATH: Java 27", "Java 7 or newer", "may have dropped", "raise --release", "older JDK", "javac -version", "PATH"} {
+			if !strings.Contains(all, want) {
+				t.Errorf("want %q in:\n%s", want, all)
+			}
+		}
+		for _, unwanted := range []string{"meets Java", "lower the release", "use JDK 7 or newer", "pom.xml", "toolchain"} {
+			if strings.Contains(all, unwanted) {
+				t.Errorf("unwanted %q in:\n%s", unwanted, all)
+			}
+		}
+		if len(d.Fixes) != 0 {
+			t.Fatalf("release rule must explain only, got %+v", d.Fixes)
 		}
 	})
 
