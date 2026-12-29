@@ -214,7 +214,7 @@ func breakCases(t *testing.T) []breakCase {
 		{n: 104, real: true, want: []string{"held by another program", "in use"},
 			files: map[string]string{"package.json": `{"name":"hello","version":"1.0.0","main":"index.js"}`,
 				"index.js": "const port = " + p7 + "\nconst s = require('http').createServer()\ns.on('error', () => {})\ns.listen(port, () => {})\nconsole.log(`Example app listening on port ${port}`)\n"},
-			setup: func(t *testing.T, dir string) { holdWith(t, p7) }},
+			setup: func(t *testing.T, dir string) { holdAll(t, p7) }},
 	}
 }
 
@@ -231,6 +231,16 @@ func refusedApp(prefix, port string) string {
 // holdWith listens on port in this test process, as another program would.
 func holdWith(t *testing.T, port string) {
 	l, err := net.Listen("tcp", "127.0.0.1:"+port)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { l.Close() })
+}
+
+// holdAll listens on port on every address, as a server started with no host does. On Windows,
+// a program can still take [::]:port while another holds only 127.0.0.1:port.
+func holdAll(t *testing.T, port string) {
+	l, err := net.Listen("tcp", ":"+port)
 	if err != nil {
 		t.Fatal(err)
 	}
