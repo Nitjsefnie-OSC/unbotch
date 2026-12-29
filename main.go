@@ -16,6 +16,7 @@ import (
 	"github.com/pritam-ago/unbotch/internal/learn"
 	"github.com/pritam-ago/unbotch/internal/plan"
 	"github.com/pritam-ago/unbotch/internal/run"
+	"github.com/pritam-ago/unbotch/internal/services"
 	"github.com/pritam-ago/unbotch/internal/term"
 	"github.com/pritam-ago/unbotch/internal/up"
 )
@@ -33,6 +34,7 @@ const usage = `unbotch - run it, find out why it failed, fix the setup, run it a
                               Docker and busy ports (--json for scripts)
   unbotch explain "error..."  say what an error means, with no program to run;
                               or pipe a log in: npm start 2>&1 | unbotch explain
+  unbotch services            list the containers unbotch up made; logs, stop, start
   unbotch plan [folder]       show how to run this project, worked out from its files
   unbotch init [folder]       write that as RUN.md (never over an existing one)
   unbotch report app.py       run it once, fix nothing, and write unbotch-report.md
@@ -107,6 +109,9 @@ func main() {
 	}
 	if len(args) > 0 && args[0] == "explain" {
 		os.Exit(explain.Command(args[1:]))
+	}
+	if len(args) > 0 && args[0] == "services" {
+		os.Exit(services.ServicesCommand(args[1:]))
 	}
 	if len(args) > 0 && args[0] == "up" {
 		os.Exit(up.UpCommand(args[1:], o))
