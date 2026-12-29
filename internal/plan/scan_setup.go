@@ -71,7 +71,7 @@ var (
 	// A command: a program name and arguments, not a folder tree or prose.
 	commandLike = regexp.MustCompile(`^[\w./-]+(?:\s+[^\s│├└─]+)*$`)
 	// Never offered as setup: containers, and commands that undo, wipe or create migrations.
-	notSetup = regexp.MustCompile(`(?i)docker|compose|kubectl|makemigrations|\b(?:down|reset|drop|rollback|destroy|fresh|new|remove|delete|undo)\b`)
+	notSetup = regexp.MustCompile(`(?i)docker|compose|kubectl|makemigrations|create-migration|make:migration|migration:(?:create|generate)|\benv[= ]test\b|\b(?:down|reset|drop|rollback|destroy|fresh|new|remove|delete|undo)\b`)
 )
 
 // placeholder marks a command shown as an example, not a step: [email], {name}, YOUR_KEY, ...,
@@ -131,6 +131,7 @@ func sameSetup(have []string, cmd string) bool {
 	norm := func(c string) string {
 		c = regexp.MustCompile(`^(?:uv run|poetry run|pipenv run)\s+`).ReplaceAllString(c, "")
 		c = regexp.MustCompile(`^python[\d.]*\s+`).ReplaceAllString(c, "")
+		c = regexp.MustCompile(`^(npm|yarn|pnpm|bun) run\s+`).ReplaceAllString(c, "$1 ")
 		return strings.TrimPrefix(c, "./")
 	}
 	for _, h := range have {

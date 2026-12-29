@@ -136,7 +136,7 @@ Still wrong most often: ports taken from test configs (playwright), helper progr
 dev tools, workers) told apart from the main one, and background workers that need their
 own process.
 
-### All three scores
+### All the scores
 
 | Set | Seen or unseen | Fully right |
 |-----|----------------|-------------|
@@ -144,6 +144,7 @@ own process.
 | Set A, before any fix for it | **unseen** | **7 of 20** |
 | Set A, after its 17 fixes (re-judged quickly) | seen | about 12 of 20 |
 | Set B, scanned once, no fixes after | **unseen** | **6 of 10** (4 of 10 if creating .env counted as setup) |
+| Set C, larger projects, scanned once | **unseen** | **1 of 10** |
 
 ## Unseen set C: larger projects, chosen before scanning
 
@@ -161,6 +162,27 @@ host themselves. Scanned once with the code at commit bf7a048, judged by the sam
 8. netbox-community/netbox
 9. dani-garcia/vaultwarden
 10. halo-dev/halo
+
+### Set C result: 1 of 10 fully right (unseen, scanned once)
+
+**1 fully right, 8 partly right, 1 wrong.** Larger projects are much harder than sets A and B:
+their ports, drivers and helper packages sit further from where a scan looks first.
+
+| # | Project (commit) | Verdict | What was wrong |
+|---|------------------|---------|----------------|
+| 1 | outline (797cab9) | partly | migration listed four times, once for tests and once to make a new one |
+| 2 | linkwarden (3bfe4e5) | partly | PostgreSQL missing (its schema is in another package); the Prisma package listed as a part |
+| 3 | etherpad (847f800) | right | `pnpm run dev` on 9001, no database needed |
+| 4 | wiki (67b8d24) | partly | backend's port missing; an address shown in a help text taken as a remote database |
+| 5 | miniflux (39078c5) | partly | port 8080 missing |
+| 6 | listmonk (f1ab9b3) | partly | the database's port taken as the app's, which also hid that it needs PostgreSQL |
+| 7 | searxng (66aa12c) | partly | port 5000 (its settings say 8888); search engines it can query listed as needs |
+| 8 | netbox (f0c1444) | partly | no install step (requirements.txt is a folder up); Redis missing |
+| 9 | vaultwarden (967a1c7) | wrong | `cargo run` stops: build.rs asks for `--features sqlite`; port missing |
+| 10 | halo (8ce189d) | partly | port 8080 (it's 8090); eight libraries listed as parts |
+
+General fixes followed for every row except parts of wiki's, so set C now counts as seen.
+Each has a small test in internal/plan/realplans_test.go. The next score needs new projects.
 
 ## Seen set: the projects the first fixes were made for
 

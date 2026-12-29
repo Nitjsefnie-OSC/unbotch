@@ -25,7 +25,7 @@ func readReqs(path string, depth int) string {
 
 var pyServices = []struct{ pkg, svc string }{{"psycopg", "postgres"}, {"asyncpg", "postgres"}, {"mysqlclient", "mysql"},
 	{"pymysql", "mysql"}, {"mysql-connector", "mysql"}, {"pymongo", "mongodb"}, {"motor", "mongodb"}, {"mongoengine", "mongodb"},
-	{"redis", "redis"}, {"pika", "rabbitmq"}, {"aio-pika", "rabbitmq"}, {"kafka-python", "kafka"}, {"confluent-kafka", "kafka"},
+	{"redis", "redis"}, {"django-rq", "redis"}, {"pika", "rabbitmq"}, {"aio-pika", "rabbitmq"}, {"kafka-python", "kafka"}, {"confluent-kafka", "kafka"},
 	{"nats-py", "nats"}, {"elasticsearch", "elasticsearch"}, {"meilisearch", "meilisearch"}, {"pymemcache", "memcached"}}
 
 func scanPython(root, dir string) ([]*Part, bool) {
@@ -42,6 +42,11 @@ func scanPython(root, dir string) ([]*Part, bool) {
 	}
 	deps += strings.ToLower(regexp.MustCompile(`(?m)#.*$`).ReplaceAllString(readReqs(filepath.Join(root, dir, reqs), 3), "")) // "# via redis" isn't a package
 	django := ExistsIn(root, dir, "manage.py")
+	above := "" // manage.py in a folder of its own, with requirements.txt beside that folder
+	if up := filepath.ToSlash(filepath.Dir(dir)); deps == "" && django && dir != "." && ExistsIn(root, up, "requirements.txt") {
+		above = "../requirements.txt"
+		deps = strings.ToLower(regexp.MustCompile(`(?m)#.*$`).ReplaceAllString(readReqs(filepath.Join(root, up, "requirements.txt"), 3), ""))
+	}
 	if deps == "" && !django {
 		return nil, false
 	}
@@ -61,6 +66,10 @@ func scanPython(root, dir string) ([]*Part, bool) {
 		p.Install = cmd
 		p.guess("install", i.file)
 		break
+	}
+	if p.Install == "" && above != "" {
+		p.Install = "pip install -r " + above
+		p.guess("install", filepath.ToSlash(filepath.Join(dir, above)))
 	}
 	if p.Install == "" && ExistsIn(root, dir, "pyproject.toml") {
 		p.Install = "pip install -e ."
@@ -183,6 +192,11 @@ func scanPython(root, dir string) ([]*Part, bool) {
 	if n, why := envPort(root, dir); n > 0 {
 		p.Port = n
 		p.guess("port", why)
+	} else if strings.HasPrefix(p.Run, "python ") && !django && strings.HasSuffix(p.Why["port"], "'s default") {
+		if n, why := configFilePort(root, filepath.ToSlash(filepath.Dir(filepath.Join(dir, strings.Fields(p.Run)[1]))), true); n > 0 {
+			p.Port = n // it starts its own server, with its own settings
+			p.guess("port", why)
+		}
 	}
 	inProjectEnv(p)
 	return []*Part{p}, false

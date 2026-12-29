@@ -7,7 +7,7 @@ import (
 	"github.com/pritam-ago/unbotch/internal/testkit"
 )
 
-// Wrong plans found on 24 public projects (docs/scores/scan-scores.md), each as a small made-up one.
+// Wrong plans found on public projects (docs/scores/scan-scores.md), each as a small made-up one.
 // want is a line of the printed plan, spaces squeezed; not is text it must not have.
 var realPlans = []struct {
 	name      string
@@ -90,6 +90,47 @@ var realPlans = []struct {
 		"Cargo.toml": "[package]\nname='m'\n", "src/main.rs": "fn main() {}\n",
 		"src/args.rs": "struct A {\n    #[arg(default_value = \"9\")]\n    pub depth: u16,\n\n    #[arg(\n        long = \"port\",\n        default_value = \"8080\"\n    )]\n    pub port: u16,\n}\n"},
 		[]string{"port 8080 from src/args.rs:7"}, nil},
+	{"Rust: Rocket's port, and the feature build.rs asks for", map[string]string{
+		"Cargo.toml": "[package]\nname='v'\n[dependencies]\nrocket = \"0.5\"\n", "src/main.rs": "fn main() {}\n",
+		"build.rs": "compile_error!(\"To build with previous defaults do: cargo build --features sqlite\");\n"},
+		[]string{"run cargo run --features sqlite", "build cargo build --features sqlite", "port 8000 from Rocket's default"}, nil},
+	{"Gradle libraries aren't programs", map[string]string{
+		"gradlew": "", "api/build.gradle": "plugins {\n    id 'java-library'\n}\ndependencies { api 'org.springframework.boot:spring-boot-starter' }\n",
+		"platform/application/build.gradle":               "plugins {\n    id 'java-platform'\n    alias(libs.plugins.spring.boot) apply false\n}\n",
+		"application/build.gradle":                        "plugins {\n    id 'java'\n    alias(libs.plugins.spring.boot)\n}\ndependencies { implementation 'org.springframework.boot:spring-boot' }\n",
+		"application/src/main/resources/application.yaml": "server:\n  port: 8090\n"},
+		[]string{"run ../gradlew bootRun", "port 8090 from application.yaml"}, []string{"folder api", "folder platform/application"}},
+	{"Gradle's application plugin", map[string]string{"build.gradle": "plugins {\n    id 'application'\n}\n"}, []string{"run gradle run"}, nil},
+	{"the port in the config file's own section, not the database's", map[string]string{
+		"go.mod": "module x.com/l\n\ngo 1.24\n\nrequire github.com/lib/pq v1.12.3\n", "cmd/main.go": "package main\n\nimport _ \"github.com/lib/pq\"\n\nfunc main() {}\n",
+		"dev/config.toml": "[db]\nport = 5432\n", "config.toml.sample": "[app]\naddress = \"localhost:9000\"\n\n[db]\nport = 5432\n"},
+		[]string{"port 9000 from config.toml.sample:2", "needs postgres"}, nil},
+	{"an address kept as a default in a Go config package", map[string]string{
+		"go.mod": "module x.com/m\n\ngo 1.24\n", "main.go": "package main\n\nfunc main() {}\n", "internal/config/options.go": "package config\n\nvar listen = []string{\"127.0.0.1:8080\"}\n"},
+		[]string{"port 8080 from internal/config/options.go:3"}, nil},
+	{"a workspace's Prisma package: its database, and not a part", map[string]string{
+		"package.json": `{"name":"w","workspaces":["apps/*","packages/*"]}`, "yarn.lock": "",
+		"apps/web/package.json":         `{"name":"@w/web","scripts":{"dev":"next dev"},"dependencies":{"next":"16","@w/db":"*"}}`,
+		"apps/phone/package.json":       `{"name":"@w/phone","scripts":{"start":"expo start"},"dependencies":{"expo":"54","@w/db":"*"}}`,
+		"packages/db/package.json":      `{"name":"@w/db","scripts":{"dev":"prisma migrate dev"}}`,
+		"packages/db/schema.prisma":     "datasource db {\n  provider = \"postgresql\"\n}\n",
+		"packages/button/package.json":  `{"name":"@w/button","scripts":{"dev":"vite build --watch"}}`,
+		"packages/builder/package.json": `{"name":"@w/builder","scripts":{"dev":"tsc --watch","start":"node dist/a.js"}}`},
+		[]string{"needs postgres from packages/db/schema.prisma\n\nbuilder", "run yarn run start", "Libraries, nothing to run: ., packages/button, packages/db"}, []string{"folder packages/db", "folder packages/button"}},
+	{"manage.py in a folder, requirements.txt above it", map[string]string{
+		"requirements.txt": "django\ndjango-rq\npsycopg\n", "site/manage.py": ""},
+		[]string{"install pip install -r ../requirements.txt", "needs postgres, redis"}, nil},
+	{"the services a program has engines for aren't needs, and its settings have the port", map[string]string{
+		"requirements.txt": "flask\n", "searx/webapp.py": "from flask import Flask\napp = Flask(__name__)\nif __name__ == '__main__':\n    app.run()\n",
+		"searx/settings.yml": "general:\n  debug: false\nserver:\n  port: 8888\nredis:\n  port: 6379\n", "searx/engines/elasticsearch.py": "base_url = 'http://localhost:9200'\n"},
+		[]string{"port 8888 from searx/settings.yml:4"}, []string{"needs"}},
+	{"README steps: written two ways, for tests, or for making migrations", map[string]string{
+		"package.json": `{"name":"o","scripts":{"dev":"node a.js","db:migrate":"sequelize db:migrate","db:create-migration":"sequelize migration:create"}}`, "yarn.lock": "",
+		"README.md": "```\nyarn db:create-migration --name my-migration\nyarn db:migrate\nyarn db:migrate --env test\n```\n"},
+		[]string{"setup yarn run db:migrate"}, []string{"yarn db:"}},
+	{"an address that only shows the form isn't a server", map[string]string{
+		"package.json": `{"name":"i","scripts":{"start":"node a.js"},"dependencies":{"pg":"8"}}`, "a.js": "const help = 'postgresql://user:password@host:5432/app';\nconst max = port || 65535;\n"},
+		[]string{"needs postgres"}, []string{"remote", "65535"}},
 	{"a database's port in a script isn't the program's", map[string]string{
 		"package.json": `{"name":"d","scripts":{"dev":"node a.js"}}`, "scripts/check.ts": "const port = url.port || \"5432\";\n"},
 		nil, []string{"port 5432"}},

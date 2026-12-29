@@ -110,6 +110,21 @@ func ExistsIn(root, dir, name string) bool {
 // GrepIn finds re in the files of dir with one of exts, up to depth folders down.
 // It returns the file (relative to root), line and submatches.
 func GrepIn(root, dir string, depth int, exts []string, re *regexp.Regexp) (string, int, []string) {
+	return grepWhere(root, dir, depth, exts, re, nil)
+}
+
+// grepPort is GrepIn for the port a program listens on, which re's groups hold: it passes over
+// the ports databases and brokers use, since a line with one says where that service is. 65535 is the highest port, so it's a limit.
+func grepPort(root, dir string, depth int, exts []string, re *regexp.Regexp) (string, int, []string) {
+	return grepWhere(root, dir, depth, exts, re, func(m []string) bool { return !servicePort(strings.Join(m[1:], "")) })
+}
+
+// servicePort: port = "5432" is where a database is, not where this program listens.
+func servicePort(port string) bool {
+	return checks.Contains([]string{"5432", "3306", "27017", "6379", "5672", "9092", "9200", "11211", "4222", "7700", "1025", "2525", "65535"}, port)
+}
+
+func grepWhere(root, dir string, depth int, exts []string, re *regexp.Regexp, ok func([]string) bool) (string, int, []string) {
 	var file string
 	var line int
 	var sub []string
@@ -133,7 +148,7 @@ func GrepIn(root, dir string, depth int, exts []string, re *regexp.Regexp) (stri
 		}
 		b, _ := os.ReadFile(p)
 		for i, l := range strings.Split(string(b), "\n") {
-			if m := re.FindStringSubmatch(l); m != nil {
+			if m := re.FindStringSubmatch(l); m != nil && (ok == nil || ok(m)) {
 				r, _ := filepath.Rel(root, p)
 				file, line, sub = filepath.ToSlash(r), i+1, m
 				return filepath.SkipAll

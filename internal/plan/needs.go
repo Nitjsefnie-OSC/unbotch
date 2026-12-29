@@ -142,6 +142,9 @@ func addressesIn(s, keyHint string) []Need {
 	for _, m := range urlAddr.FindAllStringSubmatch(s, -1) {
 		scheme, host := strings.ToLower(m[1]), m[2]
 		port, _ := strconv.Atoi(m[3])
+		if placeholderHost.MatchString(host) {
+			continue
+		}
 		svc := serviceOfScheme(scheme)
 		byPort := false
 		if svc == "" && regexp.MustCompile(`(?i)S3|MINIO|BUCKET`).MatchString(keyHint) && (scheme == "http" || scheme == "https") {
@@ -327,6 +330,12 @@ var sourceExts = []string{".js", ".mjs", ".cjs", ".ts", ".mts", ".cts", ".jsx", 
 // dockerRunner is a helper that runs the program against a container, like dockerRunMysql.ts.
 var dockerRunner = regexp.MustCompile(`(?i)^(?:test)?docker\w*\.[jt]s$`)
 
+// placeholderHost is a host written to show the form of an address: postgres://user:password@host:5432/db.
+var placeholderHost = regexp.MustCompile(`(?i)^(?:host|hostname|your[-_.]?host(?:name)?)$`)
+
+// pluginDir holds one file per outside system a program can talk to: none of them is a need.
+var pluginDir = regexp.MustCompile(`^(?:engines|plugins|connectors|integrations|adapters|providers|datasources)$`)
+
 // sourceAddresses finds service addresses written in quotes in a part's source, three folders
 // deep, outside tests and dependencies.
 func sourceAddresses(dir string, found func(file string, line int, n Need)) {
@@ -337,7 +346,7 @@ func sourceAddresses(dir string, found func(file string, line int, n Need)) {
 		}
 		rel, _ := filepath.Rel(dir, p)
 		if e.IsDir() {
-			if p != dir && (scanSkip[e.Name()] || strings.HasPrefix(e.Name(), ".") || strings.Count(filepath.ToSlash(rel), "/") >= 2 || otherProgram(dir, p)) {
+			if p != dir && (scanSkip[e.Name()] || strings.HasPrefix(e.Name(), ".") || strings.Count(filepath.ToSlash(rel), "/") >= 2 || otherProgram(dir, p) || pluginDir.MatchString(e.Name())) {
 				return filepath.SkipDir
 			}
 			return nil

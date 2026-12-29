@@ -2,6 +2,7 @@ package plan
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -158,4 +159,50 @@ func loops(parts []*Part) bool {
 		}
 	}
 	return false
+}
+
+var (
+	configName    = regexp.MustCompile(`^(?:config|settings|app|application|server)(?:[.-](?:sample|example|default|dist))?\.(?:toml|ya?ml|ini|conf)(?:\.(?:sample|example|dist))?$`)
+	configSection = regexp.MustCompile(`^(?:\[+([\w.]+)\]+|([\w-]+)\s*:)\s*(?:#.*)?$`)
+	configAddress = regexp.MustCompile(`(?i)^\s*(?:listen(?:_?addr(?:ess)?)?|address|addr|bind)\s*[:=]\s*["']?[\w.\[\]:]*:(\d{4,5})["']?\s*(?:#.*)?$`)
+	configOwnPort = regexp.MustCompile(`(?i)^\s*(?:http_?port|server_?port|listen_?port|port)\s*[:=]\s*["']?(\d{2,5})["']?\s*(?:#.*)?$`)
+)
+
+// configFilePort reads the program's own port from a config file beside it, like config.toml.sample:
+// at the top level, or in the section for the server. above looks one folder up too, as far as the
+// project's own folder.
+func configFilePort(root, dir string, above bool) (int, string) {
+	dirs := []string{dir}
+	if above && dir != "." {
+		dirs = append(dirs, filepath.ToSlash(filepath.Dir(dir)))
+	}
+	for _, d := range dirs {
+		es, _ := os.ReadDir(filepath.Join(root, d))
+		for _, e := range es {
+			if e.IsDir() || !configName.MatchString(e.Name()) {
+				continue
+			}
+			section := ""
+			for i, l := range checks.ReadLines(filepath.Join(root, d, e.Name())) {
+				if m := configSection.FindStringSubmatch(strings.TrimRight(l, " \t\r")); m != nil {
+					section = strings.ToLower(m[1] + m[2])
+					continue
+				}
+				if l != "" && !strings.HasPrefix(l, " ") && !strings.HasPrefix(l, "\t") && strings.Contains(e.Name(), ".y") {
+					section = "" // YAML's top level again
+				}
+				if !checks.Contains([]string{"", "app", "server", "http", "web", "general", "main", "default", "listen"}, section) {
+					continue
+				}
+				m := configOwnPort.FindStringSubmatch(l)
+				if m == nil {
+					m = configAddress.FindStringSubmatch(l)
+				}
+				if m != nil && !servicePort(m[1]) {
+					return checks.Atoi(m[1]), fmt.Sprintf("%s:%d", filepath.ToSlash(filepath.Join(d, e.Name())), i+1)
+				}
+			}
+		}
+	}
+	return 0, ""
 }

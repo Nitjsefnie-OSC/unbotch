@@ -112,7 +112,8 @@ gets no build step, since the server builds as it goes; a part that runs built
 files (next start, node dist/...) keeps it.
 
 How good are the guesses? On 30 public projects it had never seen, a plan was
-fully right for 13 (7 of 20, then 6 of 10 after fixes). Check what it writes.
+fully right for 13 (7 of 20, then 6 of 10 after fixes). On 10 larger ones it was
+fully right for 1, before the fixes that followed. Check what it writes.
 [scan-scores.md](scores/scan-scores.md) has every project and what went wrong.
 
 ## up

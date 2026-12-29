@@ -37,6 +37,9 @@ func scanJava(root, dir string) ([]*Part, bool) {
 		}
 	}
 	all := pom + gradle
+	if pom == "" && regexp.MustCompile(`java-(?:library|platform)`).MatchString(gradle) && !bootPlugin(gradle) && !gradleApp.MatchString(gradle) {
+		return nil, true
+	}
 	p := &Part{Name: partName(dir, filepath.Base(root)), Folder: dir, Build: tool + build, Test: tool + " test"}
 	p.guess("build", file)
 	p.guess("test", file)
@@ -53,16 +56,19 @@ func scanJava(root, dir string) ([]*Part, bool) {
 		if m := checks.Find(`(?m)^server\.port\s*=\s*(\d+)`, readIn(root, dir, filepath.Join(res, "application.properties"))); m != nil {
 			p.Port = checks.Atoi(m[1])
 			p.guess("port", "application.properties")
-		} else if m := checks.Find(`(?m)^server:\s*\n(?:\s+.*\n)*?\s+port:\s*(\d+)`, readIn(root, dir, filepath.Join(res, "application.yml"))); m != nil {
-			p.Port = checks.Atoi(m[1])
-			p.guess("port", "application.yml")
 		}
-		for _, f := range []string{"application.properties", "application.yml"} {
+		for _, f := range []string{"application.yml", "application.yaml"} {
+			if m := checks.Find(`(?m)^server:\s*\n(?:\s+.*\n)*?\s+port:\s*(\d+)`, readIn(root, dir, filepath.Join(res, f))); m != nil {
+				p.Port = checks.Atoi(m[1])
+				p.guess("port", f)
+			}
+		}
+		for _, f := range []string{"application.properties", "application.yml", "application.yaml"} {
 			if m := checks.Find(`jdbc:(postgresql|mysql)://(?:localhost|127\.0\.0\.1)`, readIn(root, dir, filepath.Join(res, f))); m != nil {
 				p.needFrom(map[string]string{"postgresql": "postgres", "mysql": "mysql"}[m[1]], f)
 			}
 		}
-	case pom == "" && regexp.MustCompile(`\bapplication\b|mainClass`).MatchString(gradle):
+	case pom == "" && gradleApp.MatchString(gradle):
 		p.Run = tool + " run"
 		p.guess("run", "the application plugin in "+file)
 	case pom != "" && mainFile != "" && regexp.MustCompile(`<mainClass>|Main-Class`).MatchString(pom):
@@ -86,6 +92,19 @@ func scanJava(root, dir string) ([]*Part, bool) {
 		}
 	}
 	return []*Part{p}, false
+}
+
+// gradleApp is Gradle's application plugin, by name or its block.
+var gradleApp = regexp.MustCompile("(?m)['\"`]application['\"`]|^\\s*application\\s*(?:\\{|$)|mainClass")
+
+// bootPlugin says whether a build file applies Spring Boot's plugin, which gives it bootRun.
+func bootPlugin(gradle string) bool {
+	for _, l := range strings.Split(gradle, "\n") {
+		if (strings.Contains(l, "org.springframework.boot'") || strings.Contains(l, "org.springframework.boot\"") || strings.Contains(l, "plugins.spring.boot)")) && !strings.Contains(l, "apply false") {
+			return true
+		}
+	}
+	return false
 }
 
 // wrapperAbove finds mvnw or gradlew in a folder above a module: a project with modules keeps one
@@ -132,6 +151,17 @@ func scanRust(root, dir string) ([]*Part, bool) {
 				}
 			}
 		}
+	}
+	if p.Port == 0 && regexp.MustCompile(`(?m)^rocket\s*=`).MatchString(cargo) {
+		p.Port, p.role = 8000, "backend"
+		p.guess("port", "Rocket's default")
+	}
+	// A build script that stops without a feature can say which to turn on.
+	if m := checks.Find(`cargo (?:build|run) --features[ =]([\w,-]+)`, readIn(root, dir, "build.rs")); m != nil {
+		for _, c := range []*string{&p.Build, &p.Test, &p.Run} {
+			*c += " --features " + m[1]
+		}
+		p.guess("run", "Cargo.toml with a binary; build.rs asks for --features "+m[1])
 	}
 	for _, s := range []struct{ dep, svc string }{{"postgres", "postgres"}, {"mysql", "mysql"}, {"mongodb", "mongodb"}, {"redis", "redis"}} {
 		if strings.Contains(cargo, s.dep) {

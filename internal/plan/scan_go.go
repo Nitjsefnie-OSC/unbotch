@@ -180,19 +180,19 @@ func scanGo(root, dir string) ([]*Part, bool) {
 		}
 		envNeeds(root, dir, p)
 		mainDir := filepath.ToSlash(filepath.Join(dir, m))
-		if f, l, sub := GrepIn(root, mainDir, 1, []string{".go"}, goListen); f != "" {
+		if f, l, sub := grepPort(root, mainDir, 1, []string{".go"}, goListen); f != "" {
 			p.Port = checks.Atoi(sub[1])
 			p.guess("port", fmt.Sprintf("%s:%d", f, l))
-		} else if f, l, sub := GrepIn(root, mainDir, 1, []string{".go"}, goFlagPort); f != "" {
+		} else if f, l, sub := grepPort(root, mainDir, 1, []string{".go"}, goFlagPort); f != "" {
 			p.Port = checks.Atoi(sub[1] + sub[2])
 			p.guess("port", fmt.Sprintf("%s:%d, a flag's default", f, l))
-		} else if f, l, sub := GrepIn(root, mainDir, 1, []string{".go"}, goPortLit); f != "" {
+		} else if f, l, sub := grepPort(root, mainDir, 1, []string{".go"}, goPortLit); f != "" {
 			p.Port = checks.Atoi(sub[1])
 			p.guess("port", fmt.Sprintf("%s:%d", f, l))
 		} else if f, l, _ := GrepIn(root, mainDir, 1, []string{".go"}, regexp.MustCompile(`\.Run\(\s*\)`)); f != "" && strings.Contains(mod+readIn(root, mainDir, filepath.Base(f)), "gin-gonic/gin") {
 			p.Port = 8080
 			p.guess("port", fmt.Sprintf("gin's default, from %s:%d", f, l))
-		} else if f, l, sub := GrepIn(root, mainDir, 1, configExts, configPort); f != "" {
+		} else if f, l, sub := grepPort(root, mainDir, 1, configExts, configPort); f != "" {
 			p.Port = checks.Atoi(sub[1])
 			p.guess("port", fmt.Sprintf("%s:%d", f, l))
 		} else if n, why := envPort(root, dir); n > 0 {
@@ -204,11 +204,20 @@ func scanGo(root, dir string) ([]*Part, bool) {
 				if re == configPort {
 					exts = configExts
 				}
-				if f, l, sub := GrepIn(root, dir, 3, exts, re); f != "" {
+				if f, l, sub := grepPort(root, dir, 3, exts, re); f != "" {
 					p.Port = checks.Atoi(sub[1])
 					p.guess("port", fmt.Sprintf("%s:%d", f, l))
 					break
 				}
+			}
+		}
+		if p.Port == 0 && len(mains) == 1 {
+			if n, why := configFilePort(root, dir, false); n > 0 {
+				p.Port = n
+				p.guess("port", why)
+			} else if f, l, sub := grepPort(root, dir, 3, []string{".go"}, goAddrLit); f != "" {
+				p.Port = checks.Atoi(sub[1])
+				p.guess("port", fmt.Sprintf("%s:%d", f, l))
 			}
 		}
 		if p.Port > 0 {
@@ -218,6 +227,9 @@ func scanGo(root, dir string) ([]*Part, bool) {
 	}
 	return parts, false
 }
+
+// goAddrLit is an address to listen on, kept as a default: "127.0.0.1:8080", ":8080".
+var goAddrLit = regexp.MustCompile(`"(?:127\.0\.0\.1|0\.0\.0\.0|localhost)?:(\d{4,5})"`)
 
 var goGenerate = regexp.MustCompile(`(?m)^//go:generate\s+go run\s+(?:-\S+\s+)*(\.\S*)`)
 
