@@ -56,6 +56,8 @@ What changed in each release of unbotch. The format follows
 
 - A busy port reported by PHP's server is read as that port, not as part of the time before it.
 - A refused connection from Laravel or Ruby now names the address and the service.
+- Java release checks label the visible runtime as older, the requested release, or newer,
+  without implying that a newer JDK necessarily supports an old release.
 - Plans of real projects had parts, ports and needs that were wrong: `next dev --turbo` was taken
   for Turborepo, a root script was said to start parts it doesn't, code generators and helpers
   under `internal/` counted as programs, a frontend's address on port 9000 counted as S3, a
@@ -229,8 +231,6 @@ What changed in each release of unbotch. The format follows
 - Java compiler errors such as `Source option 7 is no longer supported. Use 8 or later.`
   now explain the unsupported release and recommend the minimum supported source/target
   level or a compatible older JDK, even if no Java version can be checked.
-- Java release checks label the visible runtime as older, the requested release, or newer,
-  without implying that a newer JDK necessarily supports an old release.
 
 ### Docs and website
 
