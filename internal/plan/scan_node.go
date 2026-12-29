@@ -75,6 +75,26 @@ var devServer = regexp.MustCompile(`(?:^|[\s&;|(])(?:vite(?:\s+(?:dev|serve)\b|\
 	`nodemon\b|tsx\s+watch\b|ts-node-dev\b|node\s+--watch\b|react-scripts\s+start\b|ng\s+serve\b|vue-cli-service\s+serve\b|` +
 	`webpack\s+serve\b|webpack-dev-server\b|gatsby\s+develop\b)`)
 
+// notAProgram matches a dev script that only rebuilds a library or runs a database tool.
+var notAProgram = regexp.MustCompile(`^\s*(?:(?:vite|vp|rollup|tsup|tsdown|tsc|unbuild|babel|swc|esbuild|microbundle)\b[^&|;]*(?:--watch|\s-w)\b[^&|;]*|prisma\s+(?:migrate|generate|studio|db)\b[^&|;]*)$`)
+
+// scriptServer is the framework whose dev server a script runs, when the port can only be its
+// default or a flag: these don't take it from the project's own code.
+func scriptServer(script string) (d struct {
+	name string
+	port int
+}) {
+	for _, s := range []struct {
+		re, name string
+		port     int
+	}{{`next\s+dev`, "Next.js", 3000}, {`nux[ti]\s+dev`, "Nuxt", 3000}, {`astro\s+dev`, "Astro", 4321}, {`gatsby\s+develop`, "Gatsby", 8000}} {
+		if regexp.MustCompile(`(?:^|[\s&;|])`+s.re+`\b`).MatchString(script) && !strings.Contains(script, "concurrently") {
+			d.name, d.port = s.name, s.port
+		}
+	}
+	return d
+}
+
 var nodeTalksTo = regexp.MustCompile(`(?:localhost|127\.0\.0\.1):(\d{2,5})`)
 
 func scanNode(root, dir string) ([]*Part, bool) {
@@ -101,7 +121,7 @@ func scanNode(root, dir string) ([]*Part, bool) {
 	}
 	p := &Part{Name: partName(dir, pkg.Name), Folder: dir}
 	for _, s := range []string{"dev", "start", "serve"} {
-		if pkg.Scripts[s] != "" {
+		if pkg.Scripts[s] != "" && !notAProgram.MatchString(pkg.Scripts[s]) {
 			p.Run, p.script = run(s), s
 			p.guess("run", fmt.Sprintf("package.json script %q", s))
 			break
@@ -132,7 +152,7 @@ func scanNode(root, dir string) ([]*Part, bool) {
 	}
 	for _, dep := range checks.SortedKeys(nodeServices) {
 		if pkg.has(dep) {
-			p.needFrom(nodeServices[dep], "package "+dep)
+			p.needPkg(nodeServices[dep], "package "+dep)
 		}
 	}
 	schema := filepath.Join("prisma", "schema.prisma")
@@ -141,8 +161,11 @@ func scanNode(root, dir string) ([]*Part, bool) {
 	}
 	if s := readIn(root, dir, schema); s != "" {
 		if m := checks.Find(`provider\s*=\s*"(postgresql|mysql|mongodb)"`, s); m != nil {
-			p.needFrom(map[string]string{"postgresql": "postgres", "mysql": "mysql", "mongodb": "mongodb"}[m[1]], filepath.ToSlash(schema))
+			p.needFrom(prismaServices[m[1]], filepath.ToSlash(schema))
 		}
+	}
+	if at, svc := workspaceSchema(root, dir, pkg); svc != "" {
+		p.needFrom(svc, at)
 	}
 	envNeeds(root, dir, p)
 
@@ -164,13 +187,22 @@ func scanNode(root, dir string) ([]*Part, bool) {
 	if m := checks.Find(`(?:--port[= ]|-p )(\d{2,5})\b`, pkg.Scripts[p.script]); m != nil {
 		p.Port = checks.Atoi(m[1])
 		p.guess("port", "the run script")
+	} else if n, why := vitePortFor(root, dir, pkg.Scripts[p.script]); n > 0 {
+		p.Port = n
+		p.guess("port", why)
 	} else if n, why := envPort(root, dir); n > 0 {
 		p.Port = n
 		p.guess("port", why)
-	} else if f, l, m := GrepIn(root, dir, 2, []string{".js", ".ts", ".mjs", ".cjs"},
+	} else if d := scriptServer(pkg.Scripts[p.script]); d.port > 0 {
+		p.Port = d.port
+		p.guess("port", d.name+"'s default")
+	} else if f, l, m := grepPort(root, dir, 2, []string{".js", ".ts", ".mjs", ".cjs"},
 		regexp.MustCompile(`(?:\.listen\(\s*(?:process\.env\.PORT\s*(?:\|\||\?\?)\s*)?|\b(?i:port)\b[^\n;]*?(?:\|\||\?\?|=)\s*)['"]?(\d{4,5})\b`)); f != "" {
 		p.Port = checks.Atoi(m[1])
 		p.guess("port", fmt.Sprintf("%s:%d", f, l))
+	} else if n, why := configFilePort(root, dir, p.role == "backend"); n > 0 {
+		p.Port = n
+		p.guess("port", why)
 	} else {
 		for _, d := range nodeDevPorts {
 			if pkg.has(d.dep) {
@@ -197,6 +229,32 @@ func scanNode(root, dir string) ([]*Part, bool) {
 		}
 	}
 	return []*Part{p}, false
+}
+
+// prismaServices are the databases a Prisma schema's provider names.
+var prismaServices = map[string]string{"postgresql": "postgres", "mysql": "mysql", "mongodb": "mongodb"}
+
+// workspaceSchema finds the Prisma schema in another package of the same project that pkg uses,
+// like @shop/db: the program needs that database too.
+func workspaceSchema(root, dir string, pkg *nodePkg) (string, string) {
+	if dir == "." || pkg.has("react-native") || pkg.has("expo") { // a phone app only uses its types
+		return "", ""
+	}
+	for _, d := range projectDirs(root) {
+		if d == dir || d == "." {
+			continue
+		}
+		for _, f := range []string{"schema.prisma", "prisma/schema.prisma"} {
+			m := checks.Find(`provider\s*=\s*"(postgresql|mysql|mongodb)"`, readIn(root, d, f))
+			if m == nil {
+				continue
+			}
+			if q := ReadJSONPkg(filepath.Join(root, d, "package.json")); q != nil && q.Name != "" && pkg.has(q.Name) {
+				return filepath.ToSlash(filepath.Join(d, f)), prismaServices[m[1]]
+			}
+		}
+	}
+	return "", ""
 }
 
 // nodeSetup finds one-time steps: the project's own setup script, migrations, seed data.

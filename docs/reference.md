@@ -104,12 +104,16 @@ that can run: install, one-time setup steps (migrations, seed data), build, test
 run, its ports, what it needs (databases, from packages and .env) and what it
 waits for. It says where each guess came from. `unbotch init` writes that as
 RUN.md, and never overwrites one. Neither runs anything from the project.
+A service the project runs without is `optional`, not a need: one that's used only
+when a setting names it, a server database beside SQLite, or a tool's many clients.
+The plan says why, and `unbotch up` doesn't start it.
 A part run by a dev server (vite, next dev, nodemon, tsx watch and the like)
 gets no build step, since the server builds as it goes; a part that runs built
 files (next start, node dist/...) keeps it.
 
 How good are the guesses? On 30 public projects it had never seen, a plan was
-fully right for 13 (7 of 20, then 6 of 10 after fixes). Check what it writes.
+fully right for 13 (7 of 20, then 6 of 10 after fixes). On 10 larger ones it was
+fully right for 1, before the fixes that followed. Check what it writes.
 [scan-scores.md](scores/scan-scores.md) has every project and what went wrong.
 
 ## up

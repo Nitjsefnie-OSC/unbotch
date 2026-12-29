@@ -11,9 +11,24 @@ What changed in each release of unbotch. The format follows
 
 - The website's footer and the README name the author, Vikas Pritam (coldpacket), with a link to
   his site.
+- `unbotch plan` lists a service as `optional`, with why, when the project runs without it: Redis
+  or Kafka that's used only when a setting names it, PostgreSQL beside SQLite, or the many database
+  drivers of a monitoring tool. `unbotch up` says it doesn't start them. RUN.md has the same
+  `optional:` line, and you can write it yourself.
+- Plans take a program's port, and what it waits for, from the compose file when the code doesn't
+  say, and from vite.config (through .env too), viper and cobra flags, uvicorn's settings,
+  Rust's clap and Rocket, application.yaml, and config files like config.toml.sample.
+- Plans name what they leave out: example folders, and programs the root script doesn't start.
 
 ### Fixed
 
+- Plans of real projects had parts, ports and needs that were wrong: `next dev --turbo` was taken
+  for Turborepo, a root script was said to start parts it doesn't, code generators and helpers
+  under `internal/` counted as programs, a frontend's address on port 9000 counted as S3, a
+  database's port or a Playwright config's port counted as the app's, and one migration was listed
+  twice. Gradle libraries, scripts that only rebuild a library and `prisma migrate dev` no longer
+  count as programs. A database in another package of a workspace is now found. Projects with uv, Poetry or Pipenv now get `uv run`, `poetry run` or `pipenv run`, and
+  Maven or Gradle modules get the wrapper from the folder above.
 - When two goroutines use the same Go map at once, the line from Go's race detector is no longer
   left out at random. Go's own check could stop the program before the detector printed anything,
   in about one run in eight, so unbotch now tries again within the same time limit.

@@ -142,6 +142,9 @@ func addressesIn(s, keyHint string) []Need {
 	for _, m := range urlAddr.FindAllStringSubmatch(s, -1) {
 		scheme, host := strings.ToLower(m[1]), m[2]
 		port, _ := strconv.Atoi(m[3])
+		if placeholderHost.MatchString(host) {
+			continue
+		}
 		svc := serviceOfScheme(scheme)
 		byPort := false
 		if svc == "" && regexp.MustCompile(`(?i)S3|MINIO|BUCKET`).MatchString(keyHint) && (scheme == "http" || scheme == "https") {
@@ -151,7 +154,7 @@ func addressesIn(s, keyHint string) []Need {
 			if port == 0 {
 				continue
 			}
-			if svc, byPort = serviceAtPort(port), true; svc == "" {
+			if svc, byPort = serviceAtPort(port), true; svc == "" || !speaksHTTP(svc, scheme) {
 				continue
 			}
 		}
@@ -183,6 +186,12 @@ func addressesIn(s, keyHint string) []Need {
 		}
 	}
 	return found
+}
+
+// speaksHTTP: an http address on a service's usual port is that service only when it speaks HTTP.
+// Port 9000 is many programs' own, so it takes a setting's name to say S3.
+func speaksHTTP(svc, scheme string) bool {
+	return (scheme != "http" && scheme != "https") || svc == "elasticsearch" || svc == "meilisearch"
 }
 
 // envEntry is one line of a .env file.
@@ -318,6 +327,15 @@ func FindNeeds(root, dir string, names []string, partPorts []int) []Need {
 
 var sourceExts = []string{".js", ".mjs", ".cjs", ".ts", ".mts", ".cts", ".jsx", ".tsx", ".go", ".py"}
 
+// dockerRunner is a helper that runs the program against a container, like dockerRunMysql.ts.
+var dockerRunner = regexp.MustCompile(`(?i)^(?:test)?docker\w*\.[jt]s$`)
+
+// placeholderHost is a host written to show the form of an address: postgres://user:password@host:5432/db.
+var placeholderHost = regexp.MustCompile(`(?i)^(?:host|hostname|your[-_.]?host(?:name)?)$`)
+
+// pluginDir holds one file per outside system a program can talk to: none of them is a need.
+var pluginDir = regexp.MustCompile(`^(?:engines|plugins|connectors|integrations|adapters|providers|datasources)$`)
+
 // sourceAddresses finds service addresses written in quotes in a part's source, three folders
 // deep, outside tests and dependencies.
 func sourceAddresses(dir string, found func(file string, line int, n Need)) {
@@ -328,12 +346,12 @@ func sourceAddresses(dir string, found func(file string, line int, n Need)) {
 		}
 		rel, _ := filepath.Rel(dir, p)
 		if e.IsDir() {
-			if p != dir && (scanSkip[e.Name()] || strings.HasPrefix(e.Name(), ".") || strings.Count(filepath.ToSlash(rel), "/") >= 2) {
+			if p != dir && (scanSkip[e.Name()] || strings.HasPrefix(e.Name(), ".") || strings.Count(filepath.ToSlash(rel), "/") >= 2 || otherProgram(dir, p) || pluginDir.MatchString(e.Name())) {
 				return filepath.SkipDir
 			}
 			return nil
 		}
-		if !checks.Contains(sourceExts, filepath.Ext(p)) || testFile.MatchString(e.Name()) {
+		if !checks.Contains(sourceExts, filepath.Ext(p)) || testFile.MatchString(e.Name()) || dockerRunner.MatchString(e.Name()) {
 			return nil
 		}
 		if st, _ := e.Info(); st == nil || st.Size() > 512<<10 {
@@ -342,7 +360,7 @@ func sourceAddresses(dir string, found func(file string, line int, n Need)) {
 		for i, l := range checks.ReadLines(p) {
 			var ns []Need
 			for _, m := range quoted.FindAllStringSubmatch(l, -1) {
-				ns = append(ns, addressesIn(m[1], "")...)
+				ns = append(ns, addressesIn(m[1], l[:strings.Index(l, m[1])])...)
 			}
 			if len(ns) == 0 {
 				ns = addressesIn(l, "") // { host: 'localhost', port: 1025 }
@@ -354,6 +372,13 @@ func sourceAddresses(dir string, found func(file string, line int, n Need)) {
 		}
 		return nil
 	})
+}
+
+// otherProgram: sub has a program of its own in another language, like a Python project's
+// frontend. Its addresses are its own needs.
+func otherProgram(dir, sub string) bool {
+	node := func(d string) bool { return checks.Exists(filepath.Join(d, "package.json")) }
+	return node(sub) && !node(dir) || checks.Exists(filepath.Join(sub, "go.mod")) && !checks.Exists(filepath.Join(dir, "go.mod"))
 }
 
 // onlyByPair keeps what a whole line gave only when it's a host and port pair.
@@ -448,7 +473,7 @@ func ReadCompose(file string) []ComposeSvc {
 			continue
 		}
 		if inDeps {
-			if ind <= depsIndent {
+			if ind < depsIndent || ind == depsIndent && !strings.HasPrefix(body, "- ") { // a list may sit level with its key
 				inDeps = false
 			} else {
 				if depIndent < 0 {
@@ -462,7 +487,7 @@ func ReadCompose(file string) []ComposeSvc {
 				continue
 			}
 		}
-		if inPorts && ind <= portsIndent {
+		if inPorts && (ind < portsIndent || ind == portsIndent && !strings.HasPrefix(body, "- ")) {
 			inPorts, long = false, nil
 		}
 		if k, v, _ := strings.Cut(body, ":"); !inPorts && k == "depends_on" {
@@ -475,7 +500,7 @@ func ReadCompose(file string) []ComposeSvc {
 			}
 			continue
 		}
-		if inPorts && ind <= portsIndent {
+		if inPorts && (ind < portsIndent || ind == portsIndent && !strings.HasPrefix(body, "- ")) {
 			inPorts, long = false, nil
 		}
 		k, v, _ := strings.Cut(body, ":")
@@ -644,12 +669,18 @@ func partPorts(parts []*Part) []int {
 func placeNeeds(root string, pl *Plan) {
 	ports := partPorts(pl.Parts)
 	for _, p := range pl.Parts {
+		located := map[string]bool{}
+		for _, n := range FindNeeds(root, p.Folder, nil, ports) {
+			located[n.Service] = true
+		}
+		settleOptional(root, p, located)
 		ns := FindNeeds(root, p.Folder, p.Needs, ports)
 		old := p.Why["needs"]
 		p.Needs, p.Remote = nil, nil
-		var why []string
+		var why, whyRemote []string
 		for _, n := range ns {
 			if n.Remote {
+				whyRemote = append(whyRemote, n.From)
 				r := fmt.Sprintf("%s at %s:%d", n.Service, n.Host, n.Port)
 				if n.Compose != "" {
 					r += " (a service in " + n.Compose + ")"
@@ -667,13 +698,24 @@ func placeNeeds(root string, pl *Plan) {
 			}
 		}
 		if old != "" {
-			why = append([]string{old}, why...)
+			var first []string // the ones without a line, unless one with a line says the same
+			for _, o := range strings.Split(old, "; ") {
+				file, key, _ := strings.Cut(o, " ")
+				same := false
+				for _, w := range why {
+					same = same || key != "" && strings.HasPrefix(w, file+":") && strings.HasSuffix(w, " "+key)
+				}
+				if !same {
+					first = append(first, o)
+				}
+			}
+			why = append(first, why...)
 		}
 		if len(p.Needs) > 0 {
 			p.guess("needs", strings.Join(why, "; "))
 		}
 		if len(p.Remote) > 0 {
-			p.guess("remote", "its .env")
+			p.guess("remote", strings.Join(whyRemote, "; "))
 		}
 	}
 }
