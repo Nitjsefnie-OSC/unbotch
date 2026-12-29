@@ -210,7 +210,7 @@ func uniqueNames(parts []*Part) {
 // Services by the name plans use, with their usual port.
 var ServicePort = map[string]string{"postgres": "5432", "mysql": "3306", "redis": "6379", "mongodb": "27017",
 	"rabbitmq": "5672", "kafka": "9092", "elasticsearch": "9200", "nats": "4222",
-	"s3": "9000", "mail": "1025", "memcached": "11211", "meilisearch": "7700"}
+	"s3": "9000", "mail": "1025", "memcached": "11211", "meilisearch": "7700", "clickhouse": "8123", "qdrant": "6333"}
 
 // needFrom adds a service the part needs, with why.
 func (p *Part) needFrom(service, why string) {
@@ -225,7 +225,7 @@ func (p *Part) needFrom(service, why string) {
 	p.guess("needs", why)
 }
 
-var localURL = regexp.MustCompile(`(?i)^(mongodb(?:\+srv)?|postgres(?:ql)?|mysql|redis|amqp|kafka)://(?:[^@/]*@)?(localhost|127\.0\.0\.1|0\.0\.0\.0|host\.docker\.internal)|(?:localhost|127\.0\.0\.1):(\d{2,5})`)
+var localURL = regexp.MustCompile(`(?i)^(mongodb(?:\+srv)?|postgres(?:ql)?|mysql|redis|amqp|kafka|clickhouse)://(?:[^@/]*@)?(localhost|127\.0\.0\.1|0\.0\.0\.0|host\.docker\.internal)|(?:localhost|127\.0\.0\.1):(\d{2,5})`)
 
 // envNeeds reads local service addresses from the folder's .env, or .env.example in a fresh clone.
 func envNeeds(root, dir string, p *Part) {
@@ -241,8 +241,7 @@ func envNeeds(root, dir string, p *Part) {
 			if m == nil {
 				continue
 			}
-			scheme := map[string]string{"mongodb": "mongodb", "mongodb+srv": "mongodb", "postgres": "postgres", "postgresql": "postgres",
-				"mysql": "mysql", "redis": "redis", "amqp": "rabbitmq", "kafka": "kafka"}[strings.ToLower(m[1])]
+			scheme := serviceOfScheme(m[1])
 			if scheme == "" {
 				for _, s := range checks.SortedKeys(ServicePort) {
 					if ServicePort[s] == m[3] {

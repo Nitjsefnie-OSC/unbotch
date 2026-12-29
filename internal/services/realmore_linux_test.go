@@ -19,7 +19,7 @@ import (
 // (not removed), and started again from what it kept. CI only, like realservices_linux_test.go.
 func TestRealMoreServices(t *testing.T) {
 	realDocker(t)
-	for _, svc := range []string{"mail", "memcached", "nats", "meilisearch", "rabbitmq", "kafka", "elasticsearch"} {
+	for _, svc := range []string{"mail", "memcached", "nats", "meilisearch", "rabbitmq", "kafka", "elasticsearch", "s3", "clickhouse", "qdrant"} {
 		t.Run(svc, func(t *testing.T) {
 			port := testkit.FreePort(t)
 			root := filepath.Join(t.TempDir(), "more "+svc)
@@ -90,4 +90,43 @@ func TestRealRabbitMQLogin(t *testing.T) {
 		t.Errorf("wrong password:\n%s", out)
 	}
 	StopServices(started)
+}
+
+// S3 storage with the app's own keys: its bucket is there, and what's put in it is kept.
+func TestRealS3(t *testing.T) {
+	realDocker(t)
+	port := testkit.FreePort(t)
+	root := filepath.Join(t.TempDir(), "real s3")
+	os.MkdirAll(filepath.Join(root, "api"), 0o755)
+	at := "http://127.0.0.1:" + strconv.Itoa(port)
+	os.WriteFile(filepath.Join(root, "api", "package.json"), []byte(`{"name":"api"}`), 0o644)
+	os.WriteFile(filepath.Join(root, "api", ".env"), []byte("S3_ENDPOINT="+at+"\nS3_ACCESS_KEY=shopkey\nS3_SECRET_KEY=shop-secret-1\nS3_BUCKET=shop-uploads\n"), 0o644)
+	parts := []*plan.UpPart{{Part: &plan.Part{Name: "api", Folder: "api", Run: "node a.js"}, Kind: "node", Dir: filepath.Join(root, "api"), Root: root}}
+	container := "unbotch-real-s3-s3"
+	t.Cleanup(func() {
+		exec.Command("docker", "rm", "-f", container).Run()
+		exec.Command("docker", "volume", "rm", container+"-data").Run()
+	})
+	s3 := func(args ...string) string {
+		out, _ := exec.Command("curl", append([]string{"-s", "--user", "shopkey:shop-secret-1", "--aws-sigv4", "aws:amz:us-east-1:s3"}, args...)...).CombinedOutput()
+		return string(out)
+	}
+	for _, first := range []bool{true, false} {
+		upkit.Typed(t, upkit.Key("y\n"))
+		var started []startedSvc
+		out := testkit.CaptureStderr(t, func() { started = startServices(root, filepath.Base(root), parts) })
+		if !strings.Contains(out, container+" is ready") || strings.Contains(out, "shop-secret-1") {
+			t.Fatalf("start:\n%s", out)
+		}
+		if first {
+			if !strings.Contains(out, "shop-uploads") {
+				t.Errorf("says which bucket it made:\n%s", out)
+			}
+			s3("-X", "PUT", "-d", "hello", at+"/shop-uploads/a.txt")
+		}
+		if got := s3(at + "/shop-uploads/a.txt"); got != "hello" {
+			t.Errorf("first %v: %q", first, got)
+		}
+		StopServices(started)
+	}
 }

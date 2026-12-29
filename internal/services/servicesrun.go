@@ -559,7 +559,27 @@ func (s svcStart) startContainer(root string) {
 		}
 	}
 	s.waitReady(s.container, s.container, s.needs[0].Service, s.port, s.inPort(), s.secretEnv)
+	s.makeBuckets()
 	s.sayPage()
+}
+
+// makeBuckets makes the S3 buckets the app's settings name, those that aren't there yet: without
+// its bucket, an app's first upload fails.
+func (s svcStart) makeBuckets() {
+	if len(s.buckets) == 0 || !strings.HasPrefix(inspectState(s.container), "running") {
+		return
+	}
+	for _, b := range s.buckets {
+		dir := s.dataDir + "/" + b
+		if _, err := docker(nil, "exec", s.container, "test", "-d", dir); err == nil {
+			continue
+		}
+		if out, err := docker(nil, "exec", s.container, "mkdir", dir); err != nil {
+			term.Say(term.Yellow("services: ") + "couldn't make the bucket " + b + ": " + lastLines(failText(out, err), 1))
+			continue
+		}
+		term.Say(term.Dim("services: made the bucket " + b + ", which the app's settings name"))
+	}
 }
 
 // inPort is where a ready check asks inside the container: the service's own port, or for
@@ -648,6 +668,15 @@ func loginCommands(kind string, login []string) (env []string, cmds [][]string) 
 			return nil, nil
 		}
 		cmds = [][]string{{"sh", "-c", `REDISCLI_AUTH="$UNBOTCH_LOGIN_PASS" redis-cli ping | grep -q PONG`}}
+	case "clickhouse":
+		user, pass = val("CLICKHOUSE_USER"), val("CLICKHOUSE_PASSWORD")
+		if pass == "" {
+			return nil, nil
+		}
+		if user == "" {
+			user = "default"
+		}
+		cmds = [][]string{{"sh", "-c", `CLICKHOUSE_PASSWORD="$UNBOTCH_LOGIN_PASS" clickhouse-client -u "$UNBOTCH_LOGIN_USER" -q "select 1"`}}
 	default:
 		return nil, nil
 	}

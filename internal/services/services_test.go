@@ -122,9 +122,6 @@ func TestMoreContainers(t *testing.T) {
 	if nats := start("nats", 4222); strings.Join(nats.cmd, " ") != "-js -sd /data" {
 		t.Errorf("NATS with JetStream, stored in its volume: %v", nats.cmd)
 	}
-	if st := planStarts(root, "Shop", []string{"."}, []plan.Need{{Service: "s3", Port: 9000}}, func(string) string { return "" }); len(st) != 0 {
-		t.Errorf("no container for S3 storage yet: %+v", st)
-	}
 }
 
 // RabbitMQ's login comes from the app's amqp:// URL; guest:guest is the image's own.

@@ -36,7 +36,8 @@ var sqliteDriver = regexp.MustCompile(`"(?:better-sqlite3|sqlite3|@libsql/client
 
 // envWords are the words a service's settings have in their names.
 var envWords = map[string]string{"redis": "REDIS", "kafka": "KAFKA", "mongodb": "MONGO", "postgres": "POSTGRES|PG_|DATABASE", "mysql": "MYSQL",
-	"rabbitmq": "RABBIT|AMQP", "elasticsearch": "ELASTIC", "nats": "NATS", "memcached": "MEMCACHE", "meilisearch": "MEILI"}
+	"rabbitmq": "RABBIT|AMQP", "elasticsearch": "ELASTIC", "nats": "NATS", "memcached": "MEMCACHE", "meilisearch": "MEILI",
+	"clickhouse": "CLICKHOUSE", "qdrant": "QDRANT"}
 
 // onlyWhenSet finds code that turns a service on only when its setting is there, like
 // const enabled = !!process.env.REDIS_URL, and gives the place and the setting.
