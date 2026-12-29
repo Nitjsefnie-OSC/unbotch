@@ -62,6 +62,10 @@ What changed in each release of unbotch. The format follows
   ([#107](https://github.com/pritam-ago/unbotch/pull/107), closes
   [#98](https://github.com/pritam-ago/unbotch/issues/98))
 
+- Java compiler errors such as `Source option 7 is no longer supported. Use 8 or later.`
+  now explain the unsupported release and recommend the minimum supported source/target
+  level or a compatible older JDK, even if no Java version can be checked.
+
 ### Docs and website
 
 - "Use it in CI" in the README and on the website: the
