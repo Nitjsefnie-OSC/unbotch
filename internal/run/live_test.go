@@ -165,3 +165,19 @@ func TestMongooseUndefinedAddress(t *testing.T) {
 		t.Errorf("seen while it runs too")
 	}
 }
+
+// uvicorn --reload keeps running when the app it loads can't import a package (real output,
+// FastAPI's first steps, with uvicorn installed for the user and fastapi not installed).
+func TestLiveReloaderMissingModule(t *testing.T) {
+	testkit.InDir(t, testkit.Setup(t, map[string]string{"requirements.txt": "fastapi[standard]\n",
+		"main.py": "from fastapi import FastAPI\n\napp = FastAPI()\n"}))
+	out := "INFO:     Will watch for changes in these directories: ['/tmp/try/fastapi-hello']\n" +
+		"INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)\n" +
+		"INFO:     Started reloader process [27457] using StatReload\nProcess SpawnProcess-1:\nTraceback (most recent call last):\n" +
+		"  File \"/tmp/try/fastapi-hello/main.py\", line 1, in <module>\n    from fastapi import FastAPI\n" +
+		"ModuleNotFoundError: No module named 'fastapi'\n"
+	d := liveDiagnosis(&rules.Target{Lang: "python", Cmd: []string{"python3", "-m", "uvicorn", "main:app", "--reload"}}, out)
+	if d == nil || !strings.Contains(d.Cause, "fastapi") || len(d.Fixes) == 0 || !d.Fixes[0].Safe {
+		t.Fatalf("want the requirements install while it runs:\n%s", upkit.DiagText(d))
+	}
+}
