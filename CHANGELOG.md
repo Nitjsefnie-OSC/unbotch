@@ -73,6 +73,12 @@ What changed in each release of unbotch. The format follows
   project offers it. Gradle's "Cannot find a Java installation" names the Java release
   build.gradle asks for and the two ways on.
 
+- Mistakes people learning to code often make are explained: a Node too old for a package (it
+  reads the package's "engines", since npm only warns when it installs), a server that says
+  it's listening and quits because the port was taken (Express 5's hello world), a package name
+  one letter off in package.json, npm run from the folder above the project, and a typed
+  command one letter off (`nmp`, `pyhton`), with a fix to run the right one.
+
 ### Fixed
 
 - `python -m flask` and `python -m uvicorn` without the package installed (`python3: No module
