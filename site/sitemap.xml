@@ -2,6 +2,13 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://pritam-ago.github.io/unbotch/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/</loc></url>
+  <url><loc>https://pritam-ago.github.io/unbotch/problems/</loc></url>
+  <url><loc>https://pritam-ago.github.io/unbotch/projects/</loc></url>
+  <url><loc>https://pritam-ago.github.io/unbotch/docs/</loc></url>
+  <url><loc>https://pritam-ago.github.io/unbotch/how-it-works/</loc></url>
+  <url><loc>https://pritam-ago.github.io/unbotch/adding-a-language/</loc></url>
+  <url><loc>https://pritam-ago.github.io/unbotch/install/</loc></url>
+  <url><loc>https://pritam-ago.github.io/unbotch/limits/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/eaddrinuse-address-already-in-use/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/something-is-already-running-on-port-3000/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/go-bind-address-already-in-use/</loc></url>

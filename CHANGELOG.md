@@ -19,6 +19,9 @@ What changed in each release of unbotch. The format follows
 - Website home page laid out like Bun's: the scores beside the headline, an install switcher
   (Homebrew, Script, Scoop, Go), a row for each main command with its real output, and a
   chart of the errors it knows by kind, built from the error pages.
+- The docs the website linked to on GitHub are pages on the site now, built from the repo:
+  the 100 problems, the 30 projects, the reference, how it works, adding a language, the steps
+  for each system and what it can't do yet.
 
 ## [0.7.0] - 2026-12-29
 

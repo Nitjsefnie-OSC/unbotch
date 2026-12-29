@@ -22,12 +22,12 @@
 <meta name="twitter:image" content="https://pritam-ago.github.io/unbotch/og-2026-12-29.png">
 <link rel="preload" href="fonts/schibsted-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jetbrains-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <header class="w top">
   <a class="logo" href="#top" id="top">unbotch</a>
-  <nav aria-label="Links"><a href="errors/">Errors</a><a href="https://github.com/pritam-ago/unbotch/blob/main/docs/reference.md">Docs</a><a href="https://github.com/pritam-ago/unbotch">GitHub</a></nav>
+  <nav aria-label="Links"><a href="errors/">Errors</a><a href="docs/">Docs</a><a href="https://github.com/pritam-ago/unbotch">GitHub</a></nav>
 </header>
 
 <main>
@@ -43,7 +43,7 @@
         <a class="view" href="https://github.com/pritam-ago/unbotch/blob/main/install.sh">View install script ↗</a>
       </div>
     </div>
-    <p class="ctas"><a class="btn pri" href="#run">See a real run →</a><a class="btn" href="https://github.com/pritam-ago/unbotch/blob/main/docs/reference.md">Read the docs</a></p>
+    <p class="ctas"><a class="btn pri" href="#run">See a real run →</a><a class="btn" href="docs/">Read the docs</a></p>
   </div>
   <figure class="hero-r panel" aria-labelledby="score-h">
     <figcaption><b id="score-h">Scored on problems it had never seen</b><span>out of each set, higher is better</span></figcaption>
@@ -52,7 +52,7 @@
       <tr><th scope="row">Held back from every rule<small>fixed or explained · wrong 3 times</small></th><td><div class="bar"><i style="width:35.7%"></i></div></td><td class="v"><b>10</b> of 28</td></tr>
       <tr><th scope="row">Public projects it hadn't seen<small>run plan fully right</small></th><td><div class="bar"><i style="width:43.3%"></i></div></td><td class="v"><b>13</b> of 30</td></tr>
     </table>
-    <p class="fine">Every problem was run through unbotch. Some were caused for real, like a port actually held; the rest replay their real error text. Misses are counted. <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/problems.md">The 100 problems</a> · <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/scores/scan-scores.md">The 30 projects</a></p>
+    <p class="fine">Every problem was run through unbotch. Some were caused for real, like a port actually held; the rest replay their real error text. Misses are counted. <a href="problems/">The 100 problems</a> · <a href="projects/">The 30 projects</a></p>
   </figure>
 </section>
 
@@ -74,7 +74,7 @@
       <pre class="mini-term" tabindex="0"><span class="f">$</span> unbotch node server.js
 <span class="f">$</span> unbotch python app.py
 <span class="f">$</span> unbotch -n app.py   <span class="d"># only diagnose</span></pre>
-      <a class="more-l" href="https://github.com/pritam-ago/unbotch/blob/main/docs/how-it-works.md">How it works →</a>
+      <a class="more-l" href="how-it-works/">How it works →</a>
     </div>
     <div class="term" aria-label="Real output: a busy port">
       <p class="cap"><span>~/shop $ unbotch node server.js</span><span>real output · Windows</span></p>
@@ -221,7 +221,7 @@ scoop install unbotch/unbotch</code></pre></td><td class="c"><button type="butto
     <a data-dl="linux-amd64" href="https://github.com/pritam-ago/unbotch/releases/latest/download/unbotch-linux-amd64.tar.gz">Linux</a>
     <a data-dl="linux-arm64" href="https://github.com/pritam-ago/unbotch/releases/latest/download/unbotch-linux-arm64.tar.gz">Linux on ARM</a>
   </p>
-  <p class="dl">They aren't signed yet, so Windows and macOS may warn you. <a href="https://github.com/pritam-ago/unbotch#steps-for-each-system">Steps for each system</a></p>
+  <p class="dl">They aren't signed yet, so Windows and macOS may warn you. <a href="install/">Steps for each system</a></p>
   <h3 class="mini">the main commands</h3>
   <dl class="then">
     <dt><code>unbotch app.py</code></dt><dd>run it; if it fails, diagnose, fix, run again</dd>
@@ -237,12 +237,12 @@ scoop install unbotch/unbotch</code></pre></td><td class="c"><button type="butto
     <span>MIT licence · v0.7.0</span>
     <a href="errors/">Errors it knows</a>
     <a href="https://github.com/pritam-ago/unbotch/issues">Report a missed error</a>
-    <a href="https://github.com/pritam-ago/unbotch#what-it-cant-do">What it can't do yet</a>
-    <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/how-it-works.md">How it works</a>
+    <a href="limits/">What it can't do yet</a>
+    <a href="how-it-works/">How it works</a>
     <a href="https://github.com/pritam-ago/unbotch">GitHub</a>
   </div>
 </footer>
 <p class="vh" id="copied" aria-live="polite"></p>
-<script src="sections.js?v=5"></script>
+<script src="sections.js?v=6"></script>
 </body>
 </html>
