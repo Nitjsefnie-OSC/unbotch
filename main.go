@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/pritam-ago/unbotch/internal/checks"
+	"github.com/pritam-ago/unbotch/internal/doctor"
 	"github.com/pritam-ago/unbotch/internal/plan"
 	"github.com/pritam-ago/unbotch/internal/run"
 	"github.com/pritam-ago/unbotch/internal/term"
@@ -26,6 +27,8 @@ const usage = `unbotch - run it, find out why it failed, fix the setup, run it a
   unbotch npm run dev         run any command
   unbotch PORT=3000 go run .  bash-style variables work on Windows too
   unbotch port 8080           explain what is blocking a port
+  unbotch doctor              check this machine, no project needed: runtimes, PATH,
+                              Docker and busy ports (--json for scripts)
   unbotch plan [folder]       show how to run this project, worked out from its files
   unbotch init [folder]       write that as RUN.md (never over an existing one)
   unbotch report app.py       run it once, fix nothing, and write unbotch-report.md
@@ -90,6 +93,9 @@ func main() {
 			return
 		}
 		os.Exit(1)
+	}
+	if len(args) > 0 && args[0] == "doctor" {
+		os.Exit(doctor.Command(args[1:], false))
 	}
 	if len(args) > 0 && args[0] == "up" {
 		os.Exit(up.UpCommand(args[1:], o))
