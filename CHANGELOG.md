@@ -19,6 +19,9 @@ What changed in each release of unbotch. The format follows
   log in (`npm run dev 2>&1 | unbotch explain`) or name a log file. It uses the same rules
   as a real run, links the error's page on the website, falls back to the page's cause and
   fix when no rule knows it, and says plainly when it doesn't recognise the error.
+- Beginner mode: `--learn` (or `UNBOTCH_LEARN=1`) adds one plain line for each word in the
+  output that may be new, like PATH, a port, a lockfile, a venv or the JDK, once a run.
+  Without it, the output is unchanged.
 - Seven more of the scored setup problems are explained: a pnpm `--filter` that matches no
   package (it lists the workspace's real names), an `@/` path alias nothing sets up (it reads
   tsconfig.json or jsconfig.json), a Node module like `fs` bundled for the browser (it names the
@@ -28,6 +31,16 @@ What changed in each release of unbotch. The format follows
 - A failed native build (node-gyp) says whether Python, make and a C++ compiler are installed,
   and when they are, that the package's own code didn't build on this Node. It and pnpm's peer
   clash are explained inside a setup script or `npm rebuild` too, not only in an install.
+- `unbotch up` can start seven more services in a container of its own, when the project has no
+  compose file for them: RabbitMQ (its data kept under a fixed host name, the app's login and
+  vhost from its amqp:// URL, checked once it's up), Kafka (one KRaft node, no ZooKeeper, that
+  tells clients the app's own port), Elasticsearch (single node, security off, 512 MB heap),
+  NATS (with JetStream), Meilisearch, Memcached and Mailpit. Mailpit's inbox and RabbitMQ's
+  management page are published on their usual ports when those are free, and their address is
+  shown. Memcached and Mailpit keep no data, so they get no volume. `unbotch plan` also knows
+  more of their client packages: meilisearch, memjs and amqp-connection-manager (Node),
+  elasticsearch, meilisearch, pymemcache and aio-pika (Python), and the Elasticsearch,
+  Meilisearch and memcache modules (Go).
 - Projects just made with a starter command now run with a plain `unbotch`: Vite (React, Vue,
   Svelte, vanilla), Create React App, Angular, Next.js, Nuxt, SvelteKit, Astro and React Router.
   Before they were installed, unbotch only said to run `npm install`; now it offers to, as it
@@ -51,8 +64,6 @@ What changed in each release of unbotch. The format follows
   it's listening and quits because the port was taken (Express 5's hello world), a package name
   one letter off in package.json, npm run from the folder above the project, and a typed
   command one letter off (`nmp`, `pyhton`), with a fix to run the right one.
-- A dimmed "in plain words" line under an answer that leans on a word a beginner may not know:
-  port, node_modules, lockfile, PATH, virtual environment, environment variable.
 
 ### Fixed
 

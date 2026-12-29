@@ -57,7 +57,8 @@ func (p *nodePkg) has(dep string) bool {
 
 var nodeServices = map[string]string{"mongoose": "mongodb", "mongodb": "mongodb", "pg": "postgres", "pg-promise": "postgres",
 	"postgres": "postgres", "mysql": "mysql", "mysql2": "mysql", "redis": "redis", "ioredis": "redis", "amqplib": "rabbitmq",
-	"kafkajs": "kafka", "@elastic/elasticsearch": "elasticsearch", "nats": "nats"}
+	"kafkajs": "kafka", "@elastic/elasticsearch": "elasticsearch", "nats": "nats", "meilisearch": "meilisearch", "memjs": "memcached",
+	"amqp-connection-manager": "rabbitmq"}
 
 // Dev servers and their usual ports.
 var nodeDevPorts = []struct {

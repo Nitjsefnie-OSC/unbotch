@@ -24,7 +24,8 @@ func readReqs(path string, depth int) string {
 
 var pyServices = []struct{ pkg, svc string }{{"psycopg", "postgres"}, {"asyncpg", "postgres"}, {"mysqlclient", "mysql"},
 	{"pymysql", "mysql"}, {"mysql-connector", "mysql"}, {"pymongo", "mongodb"}, {"motor", "mongodb"}, {"mongoengine", "mongodb"},
-	{"redis", "redis"}, {"pika", "rabbitmq"}, {"kafka-python", "kafka"}, {"confluent-kafka", "kafka"}, {"nats-py", "nats"}}
+	{"redis", "redis"}, {"pika", "rabbitmq"}, {"aio-pika", "rabbitmq"}, {"kafka-python", "kafka"}, {"confluent-kafka", "kafka"},
+	{"nats-py", "nats"}, {"elasticsearch", "elasticsearch"}, {"meilisearch", "meilisearch"}, {"pymemcache", "memcached"}}
 
 func scanPython(root, dir string) ([]*Part, bool) {
 	deps := ""

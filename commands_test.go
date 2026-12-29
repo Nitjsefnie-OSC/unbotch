@@ -15,7 +15,7 @@ import (
 
 func TestHelpListsCommands(t *testing.T) {
 	out, code, _ := testkit.RunIn(t, t.TempDir(), "--help")
-	for _, c := range []string{"unbotch doctor", "unbotch explain"} {
+	for _, c := range []string{"unbotch doctor", "unbotch explain", "--learn"} {
 		if code != 0 || !strings.Contains(out, c) {
 			t.Errorf("--help (exit %d) doesn't list %q:\n%s", code, c, out)
 		}
@@ -70,5 +70,29 @@ func TestExplainCommand(t *testing.T) {
 	c.Run()
 	if c.ProcessState.ExitCode() != 2 {
 		t.Errorf("no text exited %d, not 2", c.ProcessState.ExitCode())
+	}
+}
+
+// Beginner mode adds a line for each new word, and leaves the output alone without it.
+func TestLearnMode(t *testing.T) {
+	dir := testkit.Setup(t, map[string]string{"app.py": "import flask\n"})
+	const busy = "Error: listen EADDRINUSE: address already in use 127.0.0.1:3000"
+	if out, _, _ := testkit.RunIn(t, dir, "explain", busy); strings.Contains(out, "New to these words?") {
+		t.Errorf("notes without --learn:\n%s", out)
+	}
+	if out, _, _ := testkit.RunIn(t, dir, "--learn", "explain", busy); !strings.Contains(out, "New to these words?") || !strings.Contains(out, "port ") {
+		t.Errorf("--learn explain has no note on ports:\n%s", out)
+	}
+	if out, _, _ := testkit.RunIn(t, dir, "explain", "--learn", busy); !strings.Contains(out, "New to these words?") {
+		t.Errorf("explain --learn has no notes:\n%s", out)
+	}
+	c := exec.Command(testkit.Bin(), "-n", "app.py")
+	c.Dir, c.Env = dir, append(os.Environ(), "UNBOTCH_LEARN=1")
+	b, _ := c.CombinedOutput()
+	if !strings.Contains(string(b), "Why it failed:") || !strings.Contains(string(b), "venv") {
+		t.Errorf("UNBOTCH_LEARN=1 on a real run explains no venv:\n%s", b)
+	}
+	if out, _, _ := testkit.RunIn(t, dir, "--learn", "doctor"); !strings.Contains(out, "PATH             the list of folders") {
+		t.Errorf("doctor --learn has no note on PATH:\n%s", out)
 	}
 }
