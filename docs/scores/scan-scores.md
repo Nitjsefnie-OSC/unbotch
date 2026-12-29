@@ -147,6 +147,7 @@ own process.
 | Set C, larger projects, scanned once | **unseen** | **1 of 10** |
 | Set D, Ruby and PHP, scanned once | **unseen** | **4 of 10** |
 | Set E, .NET, scanned once | **unseen** | **0 of 10** |
+| Set F, mixed, scanned once | **unseen** | **1 of 6** |
 
 ## Unseen set C: larger projects, chosen before scanning
 
@@ -228,6 +229,23 @@ by running them.
 
 General fixes followed for all but nopCommerce, Jackett, the realworld app and modular-monolith-with-ddd, so set E now
 counts as seen.
+
+## Unseen set F: mixed, chosen before scanning
+
+Picked by name and scanned once with the code at e384df8, before 0.9.0. Twelve were picked, but six
+turned out to have been scanned in an earlier set, so only the other six count. Judged by reading
+each project's own files, not by running them.
+
+| Project | Commit | Result | What was wrong |
+|---|---|---|---|
+| tiangolo/sqlmodel | a33a1f8 | right | |
+| flarum/flarum | c367542 | partly | nothing says it needs a database, which its installer asks for |
+| paperless-ngx/paperless-ngx | 720ddf5 | partly | its worker, which reads the documents, is missing |
+| redmine/redmine | f4920e4 | partly | nothing says config/database.yml has to be copied from its sample |
+| sissbruecker/linkding | 33a9c58 | partly | the script that bundles its front end is missing |
+| TandoorRecipes/recipes | d82c940 | partly | Redis as a need, and its front end has to start first |
+
+No fixes were made for these, so set F can still be scored again, but isn't unseen any more.
 
 ## Seen set: the projects the first fixes were made for
 

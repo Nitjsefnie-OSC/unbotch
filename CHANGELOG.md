@@ -7,6 +7,10 @@ What changed in each release of unbotch. The format follows
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-30
+
+`unbotch up` runs Python, Java, Rust, Ruby, PHP and .NET projects. It still asks before it installs or creates anything.
+
 ### Added
 
 - `unbotch up` runs Python, Java and Rust parts too. A Python part runs in its virtual environment,
@@ -61,6 +65,9 @@ What changed in each release of unbotch. The format follows
 
 ### Fixed
 
+- A package.json `setup` script that runs `git checkout` or `git reset` is no longer a setup step:
+  it would move your clone to another version.
+- A Go program whose server is a subcommand (`web`, `serve` or `server`) is run with it.
 - A busy port reported by PHP's server is read as that port, not as part of the time before it.
 - A refused connection from Laravel or Ruby now names the address and the service.
 - Plans of real projects had parts, ports and needs that were wrong: `next dev --turbo` was taken
@@ -366,7 +373,8 @@ The first public release.
 - `unbotch up`: starts every part of a project, in order.
 - Windows support: questions in a real console, working colours, Ctrl+C with npm.
 
-[Unreleased]: https://github.com/pritam-ago/unbotch/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/pritam-ago/unbotch/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/pritam-ago/unbotch/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/pritam-ago/unbotch/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/pritam-ago/unbotch/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/pritam-ago/unbotch/compare/v0.6.0-beta.1...v0.6.0

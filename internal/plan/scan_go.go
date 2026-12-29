@@ -115,6 +115,36 @@ func goImports(root, dir string) string {
 var goNotParts = map[string]bool{"testdata": true, "tools": true, "tooling": true, "scripts": true, "hack": true,
 	"examples": true, "example": true, "_examples": true}
 
+// serveName is a urfave/cli or cobra command that starts the server.
+var serveName = regexp.MustCompile(`(?m)^\s*(?:Name|Use):\s*"(web|serve|server)(?: [^"]*)?",`)
+
+// serveCommand is the subcommand that starts a program's server, when it has exactly one: on
+// its own, such a program often only prints its help.
+func serveCommand(root, dir, main, mod string) string {
+	if !strings.Contains(mod, "urfave/cli") && !strings.Contains(mod, "spf13/cobra") {
+		return ""
+	}
+	look := []string{filepath.Join(dir, main)}
+	if main == "." {
+		look = append(look, filepath.Join(dir, "cmd")) // where cobra's generator puts them
+	}
+	found := map[string]string{}
+	for _, d := range look {
+		fs, _ := filepath.Glob(filepath.Join(escapeGlob(filepath.Join(root, d)), "*.go"))
+		for _, f := range fs {
+			if text := readIn(root, d, filepath.Base(f)); strings.Contains(text, "cli.Command{") || strings.Contains(text, "cobra.Command{") {
+				for _, m := range serveName.FindAllStringSubmatch(text, -1) {
+					found[m[1]] = f
+				}
+			}
+		}
+	}
+	if len(found) != 1 {
+		return ""
+	}
+	return checks.SortedKeys(found)[0]
+}
+
 // scanGo makes a part of every main package in the module in dir. go run names it after its folder.
 func scanGo(root, dir string) ([]*Part, bool) {
 	mod := readIn(root, dir, "go.mod")
@@ -168,6 +198,10 @@ func scanGo(root, dir string) ([]*Part, bool) {
 		p.guess("build", "go.mod")
 		p.guess("test", "go.mod")
 		p.guess("run", "package main in "+filepath.ToSlash(filepath.Join(dir, m)))
+		if c := serveCommand(root, dir, m, mod); c != "" {
+			p.Run += " " + c
+			p.guess("run", p.Why["run"]+", and its "+c+" command")
+		}
 		direct := regexp.MustCompile(`(?m)^.*// indirect.*$`).ReplaceAllString(mod, "") // what a dependency needs, not this program
 		direct += goImports(root, dir)                                                  // unless the code imports it itself, or through gorm
 		if anyService(goImports(root, dir)) {                                           // the code shows its drivers: follow this program's own imports

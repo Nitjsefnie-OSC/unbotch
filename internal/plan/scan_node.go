@@ -257,6 +257,10 @@ func workspaceSchema(root, dir string, pkg *nodePkg) (string, string) {
 	return "", ""
 }
 
+// movesClone is a script that changes which commit the clone is on, or throws work away. It
+// installs a release on a server; it isn't a step for working on the code.
+var movesClone = regexp.MustCompile(`\bgit\s+(?:checkout|switch|reset|clean|pull|stash)\b`)
+
 // nodeSetup finds one-time steps: the project's own setup script, migrations, seed data.
 func nodeSetup(root, dir string, pkg *nodePkg, p *Part, run func(string) string) {
 	var why []string
@@ -264,7 +268,7 @@ func nodeSetup(root, dir string, pkg *nodePkg, p *Part, run func(string) string)
 		p.Setup = append(p.Setup, cmd)
 		why = append(why, from)
 	}
-	if pkg.Scripts["setup"] != "" {
+	if s := wholeScript(pkg, "setup", map[string]bool{}); s != "" && !movesClone.MatchString(s) {
 		add(run("setup"), `package.json script "setup"`)
 	}
 	migrated := false
