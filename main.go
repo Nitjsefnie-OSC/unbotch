@@ -4,6 +4,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"strconv"
@@ -124,6 +125,12 @@ func main() {
 		os.Exit(code)
 	}
 	t, err := run.Resolve(args)
+	if errors.Is(err, run.ErrNothingToRun) && len(os.Args) == 1 {
+		// A bare unbotch in a folder with nothing to run is asking what unbotch is, not a
+		// mistake: show the help and exit 0. A wrong command or option still exits 2.
+		fmt.Print("There's nothing in this folder I know how to run, so here's how to use me.\n\n" + usage)
+		return
+	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, term.Red("unbotch: ")+err.Error())
 		os.Exit(2)

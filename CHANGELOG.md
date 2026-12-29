@@ -9,6 +9,9 @@ What changed in each release of unbotch. The format follows
 
 ### Fixed
 
+- A bare `unbotch` in a folder with nothing it knows how to run shows its help and exits 0,
+  instead of an error with exit code 2 (winget's check runs it like that). In a project folder
+  it still runs the project, and an unknown option or a missing file still exits 2.
 - When `npm ci` fails because package-lock.json is out of date, unbotch no longer passes on
   npm's own `npm ci` as advice to run again. It suggests `npm install`, then committing the
   updated lock file.

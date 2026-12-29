@@ -17,6 +17,9 @@ Everything unbotch does, in detail. The [README](../README.md) is the short vers
     -y   apply safe fixes without asking
     -n   only diagnose
 
+In a folder with nothing it knows how to run, a bare `unbotch` shows this help
+and exits 0. An unknown option, or a file or command it can't start, exits 2.
+
 ## What it fixes itself
 - packages that are declared but not installed (pip into a .venv, npm, yarn, pnpm, go mod)
 - a .env file that nothing loaded

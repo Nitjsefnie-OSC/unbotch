@@ -147,5 +147,9 @@ func detectProject(t *rules.Target) error {
 			return nil
 		}
 	}
-	return errors.New("I can't tell how to run this folder. Give me a file or a command, e.g. unbotch app.py or unbotch npm run dev")
+	return ErrNothingToRun
 }
+
+// ErrNothingToRun: the folder has nothing unbotch knows how to run. A bare unbotch there
+// shows its help instead, since that's someone asking what unbotch is.
+var ErrNothingToRun = errors.New("I can't tell how to run this folder. Give me a file or a command, e.g. unbotch app.py or unbotch npm run dev")
