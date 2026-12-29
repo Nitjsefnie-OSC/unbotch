@@ -22,7 +22,7 @@
 <meta name="twitter:image" content="https://pritam-ago.github.io/unbotch/og-2026-12-29.png">
 <link rel="preload" href="fonts/schibsted-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jetbrains-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header class="w top">
@@ -159,7 +159,7 @@ scoop install unbotch/unbotch</code></pre></td><td class="c"><button type="butto
     <p class="cap"><span>run: python3 app/settings.py</span><span>real output · unbotch report --github</span></p>
 <pre tabindex="0"><span class="d"># the step's log</span>
 <span class="e">KeyError: 'DATABASE_URL'</span>
-<span class="k">::error file=app/settings.py,line=4,title=unbotch::</span>the environment variable DATABASE_URL isn't set
+<span class="k">::error<wbr> file=app/settings.py,line=4,title=unbotch::</span><wbr>the environment variable DATABASE_URL isn't set
 
 <span class="d"># the job summary</span>
 <span class="s">unbotch: why this step failed</span>
@@ -174,9 +174,10 @@ At app/settings.py:4: DATABASE_URL = os.environ["DATABASE_URL"]
 </section>
 <section class="w ci-use" aria-label="Add the step">
   <table class="ways">
-    <tr><th scope="row">GitHub Actions<small>Linux, macOS runners</small></th><td><pre tabindex="0"><code>- uses: pritam-ago/unbotch-action@v1
-  with:
-    run: npm test</code></pre></td><td class="c"><button type="button" class="copy" data-copy hidden>Copy<span class="vh"> the GitHub Actions step</span></button><a class="mkt" href="https://github.com/marketplace/actions/unbotch">Marketplace</a></td></tr>
+    <tr><th scope="row">GitHub Actions<small>Linux, macOS runners</small></th><td><pre tabindex="0"><code>steps:
+  - uses: pritam-ago/unbotch-action@v1
+    with:
+      run: python3 app/settings.py</code></pre></td><td class="c"><div class="acts"><button type="button" class="copy" data-copy hidden>Copy<span class="vh"> the GitHub Actions step</span></button><a class="act" href="https://github.com/marketplace/actions/unbotch">Marketplace</a></div></td></tr>
   </table>
 </section>
 </main>
@@ -192,6 +193,6 @@ At app/settings.py:4: DATABASE_URL = os.environ["DATABASE_URL"]
   </div>
 </footer>
 <p class="vh" id="copied" aria-live="polite"></p>
-<script src="sections.js"></script>
+<script src="sections.js?v=3"></script>
 </body>
 </html>
