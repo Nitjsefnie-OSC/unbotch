@@ -22,6 +22,9 @@ What changed in each release of unbotch. The format follows
 - Beginner mode: `--learn` (or `UNBOTCH_LEARN=1`) adds one plain line for each word in the
   output that may be new, like PATH, a port, a lockfile, a venv or the JDK, once a run.
   Without it, the output is unchanged.
+- `No module named 'distutils'` (Python 3.12 and newer removed it) says whether your code or a
+  package imports it, and offers to install setuptools into the Python that ran, which brings a
+  stand-in for it (asked, with how to undo it).
 - Seven more of the scored setup problems are explained: a pnpm `--filter` that matches no
   package (it lists the workspace's real names), an `@/` path alias nothing sets up (it reads
   tsconfig.json or jsconfig.json), a Node module like `fs` bundled for the browser (it names the
@@ -45,6 +48,13 @@ What changed in each release of unbotch. The format follows
   or not, the address it's on and the volume its data is in. `unbotch services logs <name>`
   shows the last lines of one's log, and `stop` and `start` take names (or a part of one). It
   never removes a container or volume, and says how to.
+- Six more PostgreSQL and Docker setup errors are explained, from real output: a role that
+  doesn't exist (with the `createuser` command, and whether it's your own login name), no server
+  on PostgreSQL's local socket (and, when one answers on 127.0.0.1:5432, to connect over TCP
+  instead), an extension like pgvector the server doesn't have (with the Docker image that has
+  it), `docker compose` with no compose file here (naming the one in a folder below),
+  a container name already taken (its state, and never removed for you), and an image with no
+  build for this machine's platform (`platform: linux/amd64` on Apple Silicon).
 - Projects just made with a starter command now run with a plain `unbotch`: Vite (React, Vue,
   Svelte, vanilla), Create React App, Angular, Next.js, Nuxt, SvelteKit, Astro and React Router.
   Before they were installed, unbotch only said to run `npm install`; now it offers to, as it
