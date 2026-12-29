@@ -34,7 +34,7 @@ func TestUpDryRun(t *testing.T) {
 	t.Setenv("UNBOTCH_CONFIG_DIR", t.TempDir())
 	out, code, _ := testkit.RunIn(t, dir, "-n", "up")
 	for _, w := range []string{"Nothing will run", "api", "web", "go mod download", "go build ./...", "go test ./...", "go run .",
-		"ask first", "waits for api", "make a virtual environment: .venv", "python serve.py", "site: skipped, unbotch up runs Node, Go, Python, Java and Rust parts only"} {
+		"ask first", "waits for api", "make a virtual environment: .venv", "python serve.py", "site: skipped, unbotch up runs Node, Go, Python, Java, Rust, Ruby and PHP parts only"} {
 		if !strings.Contains(out, w) {
 			t.Errorf("missing %q in:\n%s", w, out)
 		}

@@ -202,8 +202,8 @@ JavaScript, TypeScript, Go, Java, C, C++ and basic Rust.
 | Java, Kotlin | Some | Maven, Gradle, Spring Boot | From 0.9 |
 | C, C++ | Crashes and builds | CMake, a Makefile run target | Not yet |
 | Rust | Compile errors, a missing linker or OpenSSL, an old Rust | Cargo | From 0.9 |
-| Ruby | Bundler, Rails start-up, common crashes | Not yet | Not yet |
-| PHP | Composer, Laravel start-up, missing extensions | Not yet | Not yet |
+| Ruby | Bundler, Rails start-up, common crashes | From 0.9: Rails, Sinatra, Rack, Jekyll | From 0.9 |
+| PHP | Composer, Laravel start-up, missing extensions | From 0.9: Laravel, `public/index.php`, `index.php` | From 0.9 |
 | .NET, Deno | Not yet | Not yet | Not yet |
 
 Services `unbotch up` can start in a container of its own: MongoDB, PostgreSQL, MySQL, Redis,
@@ -239,7 +239,7 @@ answer needs, not that a person judged it.
   you can do. A command it suggests that could replace one carries a warning
   saying what would be lost. When it ends, it stops what it started and nothing
   else.
-- Run parts that aren't Node, Go, Python, Java or Rust with `unbotch up` (0.8.0 and
+- Run parts that aren't Node, Go, Python, Java, Rust, Ruby or PHP with `unbotch up` (0.8.0 and
   older: Node and Go only).
 - Always read a project right: on 30 public projects it had never seen, its plan
   was fully right for 13. With 30 projects, the true rate could be anywhere from

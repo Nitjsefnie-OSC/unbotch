@@ -117,7 +117,7 @@ fully right for 1, before the fixes that followed. Check what it writes.
 [scan-scores.md](scores/scan-scores.md) has every project and what went wrong.
 
 ## up
-`unbotch up` starts a project's Node, Go, Python, Java and Rust parts from RUN.md (or
+`unbotch up` starts a project's Node, Go, Python, Java, Rust, Ruby and PHP parts from RUN.md (or
 from a scan when there's none). For each part, one short line per step: check, install, setup,
 build, test, run, ready.
 
@@ -131,11 +131,16 @@ build, test, run, ready.
 - **Java.** On Windows `./mvnw` and `./gradlew` run as mvnw.cmd and gradlew.bat, and
   elsewhere a wrapper that isn't executable runs through sh. A Spring Boot part skips the
   separate build step, since running it builds it.
+- **Ruby.** `bundle install` runs again when Gemfile.lock changes. Rails gets `db:prepare` as a
+  setup step (`db:create db:migrate` before Rails 6). It runs `bin/rails server`, not `bin/dev`.
+- **PHP.** Laravel gets `migrate` as a setup step, and `key:generate` only while .env has no
+  APP_KEY: a second key would lock the app out of what the first one encrypted. Without a
+  framework, PHP's own server runs public/index.php or index.php on port 8000.
 - **Checks.** Tools on PATH, ports free (and who holds them), two parts on one
   port, a missing .env when there's a .env.example (offered, never overwritten),
   and what each part needs (below). A busy
   port gets the same fixes as plain unbotch: another port if the code reads
-  PORT or its framework takes one (Spring Boot, Django, Flask, uvicorn), or stopping its owner. When another part points at the busy port,
+  PORT or its framework takes one (Spring Boot, Django, Flask, uvicorn, Rails, Rack, Jekyll, Laravel, `php -S`), or stopping its owner. When another part points at the busy port,
   stopping the owner is offered first, and the move second, with a warning.
   These are always asked, even with -y. Values that both .env and
   .env.example leave empty are listed by name, and it waits for you to fill

@@ -98,6 +98,10 @@ func checkPart(p *plan.UpPart, all []*plan.UpPart, taken map[int]string) string 
 	// folder or a folder it runs, never overwritten.
 	for _, s := range rules.EnvSamplesNear(p.Dir) {
 		env, example := s.Target, s.Sample
+		if envAsked(all, env) {
+			continue // another part in this folder reads the same file
+		}
+		p.EnvAsked = append(p.EnvAsked, env)
 		tgt, smp := rules.RelSlash(p.Dir, env), rules.RelSlash(p.Dir, example)
 		if !checks.Exists(env) {
 			if term.Questions.Confirm(fmt.Sprintf("%s: there's no %s, only %s. Create %s from it?", p.Name, tgt, smp, tgt)) == term.Yes {
@@ -110,10 +114,10 @@ func checkPart(p *plan.UpPart, all []*plan.UpPart, taken map[int]string) string 
 				p.Warn(term.Yellow("no "+tgt+": ") + "the app may miss its settings")
 			}
 		}
-		if names := emptyInBoth(env, example); len(names) > 0 {
+		if names := leftEmpty(all, env, example); len(names) > 0 {
 			list := strings.Join(names, ", ")
 			if term.Questions.Wait(p.Name + ": fill in " + list + " in " + tgt + ", then press Enter") {
-				if names = emptyInBoth(env, example); len(names) > 0 {
+				if names = leftEmpty(all, env, example); len(names) > 0 {
 					p.Warn(term.Yellow("still empty in " + tgt + ": " + strings.Join(names, ", ")))
 				}
 			} else {
@@ -155,6 +159,15 @@ func checkPart(p *plan.UpPart, all []*plan.UpPart, taken map[int]string) string 
 		p.Warn(term.Yellow(notAnswering(n)+". ") + services.HowToStart(p.Dir, n))
 	}
 	return ""
+}
+
+func envAsked(all []*plan.UpPart, env string) bool {
+	for _, q := range all {
+		if checks.Contains(q.EnvAsked, env) {
+			return true
+		}
+	}
+	return false
 }
 
 // emptyInBoth lists the names .env leaves empty that .env.example leaves empty too: values

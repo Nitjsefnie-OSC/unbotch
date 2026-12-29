@@ -84,7 +84,7 @@ var scanSkip = map[string]bool{"node_modules": true, "vendor": true, "venv": tru
 func scanDir(root, dir string) ([]*Part, bool) {
 	var parts []*Part
 	lib := false
-	for _, f := range []func(string, string) ([]*Part, bool){scanNode, scanGo, scanPython, scanJava, scanRust, scanC} {
+	for _, f := range []func(string, string) ([]*Part, bool){scanNode, scanGo, scanPython, scanJava, scanRust, scanRuby, scanPHP, scanC} {
 		ps, l := f(root, dir)
 		parts, lib = append(parts, ps...), lib || l
 	}

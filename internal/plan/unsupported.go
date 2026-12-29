@@ -22,6 +22,9 @@ var otherStacks = []struct{ glob, name string }{
 // rubyApp is a Gemfile for an app. Many mobile and Node projects have one only for build tools.
 var rubyApp = regexp.MustCompile(`(?m)^\s*gem\s+["'](?:rails|sinatra|hanami|puma|unicorn|rack|jekyll|roda|grape)["']`)
 
+// halfKnown are languages unbotch runs, but not every project of.
+var halfKnown = map[string]bool{"Ruby": true, "PHP": true}
+
 // otherStack is a stack unbotch doesn't support, and the file that says it's here.
 type otherStack struct{ Name, File string }
 
@@ -43,8 +46,9 @@ func unsupported(root string, alongside bool) []otherStack {
 			if len(fs) == 0 || seen[s.name] {
 				continue
 			}
-			if alongside && s.name == "Ruby" {
-				if b, _ := os.ReadFile(fs[0]); !rubyApp.Match(b) {
+			if halfKnown[s.name] {
+				b, _ := os.ReadFile(fs[0])
+				if alongside && s.name == "Ruby" && !rubyApp.Match(b) || knownPart(root, d, s.name) {
 					continue
 				}
 			}
@@ -55,6 +59,16 @@ func unsupported(root string, alongside bool) []otherStack {
 		}
 	}
 	return out
+}
+
+// knownPart: the plan has this folder's Ruby or PHP already, as a part or a library.
+func knownPart(root, dir, stack string) bool {
+	scan := scanRuby
+	if stack == "PHP" {
+		scan = scanPHP
+	}
+	parts, lib := scan(root, dir)
+	return lib || len(parts) > 0
 }
 
 // escapeGlob keeps a folder whose name has [ in it (Next.js routes do) from being read as a pattern.
@@ -70,8 +84,15 @@ func Unsupported(root string, alongside bool) string {
 	for _, s := range ss {
 		names, files = append(names, s.Name), append(files, s.File)
 	}
+	if alongside && len(ss) == 1 && halfKnown[names[0]] {
+		return fmt.Sprintf("There's also %s here (%s), but nothing says how it starts: this plan leaves it out.", names[0], files[0])
+	}
 	if alongside {
 		return fmt.Sprintf("There's also %s here (%s), which I don't support yet: this plan leaves it out.", listAnd(names), strings.Join(files, ", "))
+	}
+	if len(ss) == 1 && halfKnown[names[0]] {
+		return fmt.Sprintf("This is a %s project (%s), but nothing in it says how it starts. Its README is the best place to look. "+
+			"I can still run a command you give me and explain its errors: unbotch <command>", names[0], files[0])
 	}
 	return fmt.Sprintf("This is %s %s project (%s), which I don't support yet. Its README is the best place to start. "+
 		"I can still run a command you give me and explain errors I know, like a busy port: unbotch <command>", article(names[0]), listAnd(names), strings.Join(files, ", "))
