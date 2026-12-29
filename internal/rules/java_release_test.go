@@ -151,8 +151,29 @@ func main() {
 		}
 	})
 
+	t.Run("removed source and target options", func(t *testing.T) {
+		// Actual output from Temurin javac 21.0.13.1 with -source 7 -target 7.
+		out := "warning: [options] bootstrap class path not set in conjunction with -source 7\n" +
+			"error: Source option 7 is no longer supported. Use 8 or later.\n" +
+			"error: Target option 7 is no longer supported. Use 8 or later.\n"
+		for _, output := range []string{out, "error: Target option 7 is no longer supported. Use 8 or later.\n"} {
+			d := Diagnose(&Target{Lang: "java", Cmd: []string{"javac", "-source", "7", "-target", "7", "Main.java"}, Env: []string{
+				"JAVA_HOME=", "PATH=" + empty,
+			}}, &Result{Exit: 2, Out: output})
+			all := d.Cause + "\n" + strings.Join(d.Advice, "\n")
+			for _, want := range []string{"the build asks for Java 7", "Java 8 or later", "older JDK"} {
+				if !strings.Contains(all, want) {
+					t.Errorf("want %q in:\n%s", want, all)
+				}
+			}
+			if strings.Contains(all, "lower the release") || len(d.Fixes) != 0 {
+				t.Errorf("removed option must not suggest lowering the release or offer a fix: %+v", d)
+			}
+		}
+	})
+
 	t.Run("near miss", func(t *testing.T) {
-		for _, out := range []string{"error: invalid target release candidate: 25\n", "error: invalid target release: 25.0\n"} {
+		for _, out := range []string{"error: invalid target release candidate: 25\n", "error: invalid target release: 25.0\n", "error: Source option 7.1 is no longer supported. Use 8 or later.\n", "error: Source option 7 is no longer supported. Use 8 or later?", "error: Source option 7 is no longer supported. Use 7 or later.\n"} {
 			if d := javaMore(&Target{Lang: "java"}, &Result{Exit: 1, Out: out}); d != nil {
 				t.Errorf("near miss %q triggered Java release rule: %+v", out, d)
 			}

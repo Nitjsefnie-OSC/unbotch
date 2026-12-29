@@ -123,12 +123,22 @@ func javaMore(t *Target, r *Result) *checks.Diagnosis {
 		d.Advise("install a JDK (adoptium.net), then set JAVA_HOME to its folder")
 		return d
 	}
+	// javac also reports a minimum supported source/target option when an
+	// old language level has been removed. Keep that explicit evidence.
+	if m := checks.Find(`(?:Source|Target) option (\d+) is no longer supported\. Use (\d+) or later\.(?:\s|$)`, r.Out); m != nil {
+		want, wantErr := strconv.Atoi(m[1])
+		minimum, minErr := strconv.Atoi(m[2])
+		if wantErr != nil || minErr != nil || want <= 0 || minimum <= want {
+			return nil
+		}
+		return javaRelease(t, want, minimum)
+	}
 	if m := checks.Find(`release version (\d+) not supported|invalid (?:target|source) release: (\d+)(?:\s|$)`, r.Out); m != nil {
 		want, err := strconv.Atoi(m[1] + m[2])
 		if err != nil || want <= 0 {
 			return nil
 		}
-		return javaRelease(t, want)
+		return javaRelease(t, want, 0)
 	}
 	return nil
 }
@@ -136,7 +146,7 @@ func javaMore(t *Target, r *Result) *checks.Diagnosis {
 // javaRelease compares the requested release with the Java installations
 // visible to the build. Their runtime versions are clues, not proof of which
 // compiler a build tool selected (e.g. through a toolchain).
-func javaRelease(t *Target, want int) *checks.Diagnosis {
+func javaRelease(t *Target, want, minimum int) *checks.Diagnosis {
 	d := &checks.Diagnosis{Cause: fmt.Sprintf("the build asks for Java %d, but its compiler doesn't support that release", want)}
 	newer, sameOrOlder := false, false
 	report := func(label, command string) {
@@ -176,7 +186,9 @@ func javaRelease(t *Target, want int) *checks.Diagnosis {
 	} else {
 		d.Advise("check the JDK the build actually uses (mvn -version or Maven/Gradle toolchain settings)")
 	}
-	if newer && !sameOrOlder {
+	if minimum > 0 {
+		d.Advise("the compiler says this release is no longer supported; raise the configured source/target release to Java %d or later, or use an older JDK that still supports Java %d", minimum, want)
+	} else if newer && !sameOrOlder {
 		d.Advise("a newer JDK may have dropped support for Java %d; raise --release (or the configured source/target release), or use an older JDK that still supports Java %d", want, want)
 	} else if direct {
 		d.Advise("if it's older, use a JDK %d or newer that supports the requested release and put its bin directory on PATH, or lower the release", want)
