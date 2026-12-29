@@ -63,6 +63,8 @@ TITLE = {
     78: "connect ECONNREFUSED ::1:<port>",
     79: "dial tcp: lookup <host>: no such host",
     90: "Cannot find module '@repo/<package>'",
+    101: "SyntaxError: The requested module 'node:util' does not provide an export named 'styleText'",
+    104: "Express 5 says \"listening on port 3000\", then quits",
 }
 
 rows, sec = {}, None
@@ -106,7 +108,7 @@ HEAD = """<!DOCTYPE html>
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{base}og-2026-12-29.png">
 <link rel="preload" href="{up}fonts/schibsted-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{up}style.css?v=9">
+<link rel="stylesheet" href="{up}style.css?v=10">
 </head>
 <body>
 <header class="w top">

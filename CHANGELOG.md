@@ -26,6 +26,9 @@ What changed in each release of unbotch. The format follows
 - Beginner mode: `--learn` (or `UNBOTCH_LEARN=1`) adds one plain line for each word in the
   output that may be new, like PATH, a port, a lockfile, a venv or the JDK, once a run.
   Without it, the output is unchanged.
+- `No module named 'distutils'` (Python 3.12 and newer removed it) says whether your code or a
+  package imports it, and offers to install setuptools into the Python that ran, which brings a
+  stand-in for it (asked, with how to undo it).
 - Seven more of the scored setup problems are explained: a pnpm `--filter` that matches no
   package (it lists the workspace's real names), an `@/` path alias nothing sets up (it reads
   tsconfig.json or jsconfig.json), a Node module like `fs` bundled for the browser (it names the
@@ -45,12 +48,54 @@ What changed in each release of unbotch. The format follows
   more of their client packages: meilisearch, memjs and amqp-connection-manager (Node),
   elasticsearch, meilisearch, pymemcache and aio-pika (Python), and the Elasticsearch,
   Meilisearch and memcache modules (Go).
+- `unbotch setup` reads what a project needs (Node, Python, Go, Java with Maven or Gradle,
+  Rust, pnpm or Yarn, Docker and the databases it connects to, with the versions its files
+  ask for), shows what this machine lacks, and installs it through winget, scoop, Homebrew,
+  apt or dnf after showing the exact commands and asking. It never runs anything from the
+  project, says when it uses sudo, checks that apt or dnf would install a new enough version,
+  and leaves pinned Node versions and starting databases to you. `unbotch setup <folder>`
+  looks at every repository under a folder. `--yes` installs without asking; `--dry-run`
+  only shows the commands.
 - `unbotch services` lists the containers `unbotch up` made, for every project: image, running
   or not, the address it's on and the volume its data is in. `unbotch services logs <name>`
   shows the last lines of one's log, and `stop` and `start` take names (or a part of one). It
   never removes a container or volume, and says how to.
+- Six more PostgreSQL and Docker setup errors are explained, from real output: a role that
+  doesn't exist (with the `createuser` command, and whether it's your own login name), no server
+  on PostgreSQL's local socket (and, when one answers on 127.0.0.1:5432, to connect over TCP
+  instead), an extension like pgvector the server doesn't have (with the Docker image that has
+  it), `docker compose` with no compose file here (naming the one in a folder below),
+  a container name already taken (its state, and never removed for you), and an image with no
+  build for this machine's platform (`platform: linux/amd64` on Apple Silicon).
+- Projects just made with a starter command now run with a plain `unbotch`: Vite (React, Vue,
+  Svelte, vanilla), Create React App, Angular, Next.js, Nuxt, SvelteKit, Astro and React Router.
+  Before they were installed, unbotch only said to run `npm install`; now it offers to, as it
+  already did on Windows.
+- Flask and FastAPI apps that only define their app, as in each one's first tutorial page, are
+  served (`python -m flask --app app run`, `python -m uvicorn main:app --reload`) instead of
+  run with `python app.py`, which ended at once and was reported as working.
+- `unbotch plan` reads more small projects: Express's hello world (no start script, so
+  `node index.js`), Astro's port (4321), React Router's and Parcel's dev servers, a port set in
+  lower case (`const port = 3000`, `port: ... || '3001'` in vite.config), a Python script with a
+  requirements.txt and no `__main__`, and a folder with only one script.
+- A folder that is only a web page (index.html) gets how to open or serve it, and a folder above
+  the project (`frontend/` inside it) gets the `cd` to make, instead of "I can't tell how to run
+  this folder".
+- Spring Boot with Gradle starts with `bootRun`, and "Task 'run' not found" in a Spring Boot
+  project offers it. Gradle's "Cannot find a Java installation" names the Java release
+  build.gradle asks for and the two ways on.
+
+- Mistakes people learning to code often make are explained: a Node too old for a package (it
+  reads the package's "engines", since npm only warns when it installs), a server that says
+  it's listening and quits because the port was taken (Express 5's hello world), a package name
+  one letter off in package.json, npm run from the folder above the project, and a typed
+  command one letter off (`nmp`, `pyhton`), with a fix to run the right one.
 
 ### Fixed
+
+- `python -m flask` and `python -m uvicorn` without the package installed (`python3: No module
+  named flask`) are now recognised, and uvicorn's reloader, which keeps running when the app
+  can't import a package, is diagnosed while it runs.
 
 - A bare `unbotch` in a folder with nothing it knows how to run shows its help and exits 0,
   instead of an error with exit code 2 (winget's check runs it like that). In a project folder
@@ -72,6 +117,11 @@ What changed in each release of unbotch. The format follows
 
 ### Docs and website
 
+- A new scored set, [starters](docs/scores/starters.md): plain `unbotch` on projects just made
+  with each framework's starter command (Vite, Create React App, Angular, Next.js, Nuxt,
+  SvelteKit, Astro, React Router, Spring Boot, Django) and tutorials' first pages (Express,
+  Flask, FastAPI), and on the mistakes people learning to code make. The `starters` workflow
+  (manual) makes them fresh and scores them again.
 - "Use it in CI" in the README and on the website: the
   [unbotch GitHub Action](https://github.com/marketplace/actions/unbotch), with a step to copy.
 - winget manifests for 0.7.0 in `packaging/winget`.
@@ -90,6 +140,9 @@ What changed in each release of unbotch. The format follows
 - Fewer empty gaps on the site: the errors index puts its chart under the heading, doc pages use
   the full width with a side list of sections or other docs, short lists show in columns, and
   the footer sits at the bottom of short pages.
+- Website home page: `unbotch doctor` and `unbotch explain` (with `--learn`) with real output,
+  the seven new services `up` can start, and `unbotch services` in the command list, each
+  marked as coming in the next release.
 
 ## [0.7.0] - 2026-12-29
 
