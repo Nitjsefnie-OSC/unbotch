@@ -50,6 +50,7 @@ unbotch report app.py       run it once and write unbotch-report.md to share
 
 -y   apply safe fixes without asking
 -n   only diagnose</code></pre>
+<p>In a folder with nothing it knows how to run, a bare <code>unbotch</code> shows this help and exits 0. An unknown option, or a file or command it can&#x27;t start, exits 2.</p>
 <h2 id="what-it-fixes-itself">What it fixes itself</h2>
 <ul><li>packages that are declared but not installed (pip into a .venv, npm, yarn, pnpm, go mod)</li><li>a .env file that nothing loaded</li><li>a busy port, if your code reads PORT: it runs on a free one for that run</li><li>the wrong Python, missing linker flags, C or Go files left out of the build</li><li>a few setup steps with one clear fix: <code>npm rebuild</code> after a Node upgrade, <code>prisma generate</code>, JAVA_HOME for one run, Node&#x27;s <code>--openssl-legacy-provider</code></li></ul>
 <p>When a fix is offered and you say no, the next one is offered; it stops when you&#x27;ve refused them all.</p>
