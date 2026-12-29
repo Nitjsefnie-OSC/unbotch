@@ -279,3 +279,35 @@ main > .err:last-child { padding-bottom: 76px; }
 .mini-term.step pre { min-width: 0; overflow-x: auto; }
 @media (max-width: 640px) { .mini-term.step pre { white-space: pre-wrap; overflow-wrap: anywhere; } }
 @media (prefers-color-scheme: dark) { .btn.pri, .btn.pri:hover { color: #111; } }
+
+/* Doc pages built from the repo's own docs (tools/errorpages/docs.py) */
+.doc { max-width: 980px; margin-left: auto; margin-right: auto; padding-top: 40px; padding-bottom: 76px; }
+.doc h1 { font-size: clamp(34px, 4.6vw, 56px); margin-bottom: 18px; }
+.doc h2 { font-size: clamp(24px, 2.8vw, 32px); margin: 52px 0 14px; scroll-margin-top: 20px; }
+.doc h3 { font-size: 20px; margin: 32px 0 10px; }
+.doc h4 { font-size: 17px; margin: 24px 0 8px; }
+.doc p, .doc ul, .doc ol { max-width: 44em; }
+.doc p + p, .doc ul + p, .doc ol + p, .doc p + ul, .doc p + ol { margin-top: 14px; }
+.doc ul, .doc ol { padding-left: 1.3em; margin: 12px 0; }
+.doc li { margin: 6px 0; }
+.doc li ul, .doc li ol { margin: 6px 0; }
+.doc code { font-size: .9em; overflow-wrap: anywhere; }
+.doc a { text-underline-offset: 3px; }
+.doc .code { background: var(--term); color: var(--t-ink); font-size: 14px; line-height: 1.65; padding: 16px 20px; margin: 16px 0; white-space: pre; overflow-x: auto; }
+.doc .code code { font-size: 1em; overflow-wrap: normal; }
+.tbl { overflow-x: auto; margin: 16px 0; border-top: 1px solid var(--ink); }
+.tbl table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.45; }
+.tbl th, .tbl td { text-align: left; vertical-align: top; padding: 9px 14px 9px 0; border-bottom: 1px solid var(--rule); }
+.tbl th { font-weight: 600; white-space: nowrap; }
+.tbl td code { font-size: 13px; }
+.tbl tr:target td { background: color-mix(in srgb, var(--brick) 14%, transparent); }
+.toc { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; padding: 14px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin: 8px 0 8px; font-size: 15px; }
+.toc a { color: var(--ink); }
+.toc .lab { width: 100%; }
+@media (max-width: 640px) {
+  .doc { padding-top: 28px; padding-bottom: 56px; }
+  .tbl table { font-size: 13.5px; }
+  .tbl td:nth-child(3) { min-width: 14em; }
+}
+.doc { min-height: 62vh; }
+.doc ol li::marker { font: .9em var(--mono); color: var(--soft); }

@@ -8,6 +8,7 @@ that has no page, or a page that claims more or less than its score."""
 import html, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from errors import E
+import docs
 
 repo = sys.argv[1]
 BASE = "https://pritam-ago.github.io/unbotch/"
@@ -105,12 +106,12 @@ HEAD = """<!DOCTYPE html>
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{base}og-2026-12-29.png">
 <link rel="preload" href="{up}fonts/schibsted-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{up}style.css?v=5">
+<link rel="stylesheet" href="{up}style.css?v=6">
 </head>
 <body>
 <header class="w top">
   <a class="logo" href="{up}">unbotch</a>
-  <nav aria-label="Links"><a href="{up}errors/">Errors</a><a href="https://github.com/pritam-ago/unbotch/blob/main/docs/reference.md">Docs</a><a href="https://github.com/pritam-ago/unbotch">GitHub</a></nav>
+  <nav aria-label="Links"><a href="{up}errors/">Errors</a><a href="{up}docs/">Docs</a><a href="https://github.com/pritam-ago/unbotch">GitHub</a></nav>
 </header>
 <main>
 """
@@ -121,7 +122,7 @@ FOOT = """</main>
     <span>MIT licence · v0.7.0</span>
     <a href="{up}#install">Install unbotch</a>
     <a href="https://github.com/pritam-ago/unbotch/issues">Report a missed error</a>
-    <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/problems.md">How it was scored</a>
+    <a href="{up}problems/">How it was scored</a>
     <a href="https://github.com/pritam-ago/unbotch">GitHub</a>
   </div>
 </footer>
@@ -177,7 +178,7 @@ for n in sorted(E):
 
   <h2>{verdict}</h2>
   <p>{inline(re.sub(r'^(Fixes|Explains) it\. ', '', e['does']))}</p>
-  <p class="note">Run your project through it, for example <code>unbotch npm start</code> or <code>unbotch go run .</code>. {"It asks before it changes anything. " if fixed else "For this one it tells you the cause, and the fix is yours to make. "}{tested} <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/problems.md">The scoring</a> lists the misses too. No LLM, and nothing leaves your machine.</p>
+  <p class="note">Run your project through it, for example <code>unbotch npm start</code> or <code>unbotch go run .</code>. {"It asks before it changes anything. " if fixed else "For this one it tells you the cause, and the fix is yours to make. "}{tested} <a href="../../problems/#p{n}">The scoring</a> lists the misses too. No LLM, and nothing leaves your machine.</p>
   <p class="go"><a href="../../#install">Install unbotch</a></p>
 </section>
 """
@@ -238,7 +239,8 @@ a, b = page.index("<!-- errors-chart:start -->"), page.index("<!-- errors-chart:
 with open(home, "w", encoding="utf-8") as f:
     f.write(page[:a] + chart + page[b:])
 
-urls = [BASE, BASE + "errors/"] + [f"{BASE}errors/{E[n]['slug']}/" for n in sorted(E)]
+doc_urls = docs.build(repo, HEAD, FOOT, BASE)
+urls = [BASE, BASE + "errors/"] + doc_urls + [f"{BASE}errors/{E[n]['slug']}/" for n in sorted(E)]
 with open(os.path.join(repo, "site/sitemap.xml"), "w", encoding="utf-8") as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
     for u in urls:
