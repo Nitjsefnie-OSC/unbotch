@@ -419,3 +419,4 @@ main > .err:last-child { padding-bottom: 76px; }
 }
 body { min-height: 100vh; display: flex; flex-direction: column; } body > main { flex: 1 0 auto; } .doc { min-height: 0; }
 body > .w, body > main, body > footer { width: 100%; }
+.doc.has-toc .toc { overflow-x: hidden; scrollbar-width: thin; }
