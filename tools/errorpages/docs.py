@@ -137,13 +137,16 @@ def md(text, src, rows_ids=False):
 
 def render_list(items, src):
     html_out, stack = [], []  # stack of (indent, tag)
+    flat = len({ind for ind, _, _ in items}) == 1
+    short = flat and len(items) >= 4 and all(len(re.sub(r"[`*\[\]]|\(.*?\)", "", t)) <= 48 for _, _, t in items)
+    cls = ' class="cols"' if short else ""
     for ind, ordered, text in items:
         tag = "ol" if ordered else "ul"
         start = f' start="{ordered}"' if ordered and ordered != "1" else ""
         while stack and ind < stack[-1][0]:
             html_out.append(f"</li></{stack.pop()[1]}>")
         if not stack or ind > stack[-1][0]:
-            html_out.append(f"<{tag}{start}>")
+            html_out.append(f"<{tag}{start}{cls if not stack else ''}>")
             stack.append((ind, tag))
         else:
             html_out.append("</li>")
@@ -182,11 +185,19 @@ def build(repo, head, foot, base):
         nav = ""
         if len(toc) >= 3:
             nav = '  <nav class="toc" aria-label="On this page"><span class="lab">on this page</span>' + "".join(f'<a href="#{s}">{t}</a>' for s, t in toc) + "</nav>\n"
-        page = f"""<article class="doc w">
-  <p class="kicker"><a href="../">unbotch</a> · from <a href="{src_url}">{esc(d['src'])}</a></p>
-  <h1>{esc(d['title'])}</h1>
-{nav}{body}
-</article>
+        side = ""
+        if not nav:
+            others = "".join(f'<a href="../{o["out"]}/">{esc(o["title"])}</a>' for o in DOCS if o["out"] != d["out"])
+            side = f'  <aside class="doc-side" aria-label="More docs"><span class="lab">more docs</span>{others}<a href="../errors/">The errors it knows</a></aside>\n'
+        page = f"""<article class="doc w{' has-toc' if nav else ' has-side'}">
+  <header class="doc-h">
+    <p class="kicker"><a href="../">unbotch</a> · from <a href="{src_url}">{esc(d['src'])}</a></p>
+    <h1>{esc(d['title'])}</h1>
+  </header>
+{nav}  <div class="doc-b">
+{body}
+  </div>
+{side}</article>
 """
         out = os.path.join(repo, "site", d["out"])
         os.makedirs(out, exist_ok=True)

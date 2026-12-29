@@ -106,7 +106,7 @@ HEAD = """<!DOCTYPE html>
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{base}og-2026-12-29.png">
 <link rel="preload" href="{up}fonts/schibsted-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{up}style.css?v=7">
+<link rel="stylesheet" href="{up}style.css?v=8">
 </head>
 <body>
 <header class="w top">
@@ -168,6 +168,7 @@ for n in sorted(E):
   <div class="term" aria-label="The error">
     <p class="cap"><span>what you see</span><span>{esc(r['section'])}</span></p>
 <pre tabindex="0"><span class="e">{esc(t)}</span></pre>
+    <p class="cap low"><span>{"unbotch fixes this" if fixed else "unbotch explains this"}</span><span>{"caused for real" if n in REAL else "real text replayed"}</span></p>
   </div>
 </section>
 
@@ -245,14 +246,16 @@ for s_name, ns in sorted(by_sec.items(), key=lambda kv: -len(kv[1])):
     items = "\n".join(f'    <li><a href="{E[n]["slug"]}/"><code>{esc(title_of(n))}</code><span>{"fixes" if n in FIXED else "explains"} · {"caused for real" if n in REAL else "text replayed"}</span></a></li>' for n in ns)
     lists.append(f'  <h2 id="{sid}">{esc(s_name)} <span>{len(ns)}</span></h2>\n  <ul class="egrid">\n{items}\n  </ul>')
 idx_chart = chart.replace(' <a href="errors/">All %d errors</a>' % len(E), "")
-idx = f"""<section class="ehero w">
+idx = f"""<section class="ehero solo w">
   <div>
     <p class="kicker"><a href="../">unbotch</a> · errors</p>
     <h1>{len(E)} errors unbotch knows. <span>Each with its fix.</span></h1>
     <p class="lede">Setup errors from Node, Go, Python, Docker and databases. Each page has the cause, the fix by hand, and what unbotch does. Only errors it fixed or explained when tested are listed.</p>
     <nav class="etoc" aria-label="Kinds">{"".join(toc)}</nav>
   </div>
-  <figure class="panel">
+</section>
+<section class="w">
+  <figure class="panel idx">
 {idx_chart}
   </figure>
 </section>
