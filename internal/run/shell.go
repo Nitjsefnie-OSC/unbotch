@@ -27,7 +27,7 @@ func shellScript(cmd []string) string {
 		if !strings.HasPrefix(cmd[i], "-") {
 			return "" // bash script.sh
 		}
-		if cmd[i] == "-o" { // -o pipefail takes a value
+		if !strings.HasPrefix(cmd[i], "--") && strings.HasSuffix(cmd[i], "o") { // -o pipefail, -eo pipefail
 			i++
 		}
 	}

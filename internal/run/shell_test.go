@@ -13,6 +13,8 @@ func TestShellScript(t *testing.T) {
 		{[]string{"bash", "-c", "npm test"}, "npm test"},
 		{[]string{"/bin/sh", "-ec", "go test ./..."}, "go test ./..."},
 		{[]string{"bash", "-e", "-o", "pipefail", "-c", "make"}, "make"},
+		{[]string{"bash", "-eo", "pipefail", "-c", "npm ci"}, "npm ci"},
+		{[]string{"bash", "--noprofile", "--norc", "-c", "npm ci"}, "npm ci"},
 		{[]string{"bash", "script.sh"}, ""},
 		{[]string{"npm", "-c", "x"}, ""},
 		{[]string{"bash", "-c"}, ""},
