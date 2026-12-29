@@ -7,6 +7,10 @@ What changed in each release of unbotch. The format follows
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-29
+
+`-y` no longer installs packages without asking: see Changed.
+
 ### Added
 
 - Spring Boot's `Failed to configure a DataSource: 'url' attribute is not specified` is
@@ -57,8 +61,8 @@ What changed in each release of unbotch. The format follows
   apt or dnf after showing the exact commands and asking. It never runs anything from the
   project, says when it uses sudo, checks that apt or dnf would install a new enough version,
   and leaves pinned Node versions and starting databases to you. `unbotch setup <folder>`
-  looks at every repository under a folder. `--yes` installs without asking; `--dry-run`
-  only shows the commands.
+  looks at every repository under a folder. `--yes` installs without asking, except
+  with sudo; `--dry-run` only shows the commands.
 - `unbotch services` lists the containers `unbotch up` made, for every project: image, running
   or not, the address it's on and the volume its data is in. `unbotch services logs <name>`
   shows the last lines of one's log, and `stop` and `start` take names (or a part of one). It
@@ -295,7 +299,8 @@ The first public release.
 - `unbotch up`: starts every part of a project, in order.
 - Windows support: questions in a real console, working colours, Ctrl+C with npm.
 
-[Unreleased]: https://github.com/pritam-ago/unbotch/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/pritam-ago/unbotch/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/pritam-ago/unbotch/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/pritam-ago/unbotch/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/pritam-ago/unbotch/compare/v0.6.0-beta.1...v0.6.0
 [0.6.0-beta.1]: https://github.com/pritam-ago/unbotch/compare/v0.4.0...v0.6.0-beta.1
