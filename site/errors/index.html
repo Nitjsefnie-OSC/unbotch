@@ -21,7 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://pritam-ago.github.io/unbotch/og-2026-12-29.png">
 <link rel="preload" href="../fonts/schibsted-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../style.css?v=6">
+<link rel="stylesheet" href="../style.css?v=7">
 </head>
 <body>
 <header class="w top">
@@ -29,107 +29,130 @@
   <nav aria-label="Links"><a href="../errors/">Errors</a><a href="../docs/">Docs</a><a href="https://github.com/pritam-ago/unbotch">GitHub</a></nav>
 </header>
 <main>
-<article class="err w">
-  <h1>Errors unbotch knows.</h1>
-  <p class="lede">64 setup errors from Node, Go, Docker and databases. Each page has the cause, the fix by hand, and what unbotch does. Only errors it fixed or explained when tested are listed. Some were tested for real; for the rest, marked "text replayed", the test only replayed the error text.</p>
-</article>
-<section class="err w">
-  <h2>Ports</h2>
-  <ul class="list">
-    <li><a href="eaddrinuse-address-already-in-use/"><code>listen EADDRINUSE: address already in use</code></a><span>fixes</span></li>
-    <li><a href="something-is-already-running-on-port-3000/"><code>Something is already running on port 3000</code></a><span>explains, text replayed</span></li>
-    <li><a href="go-bind-address-already-in-use/"><code>bind: address already in use</code></a><span>fixes</span></li>
-    <li><a href="only-one-usage-of-each-socket-address-is-normally-permitted/"><code>Only one usage of each socket address (protocol/network address/port) is normally permitted</code></a><span>explains</span></li>
-    <li><a href="vite-port-5173-is-already-in-use/"><code>Error: Port 5173 is already in use</code></a><span>explains, text replayed</span></li>
+<section class="ehero w">
+  <div>
+    <p class="kicker"><a href="../">unbotch</a> · errors</p>
+    <h1>64 errors unbotch knows. <span>Each with its fix.</span></h1>
+    <p class="lede">Setup errors from Node, Go, Python, Docker and databases. Each page has the cause, the fix by hand, and what unbotch does. Only errors it fixed or explained when tested are listed.</p>
+    <nav class="etoc" aria-label="Kinds"><a href="#databases">Databases <span>15</span></a><a href="#packages">Packages <span>11</span></a><a href="#versions">Versions <span>9</span></a><a href="#docker">Docker <span>6</span></a><a href="#network">Network <span>6</span></a><a href="#ports">Ports <span>5</span></a><a href="#env">.env <span>4</span></a><a href="#permissions">Permissions <span>3</span></a><a href="#typescript">TypeScript <span>2</span></a><a href="#monorepos">Monorepos <span>2</span></a><a href="#windows">Windows <span>1</span></a></nav>
+  </div>
+  <figure class="panel">
+<!-- errors-chart:start -->
+    <figcaption><b>The errors it knows, by kind</b><span><i class="key k1"></i>caused for real in the test <i class="key k2"></i>its real error text replayed</span></figcaption>
+    <table class="chart kinds">
+      <tr><th scope="row">Databases<small>explains 15</small></th><td><div class="bar two" title="4 caused for real, 11 replayed"><i style="width:26.7%"></i><u style="width:73.3%"></u></div></td><td class="v"><b>15</b></td></tr>
+      <tr><th scope="row">Packages<small>fixes 3, explains 8</small></th><td><div class="bar two" title="6 caused for real, 5 replayed"><i style="width:40.0%"></i><u style="width:33.3%"></u></div></td><td class="v"><b>11</b></td></tr>
+      <tr><th scope="row">Versions<small>fixes 2, explains 7</small></th><td><div class="bar two" title="7 caused for real, 2 replayed"><i style="width:46.7%"></i><u style="width:13.3%"></u></div></td><td class="v"><b>9</b></td></tr>
+      <tr><th scope="row">Docker<small>explains 6</small></th><td><div class="bar two" title="0 caused for real, 6 replayed"><i style="width:0.0%"></i><u style="width:40.0%"></u></div></td><td class="v"><b>6</b></td></tr>
+      <tr><th scope="row">Network<small>explains 6</small></th><td><div class="bar two" title="3 caused for real, 3 replayed"><i style="width:20.0%"></i><u style="width:20.0%"></u></div></td><td class="v"><b>6</b></td></tr>
+      <tr><th scope="row">Ports<small>fixes 2, explains 3</small></th><td><div class="bar two" title="3 caused for real, 2 replayed"><i style="width:20.0%"></i><u style="width:13.3%"></u></div></td><td class="v"><b>5</b></td></tr>
+      <tr><th scope="row">.env<small>fixes 2, explains 2</small></th><td><div class="bar two" title="4 caused for real, 0 replayed"><i style="width:26.7%"></i><u style="width:0.0%"></u></div></td><td class="v"><b>4</b></td></tr>
+      <tr><th scope="row">Permissions<small>explains 3</small></th><td><div class="bar two" title="0 caused for real, 3 replayed"><i style="width:0.0%"></i><u style="width:20.0%"></u></div></td><td class="v"><b>3</b></td></tr>
+      <tr><th scope="row">TypeScript<small>explains 2</small></th><td><div class="bar two" title="0 caused for real, 2 replayed"><i style="width:0.0%"></i><u style="width:13.3%"></u></div></td><td class="v"><b>2</b></td></tr>
+      <tr><th scope="row">Monorepos<small>fixes 1, explains 1</small></th><td><div class="bar two" title="2 caused for real, 0 replayed"><i style="width:13.3%"></i><u style="width:0.0%"></u></div></td><td class="v"><b>2</b></td></tr>
+      <tr><th scope="row">Windows<small>explains 1</small></th><td><div class="bar two" title="1 caused for real, 0 replayed"><i style="width:6.7%"></i><u style="width:0.0%"></u></div></td><td class="v"><b>1</b></td></tr>
+    </table>
+    <p class="fine">From the break test: 30 caused for real and 34 replayed. It fixes 10 and explains 54, each with the cause and the fix by hand.</p>
+<!-- errors-chart:end -->
+  </figure>
+</section>
+<section class="w elist">
+  <h2 id="databases">Databases <span>15</span></h2>
+  <ul class="egrid">
+    <li><a href="mongooseserverselectionerror-connect-econnrefused/"><code>MongooseServerSelectionError: connect ECONNREFUSED</code><span>explains · caused for real</span></a></li>
+    <li><a href="mongoservererror-bad-auth-authentication-failed/"><code>MongoServerError: bad auth : authentication failed</code><span>explains · text replayed</span></a></li>
+    <li><a href="mongoparseerror-invalid-scheme/"><code>MongoParseError: Invalid scheme</code><span>explains · text replayed</span></a></li>
+    <li><a href="querysrv-enotfound/"><code>querySrv ENOTFOUND</code><span>explains · text replayed</span></a></li>
+    <li><a href="mongoose-buffering-timed-out-after-10000ms/"><code>Operation &#x27;users.findOne()&#x27; buffering timed out after 10000ms</code><span>explains · caused for real</span></a></li>
+    <li><a href="could-not-connect-to-any-servers-in-your-mongodb-atlas-cluster/"><code>MongooseServerSelectionError: Could not connect to any servers in your MongoDB Atlas cluster</code><span>explains · text replayed</span></a></li>
+    <li><a href="postgresql-password-authentication-failed-for-user/"><code>password authentication failed for user</code><span>explains · text replayed</span></a></li>
+    <li><a href="connect-econnrefused-127-0-0-1-5432/"><code>connect ECONNREFUSED 127.0.0.1:5432</code><span>explains · caused for real</span></a></li>
+    <li><a href="prisma-p1001-cant-reach-database-server/"><code>P1001: Can&#x27;t reach database server</code><span>explains · text replayed</span></a></li>
+    <li><a href="prisma-p1000-authentication-failed-against-database-server/"><code>P1000: Authentication failed against database server</code><span>explains · text replayed</span></a></li>
+    <li><a href="the-table-does-not-exist-in-the-current-database/"><code>The table &#x27;main.X&#x27; does not exist in the current database</code><span>explains · text replayed</span></a></li>
+    <li><a href="mysql-er-access-denied-error/"><code>ER_ACCESS_DENIED_ERROR</code><span>explains · text replayed</span></a></li>
+    <li><a href="mysql-er-not-supported-auth-mode/"><code>ER_NOT_SUPPORTED_AUTH_MODE</code><span>explains · text replayed</span></a></li>
+    <li><a href="redis-connect-econnrefused-127-0-0-1-6379/"><code>Error: connect ECONNREFUSED 127.0.0.1:6379</code><span>explains · caused for real</span></a></li>
+    <li><a href="sqlstate-hy000-2002-connection-refused/"><code>SQLSTATE[HY000] [2002] Connection refused</code><span>explains · text replayed</span></a></li>
   </ul>
-  <h2>Packages</h2>
-  <ul class="list">
-    <li><a href="error-cannot-find-module/"><code>Error: Cannot find module</code></a><span>fixes</span></li>
-    <li><a href="npm-err-code-eresolve/"><code>npm ERR! code ERESOLVE</code></a><span>explains, text replayed</span></li>
-    <li><a href="npm-err-code-enoent/"><code>npm ERR! code ENOENT</code></a><span>explains</span></li>
-    <li><a href="npm-err-missing-script-start/"><code>npm ERR! missing script: start</code></a><span>explains</span></li>
-    <li><a href="sh-next-not-found/"><code>sh: 1: next: not found</code></a><span>fixes</span></li>
-    <li><a href="is-not-recognized-as-an-internal-or-external-command/"><code>&#x27;X&#x27; is not recognized as an internal or external command</code></a><span>explains</span></li>
-    <li><a href="command-not-found-tsx/"><code>command not found: tsx</code></a><span>fixes</span></li>
-    <li><a href="compiled-against-a-different-node-js-version-node-module-version/"><code>was compiled against a different Node.js version using NODE_MODULE_VERSION</code></a><span>explains, text replayed</span></li>
-    <li><a href="could-not-load-the-sharp-module/"><code>Could not load the &quot;sharp&quot; module</code></a><span>explains, text replayed</span></li>
-    <li><a href="cannot-find-module-rollup-rollup-linux-x64-gnu/"><code>Error: Cannot find module &#x27;@rollup/rollup-linux-x64-gnu&#x27;</code></a><span>explains, text replayed</span></li>
-    <li><a href="the-engine-node-is-incompatible-with-this-module/"><code>The engine &quot;node&quot; is incompatible with this module</code></a><span>explains, text replayed</span></li>
+  <h2 id="packages">Packages <span>11</span></h2>
+  <ul class="egrid">
+    <li><a href="error-cannot-find-module/"><code>Error: Cannot find module</code><span>fixes · caused for real</span></a></li>
+    <li><a href="npm-err-code-eresolve/"><code>npm ERR! code ERESOLVE</code><span>explains · text replayed</span></a></li>
+    <li><a href="npm-err-code-enoent/"><code>npm ERR! code ENOENT</code><span>explains · caused for real</span></a></li>
+    <li><a href="npm-err-missing-script-start/"><code>npm ERR! missing script: start</code><span>explains · caused for real</span></a></li>
+    <li><a href="sh-next-not-found/"><code>sh: 1: next: not found</code><span>fixes · caused for real</span></a></li>
+    <li><a href="is-not-recognized-as-an-internal-or-external-command/"><code>&#x27;X&#x27; is not recognized as an internal or external command</code><span>explains · caused for real</span></a></li>
+    <li><a href="command-not-found-tsx/"><code>command not found: tsx</code><span>fixes · caused for real</span></a></li>
+    <li><a href="compiled-against-a-different-node-js-version-node-module-version/"><code>was compiled against a different Node.js version using NODE_MODULE_VERSION</code><span>explains · text replayed</span></a></li>
+    <li><a href="could-not-load-the-sharp-module/"><code>Could not load the &quot;sharp&quot; module</code><span>explains · text replayed</span></a></li>
+    <li><a href="cannot-find-module-rollup-rollup-linux-x64-gnu/"><code>Error: Cannot find module &#x27;@rollup/rollup-linux-x64-gnu&#x27;</code><span>explains · text replayed</span></a></li>
+    <li><a href="the-engine-node-is-incompatible-with-this-module/"><code>The engine &quot;node&quot; is incompatible with this module</code><span>explains · text replayed</span></a></li>
   </ul>
-  <h2>Versions</h2>
-  <ul class="list">
-    <li><a href="error-0308010c-digital-envelope-routines-unsupported/"><code>error:0308010C:digital envelope routines::unsupported</code></a><span>explains, text replayed</span></li>
-    <li><a href="err-require-esm-require-of-es-module/"><code>Error [ERR_REQUIRE_ESM]: require() of ES Module</code></a><span>explains, text replayed</span></li>
-    <li><a href="require-is-not-defined-in-es-module-scope/"><code>ReferenceError: require is not defined in ES module scope</code></a><span>explains</span></li>
-    <li><a href="err-module-not-found-cannot-find-module/"><code>Error [ERR_MODULE_NOT_FOUND]: Cannot find module</code></a><span>explains</span></li>
-    <li><a href="go-cannot-find-main-module/"><code>go: cannot find main module</code></a><span>explains</span></li>
-    <li><a href="go-mod-file-not-found-in-current-directory-or-any-parent-directory/"><code>go.mod file not found in current directory or any parent directory</code></a><span>explains</span></li>
-    <li><a href="missing-go-sum-entry-for-module-providing-package/"><code>missing go.sum entry for module providing package</code></a><span>fixes</span></li>
-    <li><a href="package-is-not-in-goroot/"><code>is not in GOROOT</code></a><span>explains</span></li>
-    <li><a href="go-inconsistent-vendoring/"><code>go: inconsistent vendoring</code></a><span>fixes</span></li>
+  <h2 id="versions">Versions <span>9</span></h2>
+  <ul class="egrid">
+    <li><a href="error-0308010c-digital-envelope-routines-unsupported/"><code>error:0308010C:digital envelope routines::unsupported</code><span>explains · text replayed</span></a></li>
+    <li><a href="err-require-esm-require-of-es-module/"><code>Error [ERR_REQUIRE_ESM]: require() of ES Module</code><span>explains · text replayed</span></a></li>
+    <li><a href="require-is-not-defined-in-es-module-scope/"><code>ReferenceError: require is not defined in ES module scope</code><span>explains · caused for real</span></a></li>
+    <li><a href="err-module-not-found-cannot-find-module/"><code>Error [ERR_MODULE_NOT_FOUND]: Cannot find module</code><span>explains · caused for real</span></a></li>
+    <li><a href="go-cannot-find-main-module/"><code>go: cannot find main module</code><span>explains · caused for real</span></a></li>
+    <li><a href="go-mod-file-not-found-in-current-directory-or-any-parent-directory/"><code>go.mod file not found in current directory or any parent directory</code><span>explains · caused for real</span></a></li>
+    <li><a href="missing-go-sum-entry-for-module-providing-package/"><code>missing go.sum entry for module providing package</code><span>fixes · caused for real</span></a></li>
+    <li><a href="package-is-not-in-goroot/"><code>is not in GOROOT</code><span>explains · caused for real</span></a></li>
+    <li><a href="go-inconsistent-vendoring/"><code>go: inconsistent vendoring</code><span>fixes · caused for real</span></a></li>
   </ul>
-  <h2>.env</h2>
-  <ul class="list">
-    <li><a href="mongooseerror-the-uri-parameter-to-openuri-must-be-a-string-got-undefined/"><code>MongooseError: The &#x27;uri&#x27; parameter to &#x27;openUri()&#x27; must be a string, got &quot;undefined&quot;</code></a><span>explains</span></li>
-    <li><a href="secretorprivatekey-must-have-a-value/"><code>secretOrPrivateKey must have a value</code></a><span>fixes</span></li>
-    <li><a href="environment-variable-not-found-database-url/"><code>Environment variable not found: DATABASE_URL</code></a><span>fixes</span></li>
-    <li><a href="invalid-environment-variables/"><code>Invalid environment variables</code></a><span>explains</span></li>
+  <h2 id="docker">Docker <span>6</span></h2>
+  <ul class="egrid">
+    <li><a href="cannot-connect-to-the-docker-daemon-is-the-docker-daemon-running/"><code>Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?</code><span>explains · text replayed</span></a></li>
+    <li><a href="open-pipe-dockerdesktoplinuxengine-the-system-cannot-find-the-file-specified/"><code>open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified</code><span>explains · text replayed</span></a></li>
+    <li><a href="docker-bind-failed-port-is-already-allocated/"><code>Bind for 0.0.0.0:5432 failed: port is already allocated</code><span>explains · text replayed</span></a></li>
+    <li><a href="docker-ports-are-not-available-exposing-port-tcp/"><code>ports are not available: exposing port TCP</code><span>explains · text replayed</span></a></li>
+    <li><a href="exec-docker-entrypoint-sh-no-such-file-or-directory/"><code>exec /usr/local/bin/docker-entrypoint.sh: no such file or directory</code><span>explains · text replayed</span></a></li>
+    <li><a href="docker-pull-access-denied/"><code>pull access denied for &lt;image&gt;, repository does not exist or may require &#x27;docker login&#x27;</code><span>explains · text replayed</span></a></li>
   </ul>
-  <h2>Databases</h2>
-  <ul class="list">
-    <li><a href="mongooseserverselectionerror-connect-econnrefused/"><code>MongooseServerSelectionError: connect ECONNREFUSED</code></a><span>explains</span></li>
-    <li><a href="mongoservererror-bad-auth-authentication-failed/"><code>MongoServerError: bad auth : authentication failed</code></a><span>explains, text replayed</span></li>
-    <li><a href="mongoparseerror-invalid-scheme/"><code>MongoParseError: Invalid scheme</code></a><span>explains, text replayed</span></li>
-    <li><a href="querysrv-enotfound/"><code>querySrv ENOTFOUND</code></a><span>explains, text replayed</span></li>
-    <li><a href="mongoose-buffering-timed-out-after-10000ms/"><code>Operation &#x27;users.findOne()&#x27; buffering timed out after 10000ms</code></a><span>explains</span></li>
-    <li><a href="could-not-connect-to-any-servers-in-your-mongodb-atlas-cluster/"><code>MongooseServerSelectionError: Could not connect to any servers in your MongoDB Atlas cluster</code></a><span>explains, text replayed</span></li>
-    <li><a href="postgresql-password-authentication-failed-for-user/"><code>password authentication failed for user</code></a><span>explains, text replayed</span></li>
-    <li><a href="connect-econnrefused-127-0-0-1-5432/"><code>connect ECONNREFUSED 127.0.0.1:5432</code></a><span>explains</span></li>
-    <li><a href="prisma-p1001-cant-reach-database-server/"><code>P1001: Can&#x27;t reach database server</code></a><span>explains, text replayed</span></li>
-    <li><a href="prisma-p1000-authentication-failed-against-database-server/"><code>P1000: Authentication failed against database server</code></a><span>explains, text replayed</span></li>
-    <li><a href="the-table-does-not-exist-in-the-current-database/"><code>The table &#x27;main.X&#x27; does not exist in the current database</code></a><span>explains, text replayed</span></li>
-    <li><a href="mysql-er-access-denied-error/"><code>ER_ACCESS_DENIED_ERROR</code></a><span>explains, text replayed</span></li>
-    <li><a href="mysql-er-not-supported-auth-mode/"><code>ER_NOT_SUPPORTED_AUTH_MODE</code></a><span>explains, text replayed</span></li>
-    <li><a href="redis-connect-econnrefused-127-0-0-1-6379/"><code>Error: connect ECONNREFUSED 127.0.0.1:6379</code></a><span>explains</span></li>
-    <li><a href="sqlstate-hy000-2002-connection-refused/"><code>SQLSTATE[HY000] [2002] Connection refused</code></a><span>explains, text replayed</span></li>
+  <h2 id="network">Network <span>6</span></h2>
+  <ul class="egrid">
+    <li><a href="getaddrinfo-enotfound/"><code>getaddrinfo ENOTFOUND</code><span>explains · caused for real</span></a></li>
+    <li><a href="getaddrinfo-eai-again/"><code>getaddrinfo EAI_AGAIN</code><span>explains · text replayed</span></a></li>
+    <li><a href="unable-to-get-local-issuer-certificate/"><code>unable to get local issuer certificate</code><span>explains · text replayed</span></a></li>
+    <li><a href="self-signed-certificate-in-certificate-chain/"><code>self-signed certificate in certificate chain</code><span>explains · text replayed</span></a></li>
+    <li><a href="connect-econnrefused-1/"><code>connect ECONNREFUSED ::1:&lt;port&gt;</code><span>explains · caused for real</span></a></li>
+    <li><a href="go-dial-tcp-lookup-no-such-host/"><code>dial tcp: lookup &lt;host&gt;: no such host</code><span>explains · caused for real</span></a></li>
   </ul>
-  <h2>Docker</h2>
-  <ul class="list">
-    <li><a href="cannot-connect-to-the-docker-daemon-is-the-docker-daemon-running/"><code>Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?</code></a><span>explains, text replayed</span></li>
-    <li><a href="open-pipe-dockerdesktoplinuxengine-the-system-cannot-find-the-file-specified/"><code>open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified</code></a><span>explains, text replayed</span></li>
-    <li><a href="docker-bind-failed-port-is-already-allocated/"><code>Bind for 0.0.0.0:5432 failed: port is already allocated</code></a><span>explains, text replayed</span></li>
-    <li><a href="docker-ports-are-not-available-exposing-port-tcp/"><code>ports are not available: exposing port TCP</code></a><span>explains, text replayed</span></li>
-    <li><a href="exec-docker-entrypoint-sh-no-such-file-or-directory/"><code>exec /usr/local/bin/docker-entrypoint.sh: no such file or directory</code></a><span>explains, text replayed</span></li>
-    <li><a href="docker-pull-access-denied/"><code>pull access denied for &lt;image&gt;, repository does not exist or may require &#x27;docker login&#x27;</code></a><span>explains, text replayed</span></li>
+  <h2 id="ports">Ports <span>5</span></h2>
+  <ul class="egrid">
+    <li><a href="eaddrinuse-address-already-in-use/"><code>listen EADDRINUSE: address already in use</code><span>fixes · caused for real</span></a></li>
+    <li><a href="something-is-already-running-on-port-3000/"><code>Something is already running on port 3000</code><span>explains · text replayed</span></a></li>
+    <li><a href="go-bind-address-already-in-use/"><code>bind: address already in use</code><span>fixes · caused for real</span></a></li>
+    <li><a href="only-one-usage-of-each-socket-address-is-normally-permitted/"><code>Only one usage of each socket address (protocol/network address/port) is normally permitted</code><span>explains · caused for real</span></a></li>
+    <li><a href="vite-port-5173-is-already-in-use/"><code>Error: Port 5173 is already in use</code><span>explains · text replayed</span></a></li>
   </ul>
-  <h2>Network</h2>
-  <ul class="list">
-    <li><a href="getaddrinfo-enotfound/"><code>getaddrinfo ENOTFOUND</code></a><span>explains</span></li>
-    <li><a href="getaddrinfo-eai-again/"><code>getaddrinfo EAI_AGAIN</code></a><span>explains, text replayed</span></li>
-    <li><a href="unable-to-get-local-issuer-certificate/"><code>unable to get local issuer certificate</code></a><span>explains, text replayed</span></li>
-    <li><a href="self-signed-certificate-in-certificate-chain/"><code>self-signed certificate in certificate chain</code></a><span>explains, text replayed</span></li>
-    <li><a href="connect-econnrefused-1/"><code>connect ECONNREFUSED ::1:&lt;port&gt;</code></a><span>explains</span></li>
-    <li><a href="go-dial-tcp-lookup-no-such-host/"><code>dial tcp: lookup &lt;host&gt;: no such host</code></a><span>explains</span></li>
+  <h2 id="env">.env <span>4</span></h2>
+  <ul class="egrid">
+    <li><a href="mongooseerror-the-uri-parameter-to-openuri-must-be-a-string-got-undefined/"><code>MongooseError: The &#x27;uri&#x27; parameter to &#x27;openUri()&#x27; must be a string, got &quot;undefined&quot;</code><span>explains · caused for real</span></a></li>
+    <li><a href="secretorprivatekey-must-have-a-value/"><code>secretOrPrivateKey must have a value</code><span>fixes · caused for real</span></a></li>
+    <li><a href="environment-variable-not-found-database-url/"><code>Environment variable not found: DATABASE_URL</code><span>fixes · caused for real</span></a></li>
+    <li><a href="invalid-environment-variables/"><code>Invalid environment variables</code><span>explains · caused for real</span></a></li>
   </ul>
-  <h2>Permissions</h2>
-  <ul class="list">
-    <li><a href="eacces-permission-denied-mkdir/"><code>EACCES: permission denied, mkdir</code></a><span>explains, text replayed</span></li>
-    <li><a href="eperm-operation-not-permitted-rename/"><code>EPERM: operation not permitted, rename</code></a><span>explains, text replayed</span></li>
-    <li><a href="cannot-be-loaded-because-running-scripts-is-disabled-on-this-system/"><code>cannot be loaded because running scripts is disabled on this system</code></a><span>explains, text replayed</span></li>
+  <h2 id="permissions">Permissions <span>3</span></h2>
+  <ul class="egrid">
+    <li><a href="eacces-permission-denied-mkdir/"><code>EACCES: permission denied, mkdir</code><span>explains · text replayed</span></a></li>
+    <li><a href="eperm-operation-not-permitted-rename/"><code>EPERM: operation not permitted, rename</code><span>explains · text replayed</span></a></li>
+    <li><a href="cannot-be-loaded-because-running-scripts-is-disabled-on-this-system/"><code>cannot be loaded because running scripts is disabled on this system</code><span>explains · text replayed</span></a></li>
   </ul>
-  <h2>TypeScript</h2>
-  <ul class="list">
-    <li><a href="typescript-error-ts2307-cannot-find-module/"><code>error TS2307: Cannot find module</code></a><span>explains, text replayed</span></li>
-    <li><a href="typescript-error-ts2688-cannot-find-type-definition-file-for/"><code>error TS2688: Cannot find type definition file for</code></a><span>explains, text replayed</span></li>
+  <h2 id="typescript">TypeScript <span>2</span></h2>
+  <ul class="egrid">
+    <li><a href="typescript-error-ts2307-cannot-find-module/"><code>error TS2307: Cannot find module</code><span>explains · text replayed</span></a></li>
+    <li><a href="typescript-error-ts2688-cannot-find-type-definition-file-for/"><code>error TS2688: Cannot find type definition file for</code><span>explains · text replayed</span></a></li>
   </ul>
-  <h2>Monorepos</h2>
-  <ul class="list">
-    <li><a href="monorepo-cannot-find-module-repo/"><code>Cannot find module &#x27;@repo/&lt;package&gt;&#x27;</code></a><span>explains</span></li>
-    <li><a href="turbo-command-not-found/"><code>turbo: command not found</code></a><span>fixes</span></li>
+  <h2 id="monorepos">Monorepos <span>2</span></h2>
+  <ul class="egrid">
+    <li><a href="monorepo-cannot-find-module-repo/"><code>Cannot find module &#x27;@repo/&lt;package&gt;&#x27;</code><span>explains · caused for real</span></a></li>
+    <li><a href="turbo-command-not-found/"><code>turbo: command not found</code><span>fixes · caused for real</span></a></li>
   </ul>
-  <h2>Windows</h2>
-  <ul class="list">
-    <li><a href="node-env-is-not-recognized-as-an-internal-or-external-command/"><code>&#x27;NODE_ENV&#x27; is not recognized as an internal or external command</code></a><span>explains</span></li>
+  <h2 id="windows">Windows <span>1</span></h2>
+  <ul class="egrid">
+    <li><a href="node-env-is-not-recognized-as-an-internal-or-external-command/"><code>&#x27;NODE_ENV&#x27; is not recognized as an internal or external command</code><span>explains · caused for real</span></a></li>
   </ul>
 </section>
 </main>

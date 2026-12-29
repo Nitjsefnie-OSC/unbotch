@@ -21,7 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://pritam-ago.github.io/unbotch/og-2026-12-29.png">
 <link rel="preload" href="../../fonts/schibsted-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../style.css?v=6">
+<link rel="stylesheet" href="../../style.css?v=7">
 </head>
 <body>
 <header class="w top">
@@ -29,45 +29,62 @@
   <nav aria-label="Links"><a href="../../errors/">Errors</a><a href="../../docs/">Docs</a><a href="https://github.com/pritam-ago/unbotch">GitHub</a></nav>
 </header>
 <main>
-<article class="err w">
-  <p class="kicker"><a href="../">Errors</a> · Packages</p>
-  <h1><code>The engine &quot;node&quot; is incompatible with this module</code></h1>
-  <p class="lede">The installed Node.js is outside the package&#x27;s engines range.</p>
-</article>
-
-<section class="band" aria-label="The error">
-  <div class="w">
-    <p class="cap"><span>what you see</span></p>
+<section class="ehero w">
+  <div>
+    <p class="kicker"><a href="../">Errors</a> · Packages</p>
+    <h1><code>The engine &quot;node&quot; is incompatible with this module</code></h1>
+    <p class="lede">The installed Node.js is outside the package&#x27;s engines range.</p>
+    <p class="verdict"><span class="tag">Explains it</span><span class="lab">its real error text replayed in the test</span></p>
+  </div>
+  <div class="term" aria-label="The error">
+    <p class="cap"><span>what you see</span><span>Packages</span></p>
 <pre tabindex="0"><span class="e">The engine &quot;node&quot; is incompatible with this module</span></pre>
   </div>
 </section>
 
-<section class="err w">
-  <h2>Why it happens</h2>
-  <p>A package declares in its engines field which Node.js versions it supports, and your Node is outside that range.</p>
-
-  <h2>Fix it by hand</h2>
-  <ol class="steps">
+<section class="w erows">
+  <article class="row">
+    <div class="row-l">
+      <h2 class="tt">Why it happens</h2>
+      <p>A package declares in its engines field which Node.js versions it supports, and your Node is outside that range.</p>
+    </div>
+    <div class="panel fixp">
+      <p class="lab">fix it by hand</p>
+      <ol class="steps">
     <li>Check your version: <code>node -v</code>.</li>
     <li>Install a Node version in the range the error shows, for example with nvm, fnm or Volta.</li>
-  </ol>
+      </ol>
+    </div>
+  </article>
 
-  <h2>unbotch explains this</h2>
-  <p>It names the package, the Node range it needs and the version you have.</p>
-  <p class="note">Run your project through it, for example <code>unbotch npm start</code> or <code>unbotch go run .</code>. For this one it tells you the cause, and the fix is yours to make. This was tested by replaying this error's real text, not by causing the failure itself, so it shows that unbotch recognises the error. <a href="../../problems/#p26">The scoring</a> lists the misses too. No LLM, and nothing leaves your machine.</p>
-  <p class="go"><a href="../../#install">Install unbotch</a></p>
+  <article class="row">
+    <div class="row-l">
+      <h2 class="tt"><span>unbotch</span> explains it</h2>
+      <p>It names the package, the Node range it needs and the version you have.</p>
+      <div class="ctas"><a class="btn pri" href="../../#install">Install unbotch</a><a class="btn" href="../../problems/#p26">How it was scored</a></div>
+    </div>
+    <div class="term" aria-label="How to try it">
+      <p class="cap"><span>run your project through it</span><span>no LLM · nothing leaves your machine</span></p>
+<pre tabindex="0"><span class="f">$</span> unbotch npm start
+<span class="f">$</span> unbotch go run .
+<span class="f">$</span> unbotch python app.py
+<span class="d"># it names the cause; the fix is yours to make</span></pre>
+      <p class="cap low"><span>This was tested by replaying this error's real text, not by causing the failure itself, so it shows that unbotch recognises the error.</span></p>
+    </div>
+  </article>
 </section>
 
-<section class="err w rel">
-  <h2>Related errors</h2>
-  <ul>
-    <li><a href="../error-cannot-find-module/"><code>Error: Cannot find module</code></a></li>
-    <li><a href="../npm-err-code-eresolve/"><code>npm ERR! code ERESOLVE</code></a></li>
-    <li><a href="../npm-err-code-enoent/"><code>npm ERR! code ENOENT</code></a></li>
-    <li><a href="../npm-err-missing-script-start/"><code>npm ERR! missing script: start</code></a></li>
-    <li><a href="../sh-next-not-found/"><code>sh: 1: next: not found</code></a></li>
-    <li><a href="../is-not-recognized-as-an-internal-or-external-command/"><code>&#x27;X&#x27; is not recognized as an internal or external command</code></a></li>
+<section class="w erel">
+  <p class="lab">related errors · Packages</p>
+  <ul class="egrid">
+    <li><a href="../error-cannot-find-module/"><code>Error: Cannot find module</code><span>fixes</span></a></li>
+    <li><a href="../npm-err-code-eresolve/"><code>npm ERR! code ERESOLVE</code><span>explains</span></a></li>
+    <li><a href="../npm-err-code-enoent/"><code>npm ERR! code ENOENT</code><span>explains</span></a></li>
+    <li><a href="../npm-err-missing-script-start/"><code>npm ERR! missing script: start</code><span>explains</span></a></li>
+    <li><a href="../sh-next-not-found/"><code>sh: 1: next: not found</code><span>fixes</span></a></li>
+    <li><a href="../is-not-recognized-as-an-internal-or-external-command/"><code>&#x27;X&#x27; is not recognized as an internal or external command</code><span>explains</span></a></li>
   </ul>
+  <p class="more"><a href="../">All 64 errors →</a></p>
 </section>
 </main>
 <footer class="foot">
