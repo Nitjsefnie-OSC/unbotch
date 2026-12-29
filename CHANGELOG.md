@@ -7,6 +7,12 @@ What changed in each release of unbotch. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- When two goroutines use the same Go map at once, the line from Go's race detector is no longer
+  left out at random. Go's own check could stop the program before the detector printed anything,
+  in about one run in eight, so unbotch now tries again within the same time limit.
+
 ## [0.8.0] - 2026-12-29
 
 `-y` no longer installs packages without asking: see Changed.
