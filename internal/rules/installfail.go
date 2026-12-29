@@ -254,10 +254,21 @@ func InstallWhy(out, cmd string) *installFailure {
 		return f
 	case notInRegistry.MatchString(out):
 		name := notInRegistry.FindStringSubmatch(out)[1]
-		return &installFailure{Cause: name + " isn't in the npm registry", Advice: []string{"check its name in package.json; a private package needs the registry and login it comes from"}}
+		f := &installFailure{Cause: name + " isn't in the npm registry", Advice: []string{"check its name in package.json; a private package needs the registry and login it comes from"}}
+		if want := likelyTypo(name, popularNpm); want != "" {
+			f.Checks = []string{name + " is one letter off " + want + ", a package people use a lot"}
+			f.Advice = []string{"fix the name in package.json to " + want}
+		}
+		return f
 	case noVersion.MatchString(out):
 		m := noVersion.FindStringSubmatch(out)
-		return &installFailure{Cause: fmt.Sprintf("no version of %s matches %s", m[1], m[2]), Advice: []string{"check the version in package.json against the ones published"}}
+		f := &installFailure{Cause: fmt.Sprintf("no version of %s matches %s", m[1], m[2]), Advice: []string{"check the version in package.json against the ones published"}}
+		if want := likelyTypo(m[1], popularNpm); want != "" {
+			// "expresss" is a real package with no 5.x: the name is the mistake, not the version.
+			f.Checks = []string{m[1] + " is one letter off " + want + ", a package people use a lot: the name is probably the typo, not the version"}
+			f.Advice = []string{"fix the name in package.json to " + want + ". Don't keep a look-alike name you didn't mean: some are made to catch typos"}
+		}
+		return f
 	case regexp.MustCompile(`ENOTFOUND registry|EAI_AGAIN|ETIMEDOUT|ECONNRESET|network request to .* failed`).MatchString(out):
 		return &installFailure{Cause: pm + " can't reach the package registry", Advice: []string{"check the network, and any proxy or registry setting in .npmrc"}}
 	case strings.Contains(out, "EACCES") || strings.Contains(out, "EPERM"):
@@ -301,7 +312,7 @@ func installRule(t *Target, r *Result) *checks.Diagnosis {
 // rebuild or a package's own install step. Its output is as plain as an install's, so it gets
 // the same explanation, but no fix: the command isn't an install unbotch can repeat with a flag.
 func installOutput(t *Target, r *Result) *checks.Diagnosis {
-	if !strings.Contains(r.Out, "gyp ERR!") && !strings.Contains(r.Out, "ERR_PNPM_PEER_DEP_ISSUES") {
+	if !strings.Contains(r.Out, "gyp ERR!") && !strings.Contains(r.Out, "ERR_PNPM_PEER_DEP_ISSUES") && !notInRegistry.MatchString(r.Out) && !noVersion.MatchString(r.Out) {
 		return nil
 	}
 	f := InstallWhy(r.Out, "")
