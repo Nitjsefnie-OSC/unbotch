@@ -45,6 +45,13 @@ What changed in each release of unbotch. The format follows
   or not, the address it's on and the volume its data is in. `unbotch services logs <name>`
   shows the last lines of one's log, and `stop` and `start` take names (or a part of one). It
   never removes a container or volume, and says how to.
+- Six more PostgreSQL and Docker setup errors are explained, from real output: a role that
+  doesn't exist (with the `createuser` command, and whether it's your own login name), no server
+  on PostgreSQL's local socket (and, when one answers on 127.0.0.1:5432, to connect over TCP
+  instead), an extension like pgvector the server doesn't have (with the Docker image that has
+  it), `docker compose` with no compose file here (naming the one in a folder below),
+  a container name already taken (its state, and never removed for you), and an image with no
+  build for this machine's platform (`platform: linux/amd64` on Apple Silicon).
 
 ### Fixed
 

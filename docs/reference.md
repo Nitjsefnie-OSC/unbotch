@@ -63,7 +63,10 @@ logins refused (Prisma P1000 too); MongoDB addresses in the wrong form; failed
 mongodb+srv:// lookups; MySQL 8's login method; a DNS server that didn't answer
 (EAI_AGAIN); require() of an ES-module-only package; NAME=value in a Windows npm
 script; PowerShell's script policy; a missing @types package; container scripts
-with Windows line endings. A command the program itself suggests (like
+with Windows line endings; a PostgreSQL role that doesn't exist, no server on
+its local socket, or an extension like pgvector it doesn't have; `docker compose`
+with no compose file here; a container name already taken; an image with no
+build for this machine. A command the program itself suggests (like
 `docker compose up -d`) is shown as its own advice.
 
 When no rule knows an error, it shows the first line that reads as an error, your
