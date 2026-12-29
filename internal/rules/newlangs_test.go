@@ -2,6 +2,7 @@ package rules
 
 import (
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/pritam-ago/unbotch/internal/testkit"
@@ -93,4 +94,16 @@ func inProject(t *testing.T, files map[string]string) {
 	wd, _ := os.Getwd()
 	os.Chdir(testkit.Setup(t, files))
 	t.Cleanup(func() { os.Chdir(wd) })
+}
+
+func TestToolInstall(t *testing.T) {
+	for _, c := range [][3]string{{"uv", "linux", "astral.sh"}, {"uv", "windows", "powershell"}, {"poetry", "linux", "pipx install poetry"},
+		{"bundle", "windows", "gem install bundler"}, {"composer", "darwin", "brew install composer"}, {"php", "linux", "php-cli"}, {"ruby", "windows", "rubyinstaller.org"}} {
+		if got := ToolInstall(c[0], c[1]); !strings.Contains(got, c[2]) {
+			t.Errorf("%s on %s: %q", c[0], c[1], got)
+		}
+	}
+	if got := ToolInstall("left-pad", "linux"); got != "" {
+		t.Errorf("a tool it doesn't know: %q", got)
+	}
 }

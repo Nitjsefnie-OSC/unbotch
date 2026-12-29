@@ -266,7 +266,10 @@ func FindNeeds(root, dir string, names []string, partPorts []int) []Need {
 		if len(entries) == 0 {
 			continue
 		}
-		hosts := map[string]envEntry{}
+		hosts, env := map[string]envEntry{}, map[string]string{}
+		for _, e := range entries {
+			env[e.Key] = e.Value
+		}
 		for _, e := range entries {
 			for _, n := range addressesIn(e.Value, e.Key) {
 				n.From = fmt.Sprintf("%s:%d %s", rel(f), e.line, e.Key)
@@ -284,6 +287,9 @@ func FindNeeds(root, dir string, names []string, partPorts []int) []Need {
 			}
 			svc := serviceAtPort(port)
 			if svc == "" {
+				continue
+			}
+			if uses, laravel := laravelUses(env, svc); laravel && !uses {
 				continue
 			}
 			n := Need{Service: svc, Port: port, ByPort: true, From: fmt.Sprintf("%s:%d %s and %s", rel(f), h.line, h.Key, e.Key)}
@@ -669,6 +675,11 @@ func partPorts(parts []*Part) []int {
 func placeNeeds(root string, pl *Plan) {
 	ports := partPorts(pl.Parts)
 	for _, p := range pl.Parts {
+		if buildsAssets(p, pl.Parts) {
+			p.Needs, p.Remote = nil, nil
+			delete(p.Why, "needs")
+			continue
+		}
 		located := map[string]bool{}
 		for _, n := range FindNeeds(root, p.Folder, nil, ports) {
 			located[n.Service] = true
@@ -725,6 +736,9 @@ func NeedsOf(p *UpPart, all []*UpPart) []Need {
 	var parts []*Part
 	for _, q := range all {
 		parts = append(parts, q.Part)
+	}
+	if len(p.Needs) == 0 && buildsAssets(p.Part, parts) {
+		return nil
 	}
 	var names []string
 	for _, n := range p.Needs {

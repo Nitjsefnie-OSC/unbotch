@@ -19,9 +19,10 @@ import (
 var (
 	pmCommand = regexp.MustCompile(`\b(?:npm|pnpm|yarn|bun)(?:\s+run(?:-script)?)?\s+([\w:.@/-]+)`)
 	// elsewhere is a command that reaches scripts in other folders of the project.
-	elsewhere = regexp.MustCompile(`(?:^|\s)(?:--prefix|--workspaces?|--filter|-w|-ws|-C|-F|--cwd|-r|cd)[\s=]|\b(?:turbo|nx|lerna|concurrently|npm-run-all|run-p|run-s)\b`)
-	fileToRun = regexp.MustCompile(`[\w./\\-]+\.(?:sh|bash|ps1|cmd|bat)\b|(?:\.\.?/)+(?:mvnw|gradlew)\b`)
-	makeRun   = regexp.MustCompile(`(?:^|[\s;&|(])make\b`)
+	elsewhere       = regexp.MustCompile(`(?:^|\s)(?:--prefix|--workspaces?|--filter|-w|-ws|-C|-F|--cwd|-r|cd)[\s=]|\b(?:turbo|nx|lerna|concurrently|npm-run-all|run-p|run-s)\b`)
+	fileToRun       = regexp.MustCompile(`[\w./\\-]+\.(?:sh|bash|ps1|cmd|bat)\b|(?:\.\.?/)+(?:mvnw|gradlew)\b`)
+	composerInstall = regexp.MustCompile(`\bcomposer\s+(?:install|i|update)\b`)
+	makeRun         = regexp.MustCompile(`(?:^|[\s;&|(])make\b`)
 )
 
 // installHooks are the scripts an install runs by itself.
@@ -57,6 +58,14 @@ func ledTo(root, dir, command string, into map[string]string) {
 			}
 			for _, s := range []string{"pre" + m[1], m[1], "post" + m[1]} {
 				add(name(pkgFile), s, pkg.Scripts[s])
+			}
+		}
+	}
+	if composerInstall.MatchString(command) {
+		file := filepath.Join(dir, "composer.json")
+		if b, err := os.ReadFile(file); err == nil {
+			for h, body := range composerHooks(b) {
+				add(name(file), h, body)
 			}
 		}
 	}

@@ -26,6 +26,8 @@ var kindOf = map[string]string{
 	"hypercorn": "python", "daphne": "python", "streamlit": "python", "celery": "python", "uv": "python", "poetry": "python", "pipenv": "python",
 	"mvn": "java", "mvnw": "java", "gradle": "java", "gradlew": "java", "java": "java",
 	"cargo": "rust",
+	"ruby":  "ruby", "bundle": "ruby", "rails": "ruby", "rackup": "ruby", "puma": "ruby", "jekyll": "ruby",
+	"php": "php", "composer": "php", "symfony": "php",
 }
 
 // partKind says whether unbotch up can run a part: by its run command.
@@ -51,6 +53,10 @@ func getReady(p *plan.UpPart) {
 	switch p.Kind {
 	case "python":
 		usePython(p)
+	case "php":
+		if plan.HasAppKey(p.Dir) {
+			p.Setup = without(p.Setup, keyGenerate)
+		}
 	case "java":
 		if regexp.MustCompile(`\bspring-boot:run\b|\bbootRun\b`).MatchString(p.Run) && regexp.MustCompile(`^\S+ (?:package|build)$`).MatchString(p.Build) {
 			p.Build = "" // running it builds it, without stopping at a failing test
@@ -179,8 +185,49 @@ func movePort(p *plan.UpPart, port int) (how string, apply func()) {
 		return env("FLASK_RUN_PORT")
 	case has(`(?:^|\s)uvicorn\s`):
 		return "with --port " + n, func() { p.Run += " --port " + n }
+	case has(`\brails (?:server|s)\s*$|\b(?:puma|rackup)\s*$`):
+		return "with -p " + n, func() { p.Run = strings.TrimSpace(p.Run) + " -p " + n }
+	case has(`\bjekyll (?:serve|s)\b`):
+		return "with --port " + n, func() { p.Run += " --port " + n }
+	case has(`\bartisan serve\b`):
+		return "with --port=" + n, func() { p.Run += " --port=" + n }
+	case has(phpServer.String()):
+		return "with php -S on port " + n, func() { p.Run = phpServer.ReplaceAllString(p.Run, "${1}"+n) }
 	case has(`\bmanage\.py runserver\s*$`):
 		return "with runserver " + n, func() { p.Run = strings.TrimSpace(p.Run) + " " + n }
 	}
 	return "", nil
+}
+
+// keyGenerate is Laravel's step that makes the app's key and writes it to .env.
+const keyGenerate = "php artisan key:generate"
+
+var phpServer = regexp.MustCompile(`(\bphp -S [\w.]+:)\d+`)
+
+func without(list []string, drop string) []string {
+	var out []string
+	for _, s := range list {
+		if s != drop {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+// leftEmpty lists the names .env leaves for the user to fill in: not a key a setup step makes.
+func leftEmpty(parts []*plan.UpPart, env, example string) []string {
+	names := emptyInBoth(env, example)
+	if e := checks.ParseEnvFile(env); e["FILESYSTEM_DISK"] != "" && e["FILESYSTEM_DISK"] != "s3" { // Laravel's storage
+		for _, n := range names {
+			if strings.HasPrefix(n, "AWS_") {
+				names = without(names, n)
+			}
+		}
+	}
+	for _, p := range parts {
+		if checks.Contains(p.Setup, keyGenerate) && filepath.Dir(env) == filepath.Clean(p.Dir) {
+			names = without(names, "APP_KEY")
+		}
+	}
+	return names
 }

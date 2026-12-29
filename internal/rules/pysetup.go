@@ -22,6 +22,21 @@ func ToolInstall(tool, goos string) string {
 		return "curl -LsSf https://astral.sh/uv/install.sh | sh"
 	case "poetry", "pipenv":
 		return "pipx install " + tool
+	case "bundle":
+		return "gem install bundler"
+	case "composer":
+		if goos == "darwin" {
+			return "brew install composer"
+		}
+		return "follow https://getcomposer.org/download"
+	case "ruby", "php":
+		switch goos {
+		case "darwin":
+			return "brew install " + tool
+		case "windows":
+			return map[string]string{"ruby": "use the installer from https://rubyinstaller.org", "php": "follow https://www.php.net/downloads"}[tool]
+		}
+		return map[string]string{"ruby": "sudo apt install ruby-full (Debian and Ubuntu)", "php": "sudo apt install php-cli (Debian and Ubuntu)"}[tool]
 	}
 	return ""
 }

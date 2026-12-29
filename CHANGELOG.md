@@ -12,7 +12,14 @@ What changed in each release of unbotch. The format follows
 - `unbotch up` runs Python, Java and Rust parts too. A Python part runs in its virtual environment,
   and gets a new .venv when it has none; uv, Poetry and Pipenv projects use their own. Maven and
   Gradle wrappers work on Windows, and when they lost their executable bit.
-- When its port is busy, `unbotch up` can move a Spring Boot, Django, Flask or uvicorn part to
+- `unbotch plan` reads Ruby and PHP projects, and `unbotch up` runs them: Rails, Sinatra, Rack
+  and Jekyll; Laravel, and any site with a public/index.php or index.php, on PHP's own server.
+  Their migrations are setup steps, asked first. Laravel's app key is only made when .env has
+  none. Redis and MySQL count as needs only when Laravel's settings choose them.
+- Trusting a plan with `composer install` covers the scripts Composer runs by itself.
+- When two parts share a .env, `unbotch up` asks about it once.
+- When its port is busy, `unbotch up` can move a Spring Boot, Django, Flask, uvicorn, Rails, Rack,
+  Jekyll, Laravel or `php -S` part to
   another one, without its code reading PORT.
 - `unbotch up` says how to install uv, Poetry or Pipenv when a project needs one that's missing.
 - Ruby and PHP errors are explained: gems or Composer packages that aren't installed, the wrong

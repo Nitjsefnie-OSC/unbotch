@@ -49,6 +49,10 @@ func lockFile(p *plan.UpPart) string {
 	switch p.Kind {
 	case "go":
 		names = []string{"go.sum", "go.mod"}
+	case "ruby":
+		names = []string{"Gemfile.lock", "Gemfile"}
+	case "php":
+		names = []string{"composer.lock", "composer.json"}
 	case "python":
 		names = []string{"uv.lock", "poetry.lock", "Pipfile.lock", "Pipfile", "pyproject.toml", "setup.py"}
 		if _, f, ok := strings.Cut(p.Install, "-r "); ok { // pip install -r requirements/dev.txt
@@ -67,6 +71,9 @@ func lockFile(p *plan.UpPart) string {
 func needsInstall(p *plan.UpPart) (bool, string) {
 	if p.Kind == "node" && !checks.Exists(filepath.Join(p.Dir, "node_modules")) {
 		return true, "node_modules is missing"
+	}
+	if p.Kind == "php" && !checks.Exists(filepath.Join(p.Dir, "vendor")) {
+		return true, "vendor is missing"
 	}
 	if p.Venv != "" && !checks.Exists(filepath.Join(p.Venv, "pyvenv.cfg")) {
 		return true, "there's no virtual environment yet"
