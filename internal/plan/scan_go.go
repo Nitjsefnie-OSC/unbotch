@@ -29,7 +29,7 @@ var (
 	goPortConst = regexp.MustCompile(`(?i)\b\w*port\w*\s*(?:int\s*)?=\s*(\d{4,5})\b`)
 )
 
-var goFlagPort = regexp.MustCompile(`flag\.\w+\([^\n]*"(?:port|addr|listen|http)[\w-]*"[^\n]*?"[^"\s]*?:?(\d{2,5})"`)
+var goFlagPort = regexp.MustCompile(`(?:Flags\(\)\.\w+|SetDefault)\("port",(?:\s*"p",)?\s*"?(\d{2,5})|flag\.\w+\([^\n]*"(?:port|addr|listen|http)[\w-]*"[^\n]*?"[^"\s]*?:?(\d{2,5})"`)
 
 var goPortLit = regexp.MustCompile(`(?i)(?:addr|address|host|port|listen)\w*\W[^\n]*?"(?:default:)?[\w.\[\]]*:?(\d{4,5})"`)
 
@@ -151,6 +151,9 @@ func scanGo(root, dir string) ([]*Part, bool) {
 		}
 		return nil
 	})
+	if real := withoutGenerators(root, dir, mains); len(real) > 0 {
+		mains = real
+	}
 	if len(mains) == 0 {
 		return nil, true
 	}
@@ -172,7 +175,7 @@ func scanGo(root, dir string) ([]*Part, bool) {
 		}
 		for _, path := range checks.SortedKeys(goServices) {
 			if strings.Contains(direct, path) {
-				p.needFrom(goServices[path], "go.mod requires "+path)
+				p.needPkg(goServices[path], "go.mod requires "+path)
 			}
 		}
 		envNeeds(root, dir, p)
@@ -181,7 +184,7 @@ func scanGo(root, dir string) ([]*Part, bool) {
 			p.Port = checks.Atoi(sub[1])
 			p.guess("port", fmt.Sprintf("%s:%d", f, l))
 		} else if f, l, sub := GrepIn(root, mainDir, 1, []string{".go"}, goFlagPort); f != "" {
-			p.Port = checks.Atoi(sub[1])
+			p.Port = checks.Atoi(sub[1] + sub[2])
 			p.guess("port", fmt.Sprintf("%s:%d, a flag's default", f, l))
 		} else if f, l, sub := GrepIn(root, mainDir, 1, []string{".go"}, goPortLit); f != "" {
 			p.Port = checks.Atoi(sub[1])
@@ -214,6 +217,48 @@ func scanGo(root, dir string) ([]*Part, bool) {
 		parts = append(parts, p)
 	}
 	return parts, false
+}
+
+var goGenerate = regexp.MustCompile(`(?m)^//go:generate\s+go run\s+(?:-\S+\s+)*(\.\S*)`)
+
+// withoutGenerators leaves out the programs go generate runs: they write code, they aren't parts.
+func withoutGenerators(root, dir string, mains []string) []string {
+	gen := map[string]bool{}
+	base := filepath.Join(root, dir)
+	filepath.WalkDir(base, func(p string, e os.DirEntry, err error) error {
+		if err != nil {
+			return nil
+		}
+		if e.IsDir() {
+			if p != base && (scanSkip[e.Name()] || strings.HasPrefix(e.Name(), ".")) {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if !strings.HasSuffix(p, ".go") {
+			return nil
+		}
+		src, _ := os.ReadFile(p)
+		for _, m := range goGenerate.FindAllStringSubmatch(string(src), -1) {
+			if rel, err := filepath.Rel(base, filepath.Join(filepath.Dir(p), m[1])); err == nil {
+				gen[strings.TrimSuffix(filepath.ToSlash(rel), ".go")] = true
+			}
+		}
+		return nil
+	})
+	var out []string
+	for _, m := range mains {
+		if strings.HasPrefix(m, "internal/") || strings.Contains(m, "/internal/") {
+			continue // only this module's own code can use it: a helper
+		}
+		if f, _, _ := GrepIn(base, m, 0, []string{".go"}, regexp.MustCompile(`^func main\(\)`)); f == "" {
+			continue // package main with nothing to start, like a file of go:generate lines
+		}
+		if !gen[m] && !(m != "." && gen[m+"/main"]) {
+			out = append(out, m)
+		}
+	}
+	return out
 }
 
 // sqliteDefault: the app's settings fall back to SQLite, so a database server is optional.

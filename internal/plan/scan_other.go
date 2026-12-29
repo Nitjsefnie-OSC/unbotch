@@ -28,6 +28,13 @@ func scanJava(root, dir string) ([]*Part, bool) {
 		}
 	} else if ExistsIn(root, dir, "mvnw") {
 		tool = "./mvnw"
+	} else if up := wrapperAbove(root, dir, "mvnw"); up != "" {
+		tool = up
+	}
+	if tool == "gradle" {
+		if up := wrapperAbove(root, dir, "gradlew"); up != "" {
+			tool = up
+		}
 	}
 	all := pom + gradle
 	p := &Part{Name: partName(dir, filepath.Base(root)), Folder: dir, Build: tool + build, Test: tool + " test"}
@@ -75,10 +82,24 @@ func scanJava(root, dir string) ([]*Part, bool) {
 			continue // it runs on an in-memory database; the others are optional profiles
 		}
 		if strings.Contains(strings.ToLower(all), s.dep) {
-			p.needFrom(s.svc, file+" depends on "+s.dep)
+			p.needPkg(s.svc, file+" depends on "+s.dep)
 		}
 	}
 	return []*Part{p}, false
+}
+
+// wrapperAbove finds mvnw or gradlew in a folder above a module: a project with modules keeps one
+// at its root. "" when there's none.
+func wrapperAbove(root, dir, name string) string {
+	up := ""
+	for d := dir; d != "." && d != "/" && d != ""; {
+		d = filepath.ToSlash(filepath.Dir(d))
+		up += "../"
+		if ExistsIn(root, d, name) {
+			return up + name
+		}
+	}
+	return ""
 }
 
 func scanRust(root, dir string) ([]*Part, bool) {
@@ -97,9 +118,24 @@ func scanRust(root, dir string) ([]*Part, bool) {
 		p.Port, p.role = checks.Atoi(m[1]), "backend"
 		p.guess("port", fmt.Sprintf("%s:%d", f, l))
 	}
+	if p.Port == 0 { // a clap argument: default_value = "8080" just above pub port: u16
+		if f, l, _ := GrepIn(root, dir, 3, []string{".rs"}, regexp.MustCompile(`^\s*(?:pub\s+)?port\s*:\s*u16`)); f != "" {
+			lines := strings.Split(readIn(root, ".", f), "\n")
+			for i := l - 1; i >= 0 && i > l-10; i-- {
+				if i < l-1 && regexp.MustCompile(`^\s*(?:pub\s+)?\w+\s*:\s*\S+,\s*$`).MatchString(lines[i]) {
+					break // the field before it
+				}
+				if m := checks.Find(`default_value(?:_t)?\s*=\s*"?(\d{2,5})`, lines[i]); m != nil {
+					p.Port, p.role = checks.Atoi(m[1]), "backend"
+					p.guess("port", fmt.Sprintf("%s:%d", f, i+1))
+					break
+				}
+			}
+		}
+	}
 	for _, s := range []struct{ dep, svc string }{{"postgres", "postgres"}, {"mysql", "mysql"}, {"mongodb", "mongodb"}, {"redis", "redis"}} {
 		if strings.Contains(cargo, s.dep) {
-			p.needFrom(s.svc, "Cargo.toml mentions "+s.dep)
+			p.needPkg(s.svc, "Cargo.toml mentions "+s.dep)
 		}
 	}
 	return []*Part{p}, false

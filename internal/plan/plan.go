@@ -23,6 +23,9 @@ type Plan struct {
 	Parts     []*Part
 	Rules     []PlanRule
 	Libraries []string // folders with code but nothing to run
+	Examples  []string // example programs, left out
+	Also      []string // programs the project's own run script doesn't start
+	alsoWhy   string   // that run script
 }
 
 // Part is one runnable program in the project.
@@ -34,13 +37,15 @@ type Part struct {
 	Port                      int               // the main port
 	MorePorts                 []int             // any others, like a frontend a root script starts too
 	Needs, Env, After         []string          // a need is a service, with ":port" when it isn't the usual one
+	Optional                  []string          // services it can use, but runs without
 	Remote                    []string          // services on other machines: "redis at cache.example.com:6380"
 	Why                       map[string]string // key -> where the guess came from
 
-	role      string // "frontend" or "backend", to work out after
-	talksTo   int    // the port a frontend sends its API calls to
-	talksFrom string // where talksTo was found
-	script    string // the package.json script that runs a Node part
+	role      string            // "frontend" or "backend", to work out after
+	talksTo   int               // the port a frontend sends its API calls to
+	talksFrom string            // where talksTo was found
+	script    string            // the package.json script that runs a Node part
+	pkgOnly   map[string]string // needs only a package points at -> which
 }
 
 // PlanRule: when the output contains Match, say something or run a command.
@@ -77,6 +82,7 @@ func (p *Part) fields() [][2]string {
 		add("port", strings.Join(ports, ", "))
 	}
 	add("needs", strings.Join(p.Needs, ", "))
+	add("optional", strings.Join(p.Optional, ", "))
 	add("remote", strings.Join(p.Remote, ", "))
 	for _, e := range p.Env {
 		add("env", e)
@@ -85,7 +91,7 @@ func (p *Part) fields() [][2]string {
 	return f
 }
 
-var planKeys = []string{"folder", "install", "setup", "build", "test", "run", "port", "needs", "remote", "env", "after"}
+var planKeys = []string{"folder", "install", "setup", "build", "test", "run", "port", "needs", "optional", "remote", "env", "after"}
 
 // RunMD writes the plan in RUN.md's format.
 func (pl *Plan) RunMD() string {
@@ -211,6 +217,8 @@ func (p *Part) set(k, v string) string {
 		}
 	case "needs":
 		p.Needs = append(p.Needs, list()...)
+	case "optional":
+		p.Optional = append(p.Optional, list()...)
 	case "remote":
 		p.Remote = append(p.Remote, list()...)
 	case "env":
@@ -257,6 +265,12 @@ func (pl *Plan) Explain() string {
 	}
 	if len(pl.Libraries) > 0 && len(pl.Parts) > 0 {
 		fmt.Fprintf(&b, "\nLibraries, nothing to run: %s\n", strings.Join(pl.Libraries, ", "))
+	}
+	if len(pl.Also) > 0 {
+		fmt.Fprintf(&b, "\nPrograms %s doesn't start, left out: %s\n", pl.alsoWhy, strings.Join(pl.Also, ", "))
+	}
+	if len(pl.Examples) > 0 {
+		fmt.Fprintf(&b, "\nExamples, left out: %s\n", strings.Join(pl.Examples, ", "))
 	}
 	if len(pl.Rules) > 0 {
 		b.WriteString("\nWhen it fails:\n")

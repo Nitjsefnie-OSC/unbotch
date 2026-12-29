@@ -118,6 +118,9 @@ func checkPart(p *plan.UpPart, all []*plan.UpPart, taken map[int]string) string 
 	if len(list) > 0 {
 		plan.UpSay(p, "needs", strings.Join(list, ", "))
 	}
+	if len(p.Optional) > 0 {
+		plan.UpSay(p, "needs", term.Dim("not started, because it runs without them: "+strings.Join(p.Optional, ", ")))
+	}
 	root := p.Root
 	if root == "" {
 		root = filepath.Dir(p.Dir)

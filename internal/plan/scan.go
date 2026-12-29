@@ -26,9 +26,11 @@ func ScanProject(root string) *Plan {
 			pl.Libraries = append(pl.Libraries, dir)
 		}
 	}
+	leaveOutExamples(pl)
 	readmeSetup(root, pl)
 	rootStartsAll(root, pl)
 	uniqueNames(pl.Parts)
+	composePorts(root, pl)
 	linkParts(pl)
 	placeNeeds(root, pl)
 	for _, p := range pl.Parts {
@@ -142,7 +144,32 @@ func GrepIn(root, dir string, depth int, exts []string, re *regexp.Regexp) (stri
 	return file, line, sub
 }
 
-var testFile = regexp.MustCompile(`_test\.go$|\.(?:test|spec)\.[jt]sx?$|^test_.*\.py$|_test\.py$`)
+var testFile = regexp.MustCompile(`_test\.go$|\.(?:test|spec)\.[jt]sx?$|^test_.*\.py$|_test\.py$|^(?:playwright|cypress|jest|vitest|karma)\.config\.`)
+
+// exampleDir is a folder of samples: they show how to use the project, they aren't its parts.
+var exampleDir = regexp.MustCompile(`(?i)^(?:[\w-]*[-_])?(?:examples?|samples|fixtures|testdata)$`)
+
+// leaveOutExamples drops the parts in example folders, when the project has others, and says so.
+func leaveOutExamples(pl *Plan) {
+	var keep []*Part
+	var left []string
+	for _, p := range pl.Parts {
+		ex := false
+		for _, seg := range strings.Split(p.Folder, "/") {
+			ex = ex || exampleDir.MatchString(seg)
+		}
+		if ex {
+			left = append(left, p.Folder)
+		} else {
+			keep = append(keep, p)
+		}
+	}
+	if len(keep) == 0 || len(left) == 0 {
+		return
+	}
+	pl.Parts = keep
+	pl.Examples = left
+}
 
 func partName(dir, fallback string) string {
 	if dir == "." {

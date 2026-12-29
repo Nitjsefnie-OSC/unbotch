@@ -75,6 +75,28 @@ var devServer = regexp.MustCompile(`(?:^|[\s&;|(])(?:vite(?:\s+(?:dev|serve)\b|\
 	`nodemon\b|tsx\s+watch\b|ts-node-dev\b|node\s+--watch\b|react-scripts\s+start\b|ng\s+serve\b|vue-cli-service\s+serve\b|` +
 	`webpack\s+serve\b|webpack-dev-server\b|gatsby\s+develop\b)`)
 
+// databasePort: port = "5432" in the code is where a database is, not where this program listens.
+func databasePort(port string) bool {
+	return checks.Contains([]string{"5432", "3306", "27017", "6379", "5672", "9092", "11211", "4222"}, port)
+}
+
+// scriptServer is the framework whose dev server a script runs, when the port can only be its
+// default or a flag: these don't take it from the project's own code.
+func scriptServer(script string) (d struct {
+	name string
+	port int
+}) {
+	for _, s := range []struct {
+		re, name string
+		port     int
+	}{{`next\s+dev`, "Next.js", 3000}, {`nux[ti]\s+dev`, "Nuxt", 3000}, {`astro\s+dev`, "Astro", 4321}, {`gatsby\s+develop`, "Gatsby", 8000}} {
+		if regexp.MustCompile(`(?:^|[\s&;|])`+s.re+`\b`).MatchString(script) && !strings.Contains(script, "concurrently") {
+			d.name, d.port = s.name, s.port
+		}
+	}
+	return d
+}
+
 var nodeTalksTo = regexp.MustCompile(`(?:localhost|127\.0\.0\.1):(\d{2,5})`)
 
 func scanNode(root, dir string) ([]*Part, bool) {
@@ -132,7 +154,7 @@ func scanNode(root, dir string) ([]*Part, bool) {
 	}
 	for _, dep := range checks.SortedKeys(nodeServices) {
 		if pkg.has(dep) {
-			p.needFrom(nodeServices[dep], "package "+dep)
+			p.needPkg(nodeServices[dep], "package "+dep)
 		}
 	}
 	schema := filepath.Join("prisma", "schema.prisma")
@@ -164,11 +186,17 @@ func scanNode(root, dir string) ([]*Part, bool) {
 	if m := checks.Find(`(?:--port[= ]|-p )(\d{2,5})\b`, pkg.Scripts[p.script]); m != nil {
 		p.Port = checks.Atoi(m[1])
 		p.guess("port", "the run script")
+	} else if n, why := vitePortFor(root, dir, pkg.Scripts[p.script]); n > 0 {
+		p.Port = n
+		p.guess("port", why)
 	} else if n, why := envPort(root, dir); n > 0 {
 		p.Port = n
 		p.guess("port", why)
+	} else if d := scriptServer(pkg.Scripts[p.script]); d.port > 0 {
+		p.Port = d.port
+		p.guess("port", d.name+"'s default")
 	} else if f, l, m := GrepIn(root, dir, 2, []string{".js", ".ts", ".mjs", ".cjs"},
-		regexp.MustCompile(`(?:\.listen\(\s*(?:process\.env\.PORT\s*(?:\|\||\?\?)\s*)?|\b(?i:port)\b[^\n;]*?(?:\|\||\?\?|=)\s*)['"]?(\d{4,5})\b`)); f != "" {
+		regexp.MustCompile(`(?:\.listen\(\s*(?:process\.env\.PORT\s*(?:\|\||\?\?)\s*)?|\b(?i:port)\b[^\n;]*?(?:\|\||\?\?|=)\s*)['"]?(\d{4,5})\b`)); f != "" && !databasePort(m[1]) {
 		p.Port = checks.Atoi(m[1])
 		p.guess("port", fmt.Sprintf("%s:%d", f, l))
 	} else {

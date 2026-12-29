@@ -1,6 +1,7 @@
 package plan
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -103,6 +104,20 @@ func scanPython(root, dir string) ([]*Part, bool) {
 		p.Run, p.Port, p.role = "uvicorn "+mod+":"+m[1]+" --reload", 8000, "backend"
 		p.guess("run", "FastAPI app in "+f)
 		p.guess("port", "uvicorn's default")
+		// Its own uvicorn.run() can say another port, as a number or a setting with a default.
+		if at, l, m := GrepIn(root, dir, 3, py, regexp.MustCompile(`^\s+port\s*=\s*(?:(\d{2,5})|(?:\w+\.)+(\w+))\s*,`)); at != "" && strings.Contains(readIn(root, ".", at), "uvicorn.run(") {
+			why, n := fmt.Sprintf("%s:%d", at, l), checks.Atoi(m[1])
+			if m[2] != "" {
+				if f, l, d := GrepIn(root, dir, 5, py, regexp.MustCompile(`^\s*`+regexp.QuoteMeta(m[2])+`\s*(?::\s*int\s*)?=\s*(\d{2,5})\b`)); f != "" {
+					why, n = fmt.Sprintf("%s:%d %s", f, l, m[2]), checks.Atoi(d[1])
+				}
+			}
+			if n > 0 && n != p.Port {
+				p.Port = n
+				p.Run += fmt.Sprintf(" --port %d", n)
+				p.guess("port", why)
+			}
+		}
 	case strings.Contains(deps, "flask"):
 		f, _, _ := GrepIn(root, dir, 3, py, regexp.MustCompile(`\bFlask\(`))
 		if f == "" {
@@ -152,13 +167,13 @@ func scanPython(root, dir string) ([]*Part, bool) {
 			return nil, ExistsIn(root, dir, "pyproject.toml") || ExistsIn(root, dir, "setup.py")
 		}
 	}
-	sqlite, _, _ := GrepIn(root, dir, 2, py, regexp.MustCompile(`["']sqlite:///|["']django\.db\.backends\.sqlite3["']`))
+	sqlite, _, _ := GrepIn(root, dir, 4, py, regexp.MustCompile(`["']sqlite:///|["']django\.db\.backends\.sqlite3["']|=\s*["']sqlite["']`))
 	for _, s := range pyServices {
 		if sqlite != "" && (s.svc == "postgres" || s.svc == "mysql") {
 			continue // it falls back to SQLite; the server's driver is for deployment
 		}
 		if regexp.MustCompile(`(?:^|[^\w.])` + regexp.QuoteMeta(s.pkg)).MatchString(deps) { // pypika isn't pika; django-redis is redis
-			p.needFrom(s.svc, "package "+s.pkg)
+			p.needPkg(s.svc, "package "+s.pkg)
 		}
 	}
 	if f, _, _ := GrepIn(root, dir, 3, py, regexp.MustCompile(`["']amqps?://`)); f != "" {
@@ -169,5 +184,22 @@ func scanPython(root, dir string) ([]*Part, bool) {
 		p.Port = n
 		p.guess("port", why)
 	}
+	inProjectEnv(p)
 	return []*Part{p}, false
+}
+
+// inProjectEnv makes the commands of a uv, Poetry or Pipenv project use the environment that tool
+// installs into: without it, uvicorn or flask is "not found" unless the environment is active.
+func inProjectEnv(p *Part) {
+	run := map[string]string{"uv": "uv run ", "poetry": "poetry run ", "pipenv": "pipenv run "}[strings.SplitN(p.Install, " ", 2)[0]]
+	if run == "" {
+		return
+	}
+	p.Run = run + p.Run
+	if p.Test != "" {
+		p.Test = run + p.Test
+	}
+	for i := range p.Setup {
+		p.Setup[i] = run + p.Setup[i]
+	}
 }

@@ -104,6 +104,9 @@ that can run: install, one-time setup steps (migrations, seed data), build, test
 run, its ports, what it needs (databases, from packages and .env) and what it
 waits for. It says where each guess came from. `unbotch init` writes that as
 RUN.md, and never overwrites one. Neither runs anything from the project.
+A service the project runs without is `optional`, not a need: one that's used only
+when a setting names it, a server database beside SQLite, or a tool's many clients.
+The plan says why, and `unbotch up` doesn't start it.
 A part run by a dev server (vite, next dev, nodemon, tsx watch and the like)
 gets no build step, since the server builds as it goes; a part that runs built
 files (next start, node dist/...) keeps it.
