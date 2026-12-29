@@ -51,7 +51,7 @@ func TestExplainUnknown(t *testing.T) {
 	testkit.InDir(t, t.TempDir())
 	r := Explain("the flux capacitor is out of sync")
 	var b bytes.Buffer
-	Print(&b, r, false, false)
+	Print(&b, r, false)
 	if r.Known || !strings.Contains(b.String(), "I don't recognise this error, so I won't guess") {
 		t.Errorf("an unknown error was explained:\n%s", b.String())
 	}
@@ -62,7 +62,7 @@ func TestExplainPythonTraceback(t *testing.T) {
 	testkit.InDir(t, t.TempDir())
 	r := Explain("Traceback (most recent call last):\r\n  File \"/home/asha/app.py\", line 1, in <module>\r\n    import requests\r\nModuleNotFoundError: No module named 'requests'\r\n")
 	var b bytes.Buffer
-	Print(&b, r, false, false)
+	Print(&b, r, false)
 	if !r.Known || r.Lang != "python" || !strings.Contains(b.String(), `Python can't find the module "requests"`) || !strings.Contains(b.String(), "unbotch app.py") {
 		t.Errorf("traceback:\n%s", b.String())
 	}

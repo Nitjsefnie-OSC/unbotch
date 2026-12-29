@@ -13,6 +13,7 @@ import (
 	"github.com/pritam-ago/unbotch/internal/checks"
 	"github.com/pritam-ago/unbotch/internal/doctor"
 	"github.com/pritam-ago/unbotch/internal/explain"
+	"github.com/pritam-ago/unbotch/internal/learn"
 	"github.com/pritam-ago/unbotch/internal/plan"
 	"github.com/pritam-ago/unbotch/internal/run"
 	"github.com/pritam-ago/unbotch/internal/term"
@@ -43,6 +44,8 @@ const usage = `unbotch - run it, find out why it failed, fix the setup, run it a
 Options (put them first):
   -y    apply safe fixes without asking (riskier ones still ask)
   -n    only diagnose, never change anything
+  --learn  beginner mode: a plain line for each new word, like PATH,
+        port or lockfile (or set UNBOTCH_LEARN=1)
   -h    help        -v  version
 `
 
@@ -55,6 +58,8 @@ func main() {
 			o.Yes = true
 		case "-n", "--dry-run":
 			o.Dry = true
+		case "--learn":
+			learn.On = true
 		case "-v", "--version":
 			if term.StyledOut() {
 				fmt.Print(term.Caddy(term.Theme))
@@ -98,10 +103,10 @@ func main() {
 		os.Exit(1)
 	}
 	if len(args) > 0 && args[0] == "doctor" {
-		os.Exit(doctor.Command(args[1:], false))
+		os.Exit(doctor.Command(args[1:]))
 	}
 	if len(args) > 0 && args[0] == "explain" {
-		os.Exit(explain.Command(args[1:], false))
+		os.Exit(explain.Command(args[1:]))
 	}
 	if len(args) > 0 && args[0] == "up" {
 		os.Exit(up.UpCommand(args[1:], o))

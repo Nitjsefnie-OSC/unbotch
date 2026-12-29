@@ -18,6 +18,7 @@ Everything unbotch does, in detail. The [README](../README.md) is the short vers
 
     -y   apply safe fixes without asking
     -n   only diagnose
+    --learn  beginner mode: a plain line for each new word
 
 In a folder with nothing it knows how to run, a bare `unbotch` shows this help
 and exits 0. An unknown option, or a file or command it can't start, exits 2.
@@ -132,9 +133,13 @@ build, test, run, ready.
   service that will start: what the app needs, what those depend on, all the way
   down, and their one-time helpers; with a port variable for this run when a new
   container must be on another port); an installed Windows service (it shows the
-  admin command, and waits); or a new container for MongoDB, PostgreSQL, MySQL or
-  Redis, named unbotch-<project>-<service>, on 127.0.0.1 only, its data in a
-  named volume labelled made-by=unbotch, login details from .env passed by name
+  admin command, and waits); or a new container for MongoDB, PostgreSQL, MySQL,
+  Redis, RabbitMQ, Kafka (one KRaft node that tells clients the app's port),
+  Elasticsearch (single node, security off), NATS (with JetStream), Meilisearch,
+  Memcached or Mailpit, named unbotch-<project>-<service>, on 127.0.0.1 only, its
+  data in a named volume labelled made-by=unbotch (Memcached and Mailpit keep
+  none, so they get none), Mailpit's inbox on 8025 and RabbitMQ's management page
+  on 15672 when those ports are free, login details from .env passed by name
   (never in a command line), and reused next time.
 - **Existing containers.** Compose runs with `--no-recreate`: a container that
   exists is started as it is, never replaced. Before asking, unbotch looks at
@@ -241,6 +246,22 @@ explain names it but doesn't apply it; run the command through unbotch to get it
 error has a page on the site, it links to it, and when no rule knows the error but a page
 does, it gives the page's cause and fix. When nothing knows it, it says so and doesn't
 guess. It exits 0 when it knew the error, 1 when it didn't, and 2 when there was no text.
+
+## Beginner mode
+`--learn`, or `UNBOTCH_LEARN=1` in the environment, adds one plain line for each word in
+unbotch's output that someone learning to code may not know yet: PATH, a port, localhost, a
+process and its PID, a lockfile, dependencies, a peer dependency, a package manager, an npm
+script, a venv, an environment variable, the JDK and the JRE, JAVA_HOME, a Go module, Docker,
+sudo, line endings and certificates. Each word is explained once a run, under the diagnosis,
+`doctor`, `explain` or `plan` output that used it, and under the line that used it in
+`unbotch up`. Without it, the output is exactly as before.
+
+    unbotch --learn npm start
+    unbotch doctor --learn
+    unbotch explain --learn "Error: listen EADDRINUSE: address already in use :::3000"
+
+The words and their lines are in one place, `internal/learn/learn.go`, for anyone who wants
+to add one.
 
 ## What it can't do
 - Notice a wrong answer. If the program exits normally, unbotch stays quiet.
