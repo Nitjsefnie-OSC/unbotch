@@ -22,6 +22,15 @@ What changed in each release of unbotch. The format follows
 - Beginner mode: `--learn` (or `UNBOTCH_LEARN=1`) adds one plain line for each word in the
   output that may be new, like PATH, a port, a lockfile, a venv or the JDK, once a run.
   Without it, the output is unchanged.
+- Seven more of the scored setup problems are explained: a pnpm `--filter` that matches no
+  package (it lists the workspace's real names), an `@/` path alias nothing sets up (it reads
+  tsconfig.json or jsconfig.json), a Node module like `fs` bundled for the browser (it names the
+  file and the client component it comes through), next/image's unlisted host (it gives the
+  `remotePatterns` line), and pnpm's unmet peers (it names which package wants which version).
+  `next dev` logging these while it keeps serving is noticed too.
+- A failed native build (node-gyp) says whether Python, make and a C++ compiler are installed,
+  and when they are, that the package's own code didn't build on this Node. It and pnpm's peer
+  clash are explained inside a setup script or `npm rebuild` too, not only in an install.
 
 ### Fixed
 
