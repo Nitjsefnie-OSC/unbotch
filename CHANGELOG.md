@@ -22,6 +22,9 @@ What changed in each release of unbotch. The format follows
 - Beginner mode: `--learn` (or `UNBOTCH_LEARN=1`) adds one plain line for each word in the
   output that may be new, like PATH, a port, a lockfile, a venv or the JDK, once a run.
   Without it, the output is unchanged.
+- `No module named 'distutils'` (Python 3.12 and newer removed it) says whether your code or a
+  package imports it, and offers to install setuptools into the Python that ran, which brings a
+  stand-in for it (asked, with how to undo it).
 - Seven more of the scored setup problems are explained: a pnpm `--filter` that matches no
   package (it lists the workspace's real names), an `@/` path alias nothing sets up (it reads
   tsconfig.json or jsconfig.json), a Node module like `fs` bundled for the browser (it names the
