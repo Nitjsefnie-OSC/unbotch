@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Errors unbotch knows: causes and fixes</title>
-<meta name="description" content="80 common setup errors from Node, Go, Docker and databases, with the cause, the fix by hand, and what unbotch does.">
+<meta name="description" content="84 common setup errors from Node, Go, Docker and databases, with the cause, the fix by hand, and what unbotch does.">
 <link rel="canonical" href="https://pritam-ago.github.io/unbotch/errors/">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#171513" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Errors unbotch knows: causes and fixes">
-<meta property="og:description" content="80 common setup errors from Node, Go, Docker and databases, with the cause, the fix by hand, and what unbotch does.">
+<meta property="og:description" content="84 common setup errors from Node, Go, Docker and databases, with the cause, the fix by hand, and what unbotch does.">
 <meta property="og:url" content="https://pritam-ago.github.io/unbotch/errors/">
 <meta property="og:image" content="https://pritam-ago.github.io/unbotch/og-2026-12-29.png">
 <meta property="og:image:width" content="1200">
@@ -32,9 +32,9 @@
 <section class="ehero solo w">
   <div>
     <p class="kicker"><a href="../">unbotch</a> · errors</p>
-    <h1>80 errors unbotch knows. <span>Each with its fix.</span></h1>
+    <h1>84 errors unbotch knows. <span>Each with its fix.</span></h1>
     <p class="lede">Setup errors from Node, Go, Python, Docker and databases. Each page has the cause, the fix by hand, and what unbotch does. Only errors it fixed or explained when tested are listed.</p>
-    <nav class="etoc" aria-label="Kinds"><a href="#packages">Packages <span>16</span></a><a href="#databases">Databases <span>15</span></a><a href="#versions">Versions <span>10</span></a><a href="#docker">Docker <span>6</span></a><a href="#network">Network <span>6</span></a><a href="#ports">Ports <span>5</span></a><a href="#starters-and-beginners">Starters and beginners <span>5</span></a><a href="#env">.env <span>4</span></a><a href="#monorepos">Monorepos <span>4</span></a><a href="#permissions">Permissions <span>3</span></a><a href="#next-js">Next.js <span>3</span></a><a href="#typescript">TypeScript <span>2</span></a><a href="#windows">Windows <span>1</span></a></nav>
+    <nav class="etoc" aria-label="Kinds"><a href="#packages">Packages <span>16</span></a><a href="#databases">Databases <span>15</span></a><a href="#versions">Versions <span>10</span></a><a href="#ports">Ports <span>7</span></a><a href="#docker">Docker <span>7</span></a><a href="#network">Network <span>6</span></a><a href="#starters-and-beginners">Starters and beginners <span>5</span></a><a href="#env">.env <span>4</span></a><a href="#permissions">Permissions <span>4</span></a><a href="#monorepos">Monorepos <span>4</span></a><a href="#next-js">Next.js <span>3</span></a><a href="#typescript">TypeScript <span>2</span></a><a href="#windows">Windows <span>1</span></a></nav>
   </div>
 </section>
 <section class="w">
@@ -45,18 +45,18 @@
       <tr><th scope="row">Packages<small>fixes 3, explains 13</small></th><td><div class="bar two" title="6 caused for real, 10 replayed"><i style="width:37.5%"></i><u style="width:62.5%"></u></div></td><td class="v"><b>16</b></td></tr>
       <tr><th scope="row">Databases<small>explains 15</small></th><td><div class="bar two" title="4 caused for real, 11 replayed"><i style="width:25.0%"></i><u style="width:68.8%"></u></div></td><td class="v"><b>15</b></td></tr>
       <tr><th scope="row">Versions<small>fixes 3, explains 7</small></th><td><div class="bar two" title="8 caused for real, 2 replayed"><i style="width:50.0%"></i><u style="width:12.5%"></u></div></td><td class="v"><b>10</b></td></tr>
-      <tr><th scope="row">Docker<small>explains 6</small></th><td><div class="bar two" title="0 caused for real, 6 replayed"><i style="width:0.0%"></i><u style="width:37.5%"></u></div></td><td class="v"><b>6</b></td></tr>
+      <tr><th scope="row">Ports<small>fixes 2, explains 5</small></th><td><div class="bar two" title="3 caused for real, 4 replayed"><i style="width:18.8%"></i><u style="width:25.0%"></u></div></td><td class="v"><b>7</b></td></tr>
+      <tr><th scope="row">Docker<small>explains 7</small></th><td><div class="bar two" title="0 caused for real, 7 replayed"><i style="width:0.0%"></i><u style="width:43.8%"></u></div></td><td class="v"><b>7</b></td></tr>
       <tr><th scope="row">Network<small>explains 6</small></th><td><div class="bar two" title="3 caused for real, 3 replayed"><i style="width:18.8%"></i><u style="width:18.8%"></u></div></td><td class="v"><b>6</b></td></tr>
-      <tr><th scope="row">Ports<small>fixes 2, explains 3</small></th><td><div class="bar two" title="3 caused for real, 2 replayed"><i style="width:18.8%"></i><u style="width:12.5%"></u></div></td><td class="v"><b>5</b></td></tr>
       <tr><th scope="row">Starters and beginners<small>explains 5</small></th><td><div class="bar two" title="1 caused for real, 4 replayed"><i style="width:6.2%"></i><u style="width:25.0%"></u></div></td><td class="v"><b>5</b></td></tr>
       <tr><th scope="row">.env<small>fixes 2, explains 2</small></th><td><div class="bar two" title="4 caused for real, 0 replayed"><i style="width:25.0%"></i><u style="width:0.0%"></u></div></td><td class="v"><b>4</b></td></tr>
+      <tr><th scope="row">Permissions<small>explains 4</small></th><td><div class="bar two" title="0 caused for real, 4 replayed"><i style="width:0.0%"></i><u style="width:25.0%"></u></div></td><td class="v"><b>4</b></td></tr>
       <tr><th scope="row">Monorepos<small>fixes 1, explains 3</small></th><td><div class="bar two" title="2 caused for real, 2 replayed"><i style="width:12.5%"></i><u style="width:12.5%"></u></div></td><td class="v"><b>4</b></td></tr>
-      <tr><th scope="row">Permissions<small>explains 3</small></th><td><div class="bar two" title="0 caused for real, 3 replayed"><i style="width:0.0%"></i><u style="width:18.8%"></u></div></td><td class="v"><b>3</b></td></tr>
       <tr><th scope="row">Next.js<small>explains 3</small></th><td><div class="bar two" title="0 caused for real, 3 replayed"><i style="width:0.0%"></i><u style="width:18.8%"></u></div></td><td class="v"><b>3</b></td></tr>
       <tr><th scope="row">TypeScript<small>explains 2</small></th><td><div class="bar two" title="0 caused for real, 2 replayed"><i style="width:0.0%"></i><u style="width:12.5%"></u></div></td><td class="v"><b>2</b></td></tr>
       <tr><th scope="row">Windows<small>explains 1</small></th><td><div class="bar two" title="1 caused for real, 0 replayed"><i style="width:6.2%"></i><u style="width:0.0%"></u></div></td><td class="v"><b>1</b></td></tr>
     </table>
-    <p class="fine">From the break test: 32 caused for real and 48 replayed. It fixes 11 and explains 69, each with the cause and the fix by hand.</p>
+    <p class="fine">From the break test: 32 caused for real and 52 replayed. It fixes 11 and explains 73, each with the cause and the fix by hand.</p>
 <!-- errors-chart:end -->
   </figure>
 </section>
@@ -111,12 +111,23 @@
     <li><a href="go-inconsistent-vendoring/"><code>go: inconsistent vendoring</code><span>fixes · caused for real</span></a></li>
     <li><a href="go-no-required-module-provides-package/"><code>no required module provides package</code><span>fixes · caused for real</span></a></li>
   </ul>
-  <h2 id="docker">Docker <span>6</span></h2>
+  <h2 id="ports">Ports <span>7</span></h2>
+  <ul class="egrid">
+    <li><a href="eaddrinuse-address-already-in-use/"><code>listen EADDRINUSE: address already in use</code><span>fixes · caused for real</span></a></li>
+    <li><a href="listen-eacces-permission-denied-0-0-0-0-80/"><code>Error: listen EACCES: permission denied</code><span>explains · text replayed</span></a></li>
+    <li><a href="something-is-already-running-on-port-3000/"><code>Something is already running on port 3000</code><span>explains · text replayed</span></a></li>
+    <li><a href="go-bind-address-already-in-use/"><code>bind: address already in use</code><span>fixes · caused for real</span></a></li>
+    <li><a href="only-one-usage-of-each-socket-address-is-normally-permitted/"><code>Only one usage of each socket address (protocol/network address/port) is normally permitted</code><span>explains · caused for real</span></a></li>
+    <li><a href="attempt-to-access-a-socket-in-a-way-forbidden-by-its-access-permissions/"><code>attempt was made to access a socket</code><span>explains · text replayed</span></a></li>
+    <li><a href="vite-port-5173-is-already-in-use/"><code>Error: Port 5173 is already in use</code><span>explains · text replayed</span></a></li>
+  </ul>
+  <h2 id="docker">Docker <span>7</span></h2>
   <ul class="egrid">
     <li><a href="cannot-connect-to-the-docker-daemon-is-the-docker-daemon-running/"><code>Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?</code><span>explains · text replayed</span></a></li>
     <li><a href="open-pipe-dockerdesktoplinuxengine-the-system-cannot-find-the-file-specified/"><code>open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified</code><span>explains · text replayed</span></a></li>
     <li><a href="docker-bind-failed-port-is-already-allocated/"><code>Bind for 0.0.0.0:5432 failed: port is already allocated</code><span>explains · text replayed</span></a></li>
     <li><a href="docker-ports-are-not-available-exposing-port-tcp/"><code>ports are not available: exposing port TCP</code><span>explains · text replayed</span></a></li>
+    <li><a href="permission-denied-while-trying-to-connect-to-the-docker-daemon-socket/"><code>permission denied while trying to connect to the Docker daemon socket</code><span>explains · text replayed</span></a></li>
     <li><a href="exec-docker-entrypoint-sh-no-such-file-or-directory/"><code>exec /usr/local/bin/docker-entrypoint.sh: no such file or directory</code><span>explains · text replayed</span></a></li>
     <li><a href="docker-pull-access-denied/"><code>pull access denied for &lt;image&gt;, repository does not exist or may require &#x27;docker login&#x27;</code><span>explains · text replayed</span></a></li>
   </ul>
@@ -128,14 +139,6 @@
     <li><a href="self-signed-certificate-in-certificate-chain/"><code>self-signed certificate in certificate chain</code><span>explains · text replayed</span></a></li>
     <li><a href="connect-econnrefused-1/"><code>connect ECONNREFUSED ::1:&lt;port&gt;</code><span>explains · caused for real</span></a></li>
     <li><a href="go-dial-tcp-lookup-no-such-host/"><code>dial tcp: lookup &lt;host&gt;: no such host</code><span>explains · caused for real</span></a></li>
-  </ul>
-  <h2 id="ports">Ports <span>5</span></h2>
-  <ul class="egrid">
-    <li><a href="eaddrinuse-address-already-in-use/"><code>listen EADDRINUSE: address already in use</code><span>fixes · caused for real</span></a></li>
-    <li><a href="something-is-already-running-on-port-3000/"><code>Something is already running on port 3000</code><span>explains · text replayed</span></a></li>
-    <li><a href="go-bind-address-already-in-use/"><code>bind: address already in use</code><span>fixes · caused for real</span></a></li>
-    <li><a href="only-one-usage-of-each-socket-address-is-normally-permitted/"><code>Only one usage of each socket address (protocol/network address/port) is normally permitted</code><span>explains · caused for real</span></a></li>
-    <li><a href="vite-port-5173-is-already-in-use/"><code>Error: Port 5173 is already in use</code><span>explains · text replayed</span></a></li>
   </ul>
   <h2 id="starters-and-beginners">Starters and beginners <span>5</span></h2>
   <ul class="egrid">
@@ -152,18 +155,19 @@
     <li><a href="environment-variable-not-found-database-url/"><code>Environment variable not found: DATABASE_URL</code><span>fixes · caused for real</span></a></li>
     <li><a href="invalid-environment-variables/"><code>Invalid environment variables</code><span>explains · caused for real</span></a></li>
   </ul>
+  <h2 id="permissions">Permissions <span>4</span></h2>
+  <ul class="egrid">
+    <li><a href="eacces-permission-denied-mkdir/"><code>EACCES: permission denied, mkdir</code><span>explains · text replayed</span></a></li>
+    <li><a href="eperm-operation-not-permitted-rename/"><code>EPERM: operation not permitted, rename</code><span>explains · text replayed</span></a></li>
+    <li><a href="cannot-be-loaded-because-running-scripts-is-disabled-on-this-system/"><code>cannot be loaded because running scripts is disabled on this system</code><span>explains · text replayed</span></a></li>
+    <li><a href="git-permission-denied-publickey/"><code>permission denied (publickey)</code><span>explains · text replayed</span></a></li>
+  </ul>
   <h2 id="monorepos">Monorepos <span>4</span></h2>
   <ul class="egrid">
     <li><a href="pnpm-no-projects-matched-the-filters/"><code>No projects matched the filters</code><span>explains · text replayed</span></a></li>
     <li><a href="monorepo-cannot-find-module-repo/"><code>Cannot find module &#x27;@repo/&lt;package&gt;&#x27;</code><span>explains · caused for real</span></a></li>
     <li><a href="module-not-found-cant-resolve-path-alias/"><code>Module not found: Can&#x27;t resolve &#x27;@</code><span>explains · text replayed</span></a></li>
     <li><a href="turbo-command-not-found/"><code>turbo: command not found</code><span>fixes · caused for real</span></a></li>
-  </ul>
-  <h2 id="permissions">Permissions <span>3</span></h2>
-  <ul class="egrid">
-    <li><a href="eacces-permission-denied-mkdir/"><code>EACCES: permission denied, mkdir</code><span>explains · text replayed</span></a></li>
-    <li><a href="eperm-operation-not-permitted-rename/"><code>EPERM: operation not permitted, rename</code><span>explains · text replayed</span></a></li>
-    <li><a href="cannot-be-loaded-because-running-scripts-is-disabled-on-this-system/"><code>cannot be loaded because running scripts is disabled on this system</code><span>explains · text replayed</span></a></li>
   </ul>
   <h2 id="next-js">Next.js <span>3</span></h2>
   <ul class="egrid">

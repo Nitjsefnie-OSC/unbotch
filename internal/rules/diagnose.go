@@ -228,6 +228,9 @@ func portRule(t *Target, r *Result) *checks.Diagnosis {
 			Advice: []string{"check it with: unbotch port <number>"}}
 	}
 	d := checks.ExplainPort(port, t.progNames())
+	if a := accessRefused(r.Out, runtime.GOOS); a != nil && d.Ok { // nobody holds it: the system said no
+		return portFixes(t, port, a)
+	}
 	if d.Ok {
 		d.Ok = false
 		d.Cause = fmt.Sprintf("the error says port %d was taken, but it's free on this machine now", port)
@@ -555,6 +558,9 @@ func watchLimit(t *Target, r *Result) *checks.Diagnosis {
 }
 
 func system(t *Target, r *Result) *checks.Diagnosis {
+	if d := accessRefused(r.Out, runtime.GOOS); d != nil {
+		return d
+	}
 	switch {
 	case regexp.MustCompile(`(?i)ENOSPC|no space left|not enough space on the disk`).MatchString(r.Out):
 		return &checks.Diagnosis{Cause: "the disk is full", Advice: []string{"free some space, then run it again"}}
