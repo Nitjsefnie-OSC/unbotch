@@ -40,6 +40,9 @@ What changed in each release of unbotch. The format follows
 - When two parts share a .env, `unbotch up` asks about it once.
 - When its port is busy, `unbotch up` can move a Spring Boot, Django, Flask, uvicorn, Rails, Rack,
   Jekyll, Laravel, `php -S` or .NET part to another one, without its code reading PORT.
+- A Tauri desktop app is one part, started with Tauri's own dev command (`npm run tauri dev`), and
+  `unbotch up` says when Rust is missing. Its src-tauri folder was a second program before, and
+  its page ran without its window. Trusting the plan covers Tauri's beforeDevCommand.
 - `unbotch up` says how to install uv, Poetry or Pipenv when a project needs one that's missing.
 - Ruby and PHP errors are explained: gems or Composer packages that aren't installed, the wrong
   Ruby or PHP version, a missing PHP extension or database driver, Rails migrations that haven't
@@ -65,6 +68,14 @@ What changed in each release of unbotch. The format follows
 
 ### Fixed
 
+- When a port is busy and nothing was done about it, `unbotch up` says how to free it, like the
+  `Stop-Service` line for a Windows service, and which line of .env sets the port.
+- `unbotch up` offers another port when Go code reads PORT through a helper like
+  `getEnv("PORT", "8080")`, a struct tag or viper, and not when .env would win over it.
+- A part whose backend can't start is skipped before anything of it is installed or built, and no
+  services are started for it. It no longer says a part "stopped" when it never started.
+- A five-digit default port in Go code no longer loses its first digit.
+- unbotch no longer gives the command to kill a program it says it won't stop.
 - A package.json `setup` script that runs `git checkout` or `git reset` is no longer a setup step:
   it would move your clone to another version.
 - A Go program whose server is a subcommand (`web`, `serve` or `server`) is run with it.

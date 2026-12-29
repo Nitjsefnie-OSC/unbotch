@@ -86,7 +86,7 @@ func TestProvePortInUse(t *testing.T) {
 	dir, api, web := goProject(t, nil)
 	holder := testkit.ListenOn(t, api)
 	up, out := upkit.StartUpUntil(t, dir, testkit.NewGroup(), "web        skipped")
-	text := upkit.WaitOut(t, out, "port "+strconv.Itoa(api)+" is busy", "api stopped, so worker isn't started")
+	text := upkit.WaitOut(t, out, "port "+strconv.Itoa(api)+" is busy", "api didn't start, so worker isn't started")
 	if strings.Contains(text, "api        run") {
 		t.Errorf("api ran on a busy port:\n%s", text)
 	}

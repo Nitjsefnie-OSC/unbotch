@@ -31,7 +31,7 @@ var (
 
 var goFlagPort = regexp.MustCompile(`(?:Flags\(\)\.\w+|SetDefault)\("port",(?:\s*"p",)?\s*"?(\d{2,5})|flag\.\w+\([^\n]*"(?:port|addr|listen|http)[\w-]*"[^\n]*?"[^"\s]*?:?(\d{2,5})"`)
 
-var goPortLit = regexp.MustCompile(`(?i)(?:addr|address|host|port|listen)\w*\W[^\n]*?"(?:default:)?[\w.\[\]]*:?(\d{4,5})"`)
+var goPortLit = regexp.MustCompile(`(?i)(?:addr|address|host|port|listen)\w*\W[^\n]*?"(?:default:)?(?:[\w.\[\]]*:)?(\d{4,5})"`)
 
 func anyService(imports string) bool {
 	for path := range goServices {
@@ -223,6 +223,11 @@ func scanGo(root, dir string) ([]*Part, bool) {
 		} else if f, l, sub := grepPort(root, mainDir, 1, []string{".go"}, goPortLit); f != "" {
 			p.Port = checks.Atoi(sub[1])
 			p.guess("port", fmt.Sprintf("%s:%d", f, l))
+			n := checks.Atoi(checks.ParseEnvFile(filepath.Join(root, dir, ".env"))["PORT"])
+			if n > 0 && loadsDotenv.MatchString(mod) && strings.Contains(strings.Split(readIn(root, ".", f), "\n")[l-1], `"PORT"`) {
+				p.Port = n // the literal is only what it falls back to
+				p.guess("port", filepath.ToSlash(filepath.Join(dir, ".env"))+" PORT")
+			}
 		} else if f, l, _ := GrepIn(root, mainDir, 1, []string{".go"}, regexp.MustCompile(`\.Run\(\s*\)`)); f != "" && strings.Contains(mod+readIn(root, mainDir, filepath.Base(f)), "gin-gonic/gin") {
 			p.Port = 8080
 			p.guess("port", fmt.Sprintf("gin's default, from %s:%d", f, l))
@@ -263,6 +268,9 @@ func scanGo(root, dir string) ([]*Part, bool) {
 }
 
 // goAddrLit is an address to listen on, kept as a default: "127.0.0.1:8080", ":8080".
+// loadsDotenv finds a package that reads .env into the settings.
+var loadsDotenv = regexp.MustCompile(`joho/godotenv|spf13/viper|ilyakaznacheev/cleanenv`)
+
 var goAddrLit = regexp.MustCompile(`"(?:127\.0\.0\.1|0\.0\.0\.0|localhost)?:(\d{4,5})"`)
 
 var goGenerate = regexp.MustCompile(`(?m)^//go:generate\s+go run\s+(?:-\S+\s+)*(\.\S*)`)

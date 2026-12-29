@@ -142,13 +142,16 @@ build, test, run, ready.
   you, since its image needs its licence accepted. An Aspire host stands for the projects it
   starts. `dotnet ef database update` is a setup step when the project has migrations and doesn't
   run them itself.
+- **Tauri.** The page and src-tauri are one part, run with the project's Tauri dev script, or
+  `npx tauri dev` when it only has the package. It needs Rust.
 - **Checks.** Tools on PATH, ports free (and who holds them), two parts on one
   port, a missing .env when there's a .env.example (offered, never overwritten),
   and what each part needs (below). A busy
   port gets the same fixes as plain unbotch: another port if the code reads
   PORT or its framework takes one (Spring Boot, Django, Flask, uvicorn, Rails, Rack, Jekyll, Laravel, `php -S`), or stopping its owner. When another part points at the busy port,
   stopping the owner is offered first, and the move second, with a warning.
-  These are always asked, even with -y. Values that both .env and
+  These are always asked, even with -y. When none is taken, it says how to free the port, and
+  the parts that wait for this one are skipped before their install and build. Values that both .env and
   .env.example leave empty are listed by name, and it waits for you to fill
   them in. A part whose check warned says `check  1 warning`, not `check ok`.
 - **First-time setup.** Three things it can do for you, each asked first. A secret the app

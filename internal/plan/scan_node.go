@@ -136,13 +136,18 @@ func scanNode(root, dir string) ([]*Part, bool) {
 			}
 		}
 	}
+	tauri := false
+	if cmd, why := tauriDev(root, dir, pkg, tool, run); cmd != "" { // it starts the page's dev server too
+		p.Run, tauri = cmd, true
+		p.guess("run", why)
+	}
 	if p.Run == "" {
 		return nil, true // no way to start it: a library, or a package other parts use
 	}
 	p.Install = tool + " install"
 	p.guess("install", lock)
 	nodeSetup(root, dir, pkg, p, run)
-	if pkg.Scripts["build"] != "" && !devServer.MatchString(pkg.Scripts[p.script]) {
+	if pkg.Scripts["build"] != "" && !tauri && !devServer.MatchString(pkg.Scripts[p.script]) {
 		p.Build = run("build")
 		p.guess("build", `package.json script "build"`)
 	}
@@ -184,7 +189,10 @@ func scanNode(root, dir string) ([]*Part, bool) {
 	}
 
 	// The port: the dev script, .env, the server's code, then the dev server's default.
-	if m := checks.Find(`(?:--port[= ]|-p )(\d{2,5})\b`, pkg.Scripts[p.script]); m != nil {
+	if n, why := tauriPort(root, dir); tauri && n > 0 {
+		p.Port = n
+		p.guess("port", why)
+	} else if m := checks.Find(`(?:--port[= ]|-p )(\d{2,5})\b`, pkg.Scripts[p.script]); m != nil {
 		p.Port = checks.Atoi(m[1])
 		p.guess("port", "the run script")
 	} else if n, why := vitePortFor(root, dir, pkg.Scripts[p.script]); n > 0 {

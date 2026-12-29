@@ -2,6 +2,7 @@ package up
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -260,5 +261,38 @@ func TestUpEmptyEnvValues(t *testing.T) {
 	testkit.CaptureStderr(t, func() { checkPart(part("ok"), nil, map[int]string{}) })
 	if len(q.Waited) != 0 {
 		t.Errorf("nothing empty, nothing to wait for: %q", q.Waited)
+	}
+}
+
+// Nothing could be done about a busy port: say what the user can do, and why no other port was offered.
+func TestUpBusyPortAdvice(t *testing.T) {
+	p := &plan.UpPart{Part: &plan.Part{Name: "app", Folder: "app", Run: "go run .", Port: 8080}, Kind: "go",
+		Dir: testkit.Setup(t, map[string]string{"main.go": "package main\n\nfunc main() {}\n", ".env": "PORT=8080\n"})}
+	d := &checks.Diagnosis{Cause: "port 8080 is already in use"}
+	d.Advise("stop it from an admin PowerShell: Stop-Service 'PEMHTTPD-x64'")
+	out := testkit.CaptureStderr(t, func() { busyAdvice(p, []*plan.UpPart{p}, 8080, true, d) })
+	for _, want := range []string{"Stop-Service 'PEMHTTPD-x64'", "or change PORT in app/.env"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("want %q in:\n%s", want, out)
+		}
+	}
+}
+
+// npm starts Tauri, but Tauri needs Rust.
+func TestUpTauriNeedsRust(t *testing.T) {
+	if !checks.Has("node") {
+		t.Skip("node not installed")
+	}
+	node, _ := exec.LookPath("node")
+	bin := t.TempDir()
+	for _, tool := range []string{"node", "npm"} {
+		if err := os.Symlink(filepath.Join(filepath.Dir(node), tool), filepath.Join(bin, tool)); err != nil {
+			t.Skip(err)
+		}
+	}
+	t.Setenv("PATH", bin)
+	p := &plan.UpPart{Part: &plan.Part{Name: "pc", Folder: ".", Run: "npm run tauri dev"}, Kind: "node", Dir: t.TempDir()}
+	if why := checkPart(p, []*plan.UpPart{p}, map[int]string{}); !strings.Contains(why, "Rust isn't installed") || !strings.Contains(why, "rustup.rs") {
+		t.Errorf("got %q", why)
 	}
 }

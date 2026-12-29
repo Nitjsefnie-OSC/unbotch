@@ -178,3 +178,21 @@ func TestOptionalInRunMD(t *testing.T) {
 		t.Errorf("%v\n%s", errs, pl.RunMD())
 	}
 }
+
+// The default in getEnv("PORT", "18080") is the port, all five digits, unless the program loads
+// a .env that sets PORT.
+func TestScanGoPortDefault(t *testing.T) {
+	src := "package main\n\nimport \"net/http\"\n\nfunc main() { http.ListenAndServe(\":\"+getEnv(\"PORT\", \"18080\"), nil) }\n"
+	for _, c := range []struct {
+		name, mod string
+		port      int
+	}{
+		{"nothing loads .env", "", 18080},
+		{"godotenv loads it", "\nrequire github.com/joho/godotenv v1.5.1\n", 9100},
+	} {
+		pl := ScanProject(testkit.Setup(t, map[string]string{"go.mod": "module app\n\ngo 1.22\n" + c.mod, "main.go": src, ".env": "PORT=9100\n"}))
+		if len(pl.Parts) != 1 || pl.Parts[0].Port != c.port {
+			t.Errorf("%s: want port %d:\n%s", c.name, c.port, pl.RunMD())
+		}
+	}
+}

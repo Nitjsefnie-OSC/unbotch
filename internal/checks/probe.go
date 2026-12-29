@@ -242,9 +242,9 @@ func describeOwner(d *Diagnosis, port int, o *owner, names []string) {
 		d.Check("%s", who)
 		if why := cantStop(o); why != "" {
 			d.Check("%s", why)
-		} else {
-			d.Fixes = append(d.Fixes, stopFix(port, o))
+			return
 		}
+		d.Fixes = append(d.Fixes, stopFix(port, o))
 		if runtime.GOOS == "windows" {
 			d.Advise("if you don't need it: taskkill /PID %d /F", o.pid)
 		} else {

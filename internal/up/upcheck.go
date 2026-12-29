@@ -71,6 +71,9 @@ func checkPart(p *plan.UpPart, all []*plan.UpPart, taken map[int]string) string 
 	if p.Kind == "node" && !checks.Has("node") {
 		return "node isn't installed, or isn't on your PATH"
 	}
+	if plan.RunsTauri(p.Dir, p.Run) && !checks.Has("cargo") {
+		return "Rust isn't installed, or isn't on your PATH, and Tauri needs it. To install it: " + rules.ToolInstall("cargo", runtime.GOOS)
+	}
 
 	// Ports: free, and not wanted by another part. A busy one gets the fixes plain unbotch offers.
 	for i, port := range append([]int{p.Port}, p.MorePorts...) {
@@ -85,6 +88,7 @@ func checkPart(p *plan.UpPart, all []*plan.UpPart, taken map[int]string) string 
 			why := fmt.Sprintf("port %d is busy: %s", port, strings.Join(append([]string{d.Cause}, d.Checks...), "; "))
 			plan.UpSay(p, "check", term.Yellow(why))
 			if !fixBusyPort(p, all, port, i == 0, d, taken) {
+				busyAdvice(p, all, port, i == 0, d)
 				return fmt.Sprintf("port %d is busy, and nothing was changed", port)
 			}
 			if i == 0 {
@@ -220,7 +224,7 @@ func fixBusyPort(p *plan.UpPart, all []*plan.UpPart, port int, main bool, d *che
 		offers = append(offers, offer{Fix: f})
 	}
 	if main && !strings.Contains(p.Run, "PORT=") {
-		if f, n, _ := plan.GrepIn(p.Dir, ".", 3, srcExts, rules.ReadsPort); f != "" {
+		if f, n := rules.PortFromEnv(p.Dir); f != "" {
 			if free := freeFor(port, all, taken); free > 0 {
 				var warnings []string
 				for _, m := range pointsAt(p, all, port) {
@@ -280,8 +284,6 @@ func fixBusyPort(p *plan.UpPart, all []*plan.UpPart, port int, main bool, d *che
 	}
 	return false
 }
-
-var srcExts = []string{".js", ".mjs", ".cjs", ".ts", ".jsx", ".tsx", ".go", ".py", ".java"}
 
 // freeFor finds a free port after port that no part has claimed or plans to use.
 func freeFor(port int, all []*plan.UpPart, taken map[int]string) int {

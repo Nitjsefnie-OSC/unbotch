@@ -229,8 +229,39 @@ func TestUpBuildLineStopsWaitingParts(t *testing.T) {
 		t.Fatal(err)
 	}
 	out, code, _ := testkit.RunIn(t, dir, "up")
-	if !strings.Contains(out, "worker     build    failed, so it won't run") || !strings.Contains(out, "worker stopped, so b isn't started") ||
+	if !strings.Contains(out, "worker     build    failed, so it won't run") || !strings.Contains(out, "worker didn't start, so b isn't started") ||
 		strings.Contains(out, "worker ran") || strings.Contains(out, "b ran") || code == 0 {
 		t.Errorf("exit %d: the build failed, so neither part runs:\n%s", code, out)
+	}
+}
+
+// A part that can't start holds back the parts that wait for it before anything of theirs is
+// installed or built, also through another part.
+func TestUpNothingPreparedForPartsThatWontRun(t *testing.T) {
+	if !checks.Has("go") {
+		t.Skip("go not installed")
+	}
+	p := testkit.Busy(t)
+	runmd := fmt.Sprintf("# x\n\n## web\n- folder: web\n- build: go run ./made\n- run: go run .\n- after: api\n\n"+
+		"## tail\n- folder: tail\n- build: go run ./made\n- run: go run .\n- after: web\n\n## api\n- folder: api\n- build: go run ./made\n- run: go run .\n- port: %d\n", p)
+	dir := goParts(t, runmd, map[string]string{"web": "", "tail": "", "api": serve(p)})
+	for _, part := range []string{"web", "tail", "api"} {
+		made := filepath.Join(dir, part, "made")
+		if err := os.MkdirAll(made, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		src := "package main\n\nimport \"os\"\n\nfunc main() { os.WriteFile(\"built\", nil, 0o644) }\n"
+		if err := os.WriteFile(filepath.Join(made, "main.go"), []byte(src), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	out, code, _ := testkit.RunIn(t, dir, "up")
+	for _, want := range []string{"api didn't start, so web isn't started", "web didn't start, so tail isn't started"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("want %q", want)
+		}
+	}
+	if m, _ := filepath.Glob(filepath.Join(dir, "*", "built")); len(m) > 0 || code == 0 || strings.Contains(out, "api stopped") {
+		t.Errorf("exit %d, built %v:\n%s", code, m, out)
 	}
 }
