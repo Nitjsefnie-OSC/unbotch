@@ -168,6 +168,7 @@ Status: early. The latest release is 0.7.0: [release notes and checksums](https:
     unbotch report app.py       write unbotch-report.md to share, secrets removed
     unbotch doctor              check this machine: runtimes, PATH, Docker, busy ports
     unbotch explain "error..."  what an error means, with no program to run
+    unbotch setup [folder]      install what a project needs, through your package manager
 
 `-y` applies safe fixes without asking; `-n` only diagnoses. `--learn` is beginner mode: it
 adds a plain line for each word that may be new, like PATH, a port or a lockfile.
