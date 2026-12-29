@@ -105,7 +105,7 @@ HEAD = """<!DOCTYPE html>
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{base}og-2026-12-29.png">
 <link rel="preload" href="{up}fonts/schibsted-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{up}style.css?v=4">
+<link rel="stylesheet" href="{up}style.css?v=5">
 </head>
 <body>
 <header class="w top">
@@ -214,6 +214,29 @@ with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
     f.write(HEAD.format(title="Errors unbotch knows: causes and fixes", desc=esc(f"{len(E)} common setup errors from Node, Go, Docker and databases, with the cause, the fix by hand, and what unbotch does."), url=BASE + "errors/", up="../", base=BASE))
     f.write(idx)
     f.write(FOOT.format(up="../"))
+
+# The home page's chart of the errors it knows, by kind: kept in step with the pages above.
+counts = sorted(by_sec.items(), key=lambda kv: -len(kv[1]))
+top = max(len(ns) for _, ns in counts)
+chart_rows = []
+for sec_name, ns in counts:
+    real = sum(1 for n in ns if n in REAL)
+    fixes = sum(1 for n in ns if n in FIXED)
+    note = f"fixes {fixes}, explains {len(ns) - fixes}" if fixes else f"explains {len(ns)}"
+    chart_rows.append(f'      <tr><th scope="row">{esc(sec_name)}<small>{note}</small></th><td><div class="bar two" title="{real} caused for real, {len(ns) - real} replayed"><i style="width:{100 * real / top:.1f}%"></i><u style="width:{100 * (len(ns) - real) / top:.1f}%"></u></div></td><td class="v"><b>{len(ns)}</b></td></tr>')
+real_all = sum(1 for n in E if n in REAL)
+chart = f"""<!-- errors-chart:start -->
+    <figcaption><b>The errors it knows, by kind</b><span><i class="key k1"></i>caused for real in the test <i class="key k2"></i>its real error text replayed</span></figcaption>
+    <table class="chart kinds">
+{chr(10).join(chart_rows)}
+    </table>
+    <p class="fine">From the break test: {real_all} caused for real and {len(E) - real_all} replayed. It fixes {len(FIXED)} and explains {len(E) - len(FIXED)}, each with the cause and the fix by hand. <a href="errors/">All {len(E)} errors</a></p>
+<!-- errors-chart:end -->"""
+home = os.path.join(repo, "site/index.html")
+page = open(home, encoding="utf-8").read()
+a, b = page.index("<!-- errors-chart:start -->"), page.index("<!-- errors-chart:end -->") + len("<!-- errors-chart:end -->")
+with open(home, "w", encoding="utf-8") as f:
+    f.write(page[:a] + chart + page[b:])
 
 urls = [BASE, BASE + "errors/"] + [f"{BASE}errors/{E[n]['slug']}/" for n in sorted(E)]
 with open(os.path.join(repo, "site/sitemap.xml"), "w", encoding="utf-8") as f:

@@ -39,8 +39,6 @@ button { font: inherit; cursor: pointer; }
 .top nav a:hover { color: var(--ink); }
 
 /* Hero */
-.hero { padding-top: 40px; padding-bottom: 52px; }
-.hero h1 { font-size: clamp(44px, 7.4vw, 96px); }
 .hero h1 span { display: block; }
 .lede { font-size: clamp(18px, 2vw, 21px); color: var(--soft); max-width: 34em; margin-top: 24px; }
 .get { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 32px; }
@@ -55,13 +53,13 @@ button { font: inherit; cursor: pointer; }
 
 /* Terminal bands */
 .band { background: var(--term); color: var(--t-ink); }
-.band pre { font-size: 14.5px; line-height: 1.7; padding: 28px 0 34px; }
-.band pre + .cap.low { margin-top: -10px; }
+.band pre, .term pre { font-size: 14.5px; line-height: 1.7; padding: 28px 0 34px; }
+.band pre + .cap.low, .term pre + .cap.low { margin-top: -10px; }
 .cap { display: flex; justify-content: space-between; align-items: center; gap: 8px 20px; flex-wrap: wrap; font: 13px/1.5 var(--mono); color: var(--t-dim); padding-top: 22px; }
 .cap.low { padding: 0 0 24px; }
 .cap a { color: var(--t-ink); }
 .cap a:hover { color: var(--t-err); }
-.band ::selection { background: #3a3630; }
+.band ::selection, .term ::selection { background: #3a3630; }
 .e { color: var(--t-err); } .k { color: var(--t-chk); } .f { color: var(--t-ok); } .d { color: var(--t-dim); }
 .b { color: var(--t-srv); } .m { color: var(--t-cli); } .s { font-weight: 600; }
 
@@ -176,3 +174,108 @@ main > .err:last-child { padding-bottom: 76px; }
   .sec { padding-top: 56px; padding-bottom: 56px; }
 }
 @media (prefers-reduced-motion: reduce) { .cur { animation: none; } }
+
+/* ---------- Bun-style layout: hero with a chart, a coverage strip, command rows ---------- */
+.hero { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; align-items: start; padding-top: 48px; padding-bottom: 64px; }
+.hero h1 { font-size: clamp(42px, 4.9vw, 70px); line-height: .98; letter-spacing: -.035em; }
+.hero h1 em { font-style: normal; color: var(--brick); }
+.hero .lede { font-size: 18px; margin-top: 22px; max-width: 32em; }
+.rel { font-size: 15px; margin-bottom: 22px; }
+.rel a { text-decoration: none; color: var(--soft); }
+.rel a b { color: var(--ink); font-weight: 600; margin-right: 6px; }
+.rel a:hover { color: var(--brick); }
+.hero .get { display: block; margin-top: 30px; }
+.hero .cmd { width: 100%; }
+.hero .cmd pre { flex: 1; }
+.cmd .ln::before { color: #b02f19; opacity: 1; }
+.getbar { display: flex; justify-content: space-between; align-items: center; gap: 10px 16px; flex-wrap: wrap; margin-top: 10px; }
+.ways-tabs { display: inline-flex; border: 1px solid var(--ink); }
+.ways-tabs button { border: 0; background: none; color: var(--ink); font-size: 14px; padding: 7px 12px; min-height: 36px; }
+.ways-tabs button + button { border-left: 1px solid var(--rule); }
+.ways-tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+.view { font-size: 14px; color: var(--soft); text-decoration: none; }
+.view:hover { text-decoration: underline; }
+.ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; font-weight: 600; text-decoration: none; background: var(--rule); color: var(--ink); }
+.btn.pri { background: var(--brick); color: #fff; }
+.btn:hover { color: var(--ink); filter: brightness(1.08); }
+.btn.pri:hover { color: #fff; }
+
+/* Panels: a 1px ruled box, square and flat. Bun puts its numbers in one. */
+.panel { margin: 0; border: 1px solid var(--ink); background: var(--paper); padding: 26px 26px 20px; }
+.panel figcaption b { display: block; font-size: 18px; font-weight: 600; }
+.panel figcaption span { display: block; color: var(--soft); font-size: 14px; margin-top: 2px; }
+.chart { width: 100%; border-collapse: collapse; margin-top: 22px; }
+.chart th, .chart td { text-align: left; font-weight: 400; padding: 9px 0; vertical-align: middle; border-top: 1px solid var(--rule); }
+.chart th { font-weight: 600; font-size: 15px; line-height: 1.3; padding-right: 16px; width: 44%; }
+.chart th small { display: block; font: 12.5px/1.5 var(--mono); color: var(--soft); font-weight: 400; margin-top: 2px; }
+.chart .bar { margin: 0; height: 14px; background: var(--rule); display: flex; }
+.chart .bar.two { background: none; }
+.chart .bar i { background: var(--brick); }
+.chart .bar u { background: var(--soft); opacity: .45; }
+.chart td.v { width: 1%; white-space: nowrap; text-align: right; padding-left: 16px; font: 14px var(--mono); color: var(--soft); }
+.chart td.v b { font: 800 22px var(--sans); color: var(--ink); letter-spacing: -.02em; }
+.fine { font-size: 13px; line-height: 1.5; color: var(--soft); margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--rule); }
+.fine a { color: var(--ink); }
+.key { display: inline-block; width: 10px; height: 10px; margin: 0 6px 0 0; }
+.key.k1 { background: var(--brick); }
+.key.k2 { background: var(--soft); opacity: .45; margin-left: 12px; }
+.panel.wide { margin-top: 36px; }
+.kinds th { width: 30%; }
+
+/* The coverage strip, where Bun shows its users */
+.strip { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.strip .w { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 40px; padding-top: 18px; padding-bottom: 18px; font-size: 16px; font-weight: 600; }
+.strip i { font-style: normal; color: var(--rule); margin: 0 4px; }
+.lab { font: 400 12.5px/1.5 var(--mono); color: var(--soft); text-transform: uppercase; letter-spacing: .06em; margin-right: 12px; }
+
+/* Command rows: what it does on the left, its real output on the right */
+#run h2 span, #errors h2 span { color: var(--soft); }
+.row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: 36px; }
+.row + .row { margin-top: 24px; }
+.row-l { background: var(--paper); padding: 34px 34px 30px; display: flex; flex-direction: column; }
+.tt { font-size: clamp(36px, 3.6vw, 52px); font-weight: 800; letter-spacing: -.035em; line-height: 1; }
+.tt span { color: var(--soft); opacity: .7; }
+.row-l > p { margin-top: 16px; }
+.row-l .inst { color: var(--soft); font-size: 15px; }
+.inst s { color: var(--ink); text-decoration-thickness: 1.5px; margin-right: 10px; }
+.mini-term { background: var(--term); color: var(--t-ink); font: 13.5px/1.7 var(--mono); padding: 16px 18px; margin-top: 22px; white-space: pre; overflow-x: auto; }
+.mini-term.step { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; white-space: normal; }
+.mini-term.step pre { font-size: 13.5px; line-height: 1.7; }
+.mini-term .copy { color: #ef6a4f; min-height: 0; }
+.more-l { margin-top: auto; padding-top: 24px; font-weight: 600; align-self: flex-start; }
+.term { background: var(--term); color: var(--t-ink); padding: 0 30px; min-width: 0; }
+.term pre { font-size: 13.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.term .replay[data-live] { height: 31em; }
+.paper .panel { background: var(--bg); }
+
+@media (max-width: 980px) {
+  .hero { grid-template-columns: 1fr; gap: 40px; }
+  .row { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .hero { padding-top: 28px; }
+  .row-l { padding: 24px 20px; }
+  .term { padding: 0 18px; }
+  .panel { padding: 20px 18px 16px; }
+  .chart th { width: auto; }
+  .chart td:nth-child(2) { width: 34%; }
+  .strip .w { font-size: 15px; }
+}
+.hero h1 span { text-wrap: balance; }
+.tt { margin: 0; }
+.inst s { white-space: nowrap; display: inline-block; }
+.chart .bar { height: 12px; }
+@media (max-width: 640px) {
+  .chart, .chart tbody, .chart tr { display: block; }
+  .chart tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; align-items: center; border-top: 1px solid var(--rule); padding: 10px 0; }
+  .chart th, .chart td { border: 0; padding: 0; width: auto; }
+  .chart th { grid-column: 1 / -1; margin-bottom: 6px; }
+  .chart th small { display: inline; margin-left: 6px; }
+  .chart td:nth-child(2) { grid-column: 1; width: auto; }
+  .chart td.v { grid-column: 2; }
+  .mini-term { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+.mini-term.step pre { min-width: 0; overflow-x: auto; }
+@media (max-width: 640px) { .mini-term.step pre { white-space: pre-wrap; overflow-wrap: anywhere; } }
+@media (prefers-color-scheme: dark) { .btn.pri, .btn.pri:hover { color: #111; } }

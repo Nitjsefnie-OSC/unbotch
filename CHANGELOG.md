@@ -16,6 +16,9 @@ What changed in each release of unbotch. The format follows
   example matches it, and Copy and Marketplace line up), install
   commands wrap on phones instead of being cut off, and error pages line up their error band
   with the text.
+- Website home page laid out like Bun's: the scores beside the headline, an install switcher
+  (Homebrew, Script, Scoop, Go), a row for each main command with its real output, and a
+  chart of the errors it knows by kind, built from the error pages.
 
 ## [0.7.0] - 2026-12-29
 
