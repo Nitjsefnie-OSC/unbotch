@@ -9,6 +9,12 @@ What changed in each release of unbotch. The format follows
 
 ### Added
 
+- `unbotch doctor` checks the machine, with no project needed: git, Node.js and npm, Python
+  with pip and venv, Java and javac, Go, whether Docker is running, PATH folders with tools in
+  them that aren't on PATH, and which program holds ports 3000, 5173, 5432, 8000 and 8080.
+  It names what's broken (like Windows' Microsoft Store python, or java and javac from two
+  installs) with the fix, changes nothing, exits 1 when something installed is broken, and
+  has `--json`.
 - Projects just made with a starter command now run with a plain `unbotch`: Vite (React, Vue,
   Svelte, vanilla), Create React App, Angular, Next.js, Nuxt, SvelteKit, Astro and React Router.
   Before they were installed, unbotch only said to run `npm install`; now it offers to, as it

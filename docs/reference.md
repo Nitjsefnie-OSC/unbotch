@@ -9,6 +9,7 @@ Everything unbotch does, in detail. The [README](../README.md) is the short vers
     unbotch npm run dev         any command
     unbotch PORT=3000 go run .  bash-style variables, on Windows too
     unbotch port 8080           what is blocking this port?
+    unbotch doctor              check this machine, no project needed
     unbotch plan [folder]       how to run this project, worked out from its files
     unbotch init [folder]       write that as RUN.md
     unbotch up [part]           start the project's Node and Go parts, in order
@@ -196,6 +197,30 @@ on the line that broke when it's in the checkout. A step that passes adds nothin
 error unbotch doesn't recognise gets no annotation. The exit code is the command's own.
 A shell step works too: in `bash -ec "cd web && npm ci && npm test"`, unbotch looks at each
 command in turn, so the rules for `npm ci` still apply.
+
+## doctor
+`unbotch doctor` checks the machine itself, with no project needed, the way you'd check a
+new laptop or a classroom computer. It only looks: it never installs, starts or stops
+anything.
+
+- **Tools:** git, Node.js and npm, Python with pip and venv, Java and javac, Go, and whether
+  Docker is running. Each gets its version and where it is.
+- **What it calls broken:** a tool that is installed but can't work. The python that is only
+  Windows' Microsoft Store shortcut, Python without pip or venv (Debian and Ubuntu leave both
+  out), java and javac from two different installs, JAVA_HOME pointing at a folder with no
+  Java, npm missing beside Node, or a user that isn't allowed to use Docker.
+- **What it warns about:** python3 with no python command, python being Python 2, two
+  Pythons on PATH, a JRE without javac, Node older than 18, Docker installed but not running,
+  and a tool installed in its usual folder (like C:\Program Files\nodejs or /usr/local/go/bin)
+  that isn't on PATH.
+- **PATH:** folders that have tools in them but aren't on PATH, so whatever was installed
+  there seems to vanish: Go's bin (go install), npm's global folder (npm install -g), pip's
+  user folder and ~/.local/bin, Homebrew's /opt/homebrew/bin, and ~/.cargo/bin.
+- **Ports:** 3000, 5173, 5432, 8000 and 8080, and which program holds each one that's taken.
+
+Each problem has its fix under it, for you to run. A tool that isn't installed isn't a
+problem: you may not need it. It exits 1 when something installed is broken, and 0
+otherwise. `unbotch doctor --json` prints the same as JSON, for scripts.
 
 ## What it can't do
 - Notice a wrong answer. If the program exits normally, unbotch stays quiet.
