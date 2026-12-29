@@ -73,4 +73,8 @@
   <url><loc>https://pritam-ago.github.io/unbotch/errors/monorepo-cannot-find-module-repo/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/turbo-command-not-found/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/node-env-is-not-recognized-as-an-internal-or-external-command/</loc></url>
+  <url><loc>https://pritam-ago.github.io/unbotch/errors/node-util-does-not-provide-an-export-named-styletext/</loc></url>
+  <url><loc>https://pritam-ago.github.io/unbotch/errors/gradle-task-run-not-found-in-root-project/</loc></url>
+  <url><loc>https://pritam-ago.github.io/unbotch/errors/gradle-cannot-find-a-java-installation-on-your-machine/</loc></url>
+  <url><loc>https://pritam-ago.github.io/unbotch/errors/express-5-listening-on-port-then-quits/</loc></url>
 </urlset>

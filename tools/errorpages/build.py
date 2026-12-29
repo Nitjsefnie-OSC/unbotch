@@ -63,6 +63,8 @@ TITLE = {
     78: "connect ECONNREFUSED ::1:<port>",
     79: "dial tcp: lookup <host>: no such host",
     90: "Cannot find module '@repo/<package>'",
+    101: "SyntaxError: The requested module 'node:util' does not provide an export named 'styleText'",
+    104: "Express 5 says \"listening on port 3000\", then quits",
 }
 
 rows, sec = {}, None

@@ -4,6 +4,7 @@ package checks
 
 import (
 	"fmt"
+	"regexp"
 	"strings"
 	"time"
 
@@ -55,6 +56,9 @@ func (d *Diagnosis) Print(took time.Duration) {
 	}
 	for _, a := range d.Advice {
 		term.Say("  " + term.Bold(term.Accent("try")) + "      " + term.Accent(a))
+	}
+	if p := Plain(d); p != "" {
+		term.Say(term.Dim("  in plain words: " + p))
 	}
 	if !d.Ok && len(d.Fixes) == 0 && !d.Echo && !strings.HasPrefix(d.Cause, "I don't recognise") {
 		term.Say(term.Dim("  I can only explain this one: the change is yours to make"))
@@ -129,4 +133,29 @@ func ChooseFix(d *Diagnosis, tried map[string]bool, o Options) *Fix {
 		tried[f.Desc] = true
 	}
 	return nil
+}
+
+// plainWords explain, in one line, the word a diagnosis leans on that someone learning to code
+// may not know. The first that matches is shown, dimmed, so it costs others one line.
+var plainWords = []struct{ match, say string }{
+	{`(?i)\bport \d+|\bports?\b.*\b(?:in use|held|busy)`, "a port is the number a server answers on (localhost:3000), and only one program can hold each one at a time"},
+	{`(?i)node_modules|project's packages|isn't installed yet`, "node_modules is the folder npm downloads a project's packages into; it isn't kept in git, so every new copy needs an install first"},
+	{`(?i)package-lock\.json|yarn\.lock|pnpm-lock|lockfile`, "the lockfile (package-lock.json, yarn.lock) records the exact package versions, so every install gets the same ones"},
+	{`(?i)virtual environment|\.venv\b`, "a virtual environment (.venv) is a folder with this project's own Python packages, kept apart from the rest of your computer"},
+	{`(?i)\bPATH\b`, "PATH is the list of folders your terminal looks in for commands: a tool that isn't in one of them is \"not found\", even when it's installed"},
+	{`(?i)environment variable|\.env\b`, "an environment variable is a setting the app reads when it starts; a .env file holds them for one project, and stays out of git"},
+}
+
+// Plain is the plain-words line for d, or "".
+func Plain(d *Diagnosis) string {
+	if d.Ok || d.Echo {
+		return ""
+	}
+	text := d.Cause + "\n" + strings.Join(d.Checks, "\n")
+	for _, w := range plainWords {
+		if regexp.MustCompile(w.match).MatchString(text) {
+			return w.say
+		}
+	}
+	return ""
 }

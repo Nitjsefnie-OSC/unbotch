@@ -44,6 +44,10 @@ you've refused them all.
 - Anything that downloads or changes more than this run.
 
 ## What it explains, for you to fix
+Under an answer that leans on a word someone learning to code may not know (port,
+node_modules, lockfile, PATH, virtual environment, environment variable), one dimmed line says
+it in plain words.
+
 Crashes in your own code, with the exact line. For Python it also shows the
 variables on that line. For C and C++ it rebuilds with memory checks (or uses
 gdb) to find the line of a segfault. For Go map races it runs the race detector.

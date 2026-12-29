@@ -24,7 +24,7 @@ func Diagnose(t *Target, r *Result) *checks.Diagnosis {
 	case "python":
 		rules = append(rules, pythonMore, pythonRules)
 	case "node":
-		rules = append(rules, nodeMore, installRule, nodeRules)
+		rules = append(rules, nodeTooOld, nodeMore, installRule, nodeRules)
 	case "go":
 		rules = append(rules, goMore, goRules)
 	case "java":
@@ -34,7 +34,7 @@ func Diagnose(t *Target, r *Result) *checks.Diagnosis {
 	case "rust":
 		rules = append(rules, rustRules)
 	default: // unknown command: let each language have a look
-		rules = append(rules, pythonMore, pythonRules, nodeMore, nodeRules, goMore, goRules, javaMore, javaRules, rustRules, cRules)
+		rules = append(rules, pythonMore, pythonRules, nodeTooOld, nodeMore, nodeRules, goMore, goRules, javaMore, javaRules, rustRules, cRules)
 	}
 	rules = append(rules, missingFile, system)
 	for _, f := range rules {
@@ -138,9 +138,36 @@ func notFound(t *Target, r *Result) *checks.Diagnosis {
 		d.Advise("install it with: winget install ezwinports.make   (Makefiles written for Linux may still need Git Bash)")
 	} else if n == "mvn" || n == "gradle" || n == "java" || n == "go" || n == "node" || n == "gcc" || n == "g++" || n == "rustc" {
 		d.Advise("install %s, then open a new terminal so PATH is refreshed", n)
+	} else if c := closestTool(n); c != "" && checks.Has(c) {
+		// nmp, pyhton, ndoe: a typo for a tool that is installed.
+		d.Check("%s is installed: a typo?", c)
+		d.Fixes = append(d.Fixes, checks.Fix{Desc: "run it with " + c, Safe: true, Keep: "type " + c,
+			Apply: func() error { t.Cmd[0] = c; return nil }})
 	}
 	return d
 }
+
+// closestTool is the common tool n is a typo for: one letter off, or two letters swapped.
+func closestTool(n string) string {
+	if c := checks.Closest(n, commonTools); c != "" {
+		return c
+	}
+	for _, c := range commonTools {
+		if len(c) != len(n) {
+			continue
+		}
+		for i := 0; i+1 < len(n); i++ {
+			if n[:i]+string(n[i+1])+string(n[i])+n[i+2:] == c {
+				return c
+			}
+		}
+	}
+	return ""
+}
+
+// commonTools are the commands people type most when starting a project, for spotting a typo.
+var commonTools = []string{"npm", "npx", "node", "yarn", "pnpm", "bun", "python", "python3", "pip", "pip3", "go", "java",
+	"javac", "mvn", "gradle", "cargo", "deno", "uvicorn", "flask", "git", "docker"}
 
 // ReadsPort matches code that reads the PORT variable.
 var ReadsPort = regexp.MustCompile(`process\.env\.PORT\b|process\.env\[["']PORT["']\]|(?:Getenv|LookupEnv|getenv|environ\.get|get)\(\s*["']PORT["']|environ\[["']PORT["']\]`)
@@ -173,6 +200,21 @@ func portRule(t *Target, r *Result) *checks.Diagnosis {
 		d.Fixes = []checks.Fix{{Desc: "run it again now that the port is free", Safe: true, Apply: func() error { return nil }}}
 		return d
 	}
+	return portFixes(t, port, d)
+}
+
+// BusyPort explains a port the program wanted that another program holds, or returns nil
+// when the port is free. The watcher uses it for a program that says it listens but doesn't.
+func BusyPort(t *Target, port int) *checks.Diagnosis {
+	d := checks.ExplainPort(port, t.progNames())
+	if d.Ok {
+		return nil
+	}
+	return portFixes(t, port, d)
+}
+
+// portFixes adds, to a busy port's explanation, running on another one when the code reads PORT.
+func portFixes(t *Target, port int, d *checks.Diagnosis) *checks.Diagnosis {
 	// Only offer another port if the program really reads PORT.
 	if f, n, _ := checks.GrepLang(ReadsPort, t.Lang); f != "" {
 		if free := checks.FreePort(port); free > 0 {
@@ -365,6 +407,10 @@ func missingFile(t *Target, r *Result) *checks.Diagnosis {
 		return nil
 	}
 	name = strings.ReplaceAll(name, `\\`, `\`)
+	// The project's own file, missing from the folder it runs in: run from the wrong folder.
+	if base, here := filepath.Base(name), inThisFolder(name); here && (base == "package.json" || base == "manage.py" || base == "go.mod") {
+		return wrongFolder(name)
+	}
 	d := &checks.Diagnosis{Cause: "it tried to open a file that doesn't exist: " + name}
 	plan.TracePathToEnv(d, name)
 	wd, _ := os.Getwd()
@@ -383,6 +429,40 @@ func missingFile(t *Target, r *Result) *checks.Diagnosis {
 	} else if n := checks.Closest(filepath.Base(name), checks.FileNames(dir)); n != "" {
 		d.Check("there's a similar name in that folder: %s", n)
 		d.Advise("is it a typo for %s?", n)
+	}
+	return d
+}
+
+// inThisFolder says whether path names a file directly in the folder unbotch runs in.
+func inThisFolder(path string) bool {
+	wd, _ := os.Getwd()
+	abs, err := filepath.Abs(path)
+	if err != nil {
+		return false
+	}
+	a, _ := filepath.EvalSymlinks(filepath.Dir(abs))
+	b, _ := filepath.EvalSymlinks(wd)
+	return a != "" && a == b
+}
+
+// wrongFolder: npm (or another tool) was run in a folder above the project, which has no
+// package.json of its own: a project cloned into a subfolder, or a repo with client/ and server/.
+func wrongFolder(name string) *checks.Diagnosis {
+	file := filepath.Base(name)
+	d := &checks.Diagnosis{Cause: "there's no " + file + " in this folder: the command has to run in the project's own folder"}
+	var found []string
+	for _, f := range checks.FindFiles(file, 3) {
+		found = append(found, filepath.ToSlash(filepath.Dir(f)))
+	}
+	switch len(found) {
+	case 0:
+		d.Advise("cd into the folder that has %s, then run it again", file)
+	case 1:
+		d.Check("%s is in %s/", file, found[0])
+		d.Advise("cd %s, then run it again", filepath.FromSlash(found[0]))
+	default:
+		d.Check("%s is in %s", file, strings.Join(found, ", "))
+		d.Advise("cd into the one you want to run, then run it again; unbotch up starts them all")
 	}
 	return d
 }
