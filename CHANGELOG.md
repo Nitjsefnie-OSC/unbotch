@@ -96,6 +96,9 @@ What changed in each release of unbotch. The format follows
 - Fewer empty gaps on the site: the errors index puts its chart under the heading, doc pages use
   the full width with a side list of sections or other docs, short lists show in columns, and
   the footer sits at the bottom of short pages.
+- Website home page: `unbotch doctor` and `unbotch explain` (with `--learn`) with real output,
+  the seven new services `up` can start, and `unbotch services` in the command list, each
+  marked as coming in the next release.
 
 ## [0.7.0] - 2026-12-29
 
