@@ -105,7 +105,7 @@ func FindFiles(base string, depth int) []string {
 }
 
 var srcExt = map[string]bool{".py": true, ".js": true, ".mjs": true, ".cjs": true, ".ts": true, ".jsx": true,
-	".tsx": true, ".go": true, ".java": true, ".c": true, ".cpp": true, ".cc": true, ".h": true, ".rs": true}
+	".tsx": true, ".go": true, ".java": true, ".c": true, ".cpp": true, ".cc": true, ".h": true, ".rs": true, ".rb": true, ".php": true}
 
 // Grep returns the first file:line in the project's source matching re.
 func Grep(re *regexp.Regexp) (string, int, []string) { return GrepLang(re, "") }

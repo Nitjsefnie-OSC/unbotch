@@ -87,12 +87,6 @@ func TestSpringBuild(t *testing.T) {
 	}
 }
 
-func TestToolInstall(t *testing.T) {
-	if !strings.Contains(toolInstall("uv", "windows"), "install.ps1") || !strings.Contains(toolInstall("uv", "linux"), "install.sh") || toolInstall("ruby", "linux") != "" {
-		t.Error("wrong way to install a tool")
-	}
-}
-
 // A framework that takes its port from its own setting or argument can move off a busy one.
 func TestMovePort(t *testing.T) {
 	for run, want := range map[string][2]string{

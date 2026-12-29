@@ -183,6 +183,23 @@ func InstallWhy(out, cmd string) *installFailure {
 			Way:    way, Risk: "the code may really need that Node version, and fail later in ways that are harder to see"}
 	}
 	switch {
+	case strings.Contains(out, "gyp ERR! find Python") && strings.Contains(out, "You need to install the latest version of Python"):
+		pkg := nativePkg(out)
+		if pkg == "" {
+			pkg = "a package"
+		}
+		f := &installFailure{Cause: pkg + " has to be built here, and node-gyp, which builds it, found no Python"}
+		if py := checks.First("python3", "python"); py != "" {
+			f.Checks = append(f.Checks, fmt.Sprintf("%s is on your PATH (%s), so tell npm about it", py, checks.PythonVersion(py)))
+			f.Advice = append(f.Advice, "set PYTHON to it for the install: PYTHON="+checks.Lookable(py)+" "+strings.TrimSpace(pm+" install"))
+		} else {
+			f.Checks = append(f.Checks, "there's no python3 or python on your PATH")
+			f.Advice = append(f.Advice, "install Python 3 (python.org, or your package manager), then install again")
+		}
+		if runtime.GOOS == "windows" {
+			f.Advice = append(f.Advice, "it also needs Visual Studio's C++ build tools (Desktop development with C++)")
+		}
+		return f
 	case yarnEngine.MatchString(out):
 		m := yarnEngine.FindStringSubmatch(out)
 		return engine(m[1], m[2], withFlag(cmd, "--ignore-engines"))

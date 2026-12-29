@@ -62,7 +62,7 @@ func checkPart(p *plan.UpPart, all []*plan.UpPart, taken map[int]string) string 
 				}
 				return f[0] + " isn't installed, or isn't on your PATH. To install it: " + how
 			}
-			if how := toolInstall(f[0], runtime.GOOS); how != "" {
+			if how := rules.ToolInstall(f[0], runtime.GOOS); how != "" {
 				return f[0] + " isn't installed, or isn't on your PATH. To install it: " + how
 			}
 			return f[0] + " isn't installed, or isn't on your PATH"
