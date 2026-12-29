@@ -96,7 +96,7 @@ func UpCommand(args []string, o checks.Options) int {
 			getReady(u)
 			parts = append(parts, u)
 		} else {
-			term.Say(term.Dim(p.Name + ": skipped, unbotch up runs Node, Go, Python, Java, Rust, Ruby and PHP parts only"))
+			term.Say(term.Dim(p.Name + ": skipped, unbotch up runs Node, Go, Python, Java, Rust, Ruby, PHP and .NET parts only"))
 		}
 	}
 	for _, n := range only {

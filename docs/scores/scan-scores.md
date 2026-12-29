@@ -146,6 +146,7 @@ own process.
 | Set B, scanned once, no fixes after | **unseen** | **6 of 10** (4 of 10 if creating .env counted as setup) |
 | Set C, larger projects, scanned once | **unseen** | **1 of 10** |
 | Set D, Ruby and PHP, scanned once | **unseen** | **4 of 10** |
+| Set E, .NET, scanned once | **unseen** | **0 of 10** |
 
 ## Unseen set C: larger projects, chosen before scanning
 
@@ -205,6 +206,28 @@ running them.
 | symfony/demo | 2057831 | partly | no test command: phpunit.dist.xml wasn't known |
 
 General fixes followed for every row except lobsters's, so set D now counts as seen.
+
+## Unseen set E: .NET, chosen before scanning
+
+Ten known .NET projects, picked by name before `unbotch plan` had seen any of them, and scanned
+once with the first version of its .NET support. Judged by reading each project's own files, not
+by running them.
+
+| Project | Commit | Result | What was wrong |
+|---|---|---|---|
+| gothinkster/aspnetcore-realworld-example-app | dc4c19f | partly | it needs a signing key that `make run-local` makes, and that puts it on port 5050 |
+| nopSolutions/nopCommerce | ed8c087 | partly | nothing says it needs a database, which its installer asks for |
+| jellyfin/jellyfin | 8d9b2e8 | partly | two fuzzing programs listed as parts |
+| dotnet-architecture/eShopOnWeb | 4da8212 | partly | its Blazor pages listed apart from the web project that serves them |
+| Jackett/Jackett | 92ce2d3 | partly | the port, and Windows-only and updater programs listed as parts |
+| kgrzybek/modular-monolith-with-ddd | 91c8ef2 | partly | SQL Server missing |
+| jasontaylordev/CleanArchitecture | daf46a6 | partly | listed what its Aspire host starts, and a test host |
+| ardalis/CleanArchitecture | 871e44b | partly | the same, and a README example of adding a migration as a setup step |
+| dotnet/eShop | f75cb1d | partly | the same, and tests that use MSTest's SDK as parts |
+| bitwarden/server | 3d2177d | partly | the same, and a benchmark as a part |
+
+General fixes followed for all but nopCommerce, Jackett, the realworld app and modular-monolith-with-ddd, so set E now
+counts as seen.
 
 ## Seen set: the projects the first fixes were made for
 

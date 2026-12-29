@@ -16,6 +16,12 @@ What changed in each release of unbotch. The format follows
   and Jekyll; Laravel, and any site with a public/index.php or index.php, on PHP's own server.
   Their migrations are setup steps, asked first. Laravel's app key is only made when .env has
   none. Redis and MySQL count as needs only when Laravel's settings choose them.
+- `unbotch plan` reads .NET projects, and `unbotch up` runs them: ASP.NET Core, Blazor, workers
+  and console apps. The port comes from launchSettings.json, and the databases from the connection
+  strings and packages. An Aspire host stands for the projects it starts.
+- .NET errors are explained: compile errors at their line, packages and versions NuGet doesn't
+  have, an SDK or runtime that isn't installed, a missing HTTPS certificate or `dotnet ef`, an
+  empty connection string, and the line where a program crashed.
 - Trusting a plan with `composer install` covers the scripts Composer runs by itself.
 - `unbotch up` can start S3 storage, ClickHouse and Qdrant in a container of its own. S3 storage
   takes the access keys in the app's .env, and gets the buckets it names. `unbotch plan` knows
@@ -27,8 +33,7 @@ What changed in each release of unbotch. The format follows
   the one-time setup steps in one question.
 - When two parts share a .env, `unbotch up` asks about it once.
 - When its port is busy, `unbotch up` can move a Spring Boot, Django, Flask, uvicorn, Rails, Rack,
-  Jekyll, Laravel or `php -S` part to
-  another one, without its code reading PORT.
+  Jekyll, Laravel, `php -S` or .NET part to another one, without its code reading PORT.
 - `unbotch up` says how to install uv, Poetry or Pipenv when a project needs one that's missing.
 - Ruby and PHP errors are explained: gems or Composer packages that aren't installed, the wrong
   Ruby or PHP version, a missing PHP extension or database driver, Rails migrations that haven't

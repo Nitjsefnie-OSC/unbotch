@@ -108,6 +108,9 @@ func detectProject(t *rules.Target) error {
 	if checks.Exists(filepath.Join("bin", "rails")) {
 		return set("ruby", "ruby", "bin/rails", "server")
 	}
+	if fs, _ := filepath.Glob("*.csproj"); len(fs) == 1 {
+		return set("dotnet", "dotnet", "run")
+	}
 	if checks.Exists("package.json") {
 		p, err := checks.ReadPkg()
 		if err != nil {

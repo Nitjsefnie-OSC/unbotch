@@ -29,7 +29,7 @@ func (p *Part) needPkg(service, why string) {
 }
 
 // databases are the services an app keeps its data in: it uses one of them.
-var databases = map[string]bool{"postgres": true, "mysql": true, "mongodb": true}
+var databases = map[string]bool{"postgres": true, "mysql": true, "sqlserver": true, "mongodb": true}
 
 // sqliteDriver is a package or module that opens SQLite files.
 var sqliteDriver = regexp.MustCompile(`"(?:better-sqlite3|sqlite3|@libsql/client|@louislam/sqlite3)"\s*:|modernc\.org/sqlite|mattn/go-sqlite3|glebarez/(?:go-)?sqlite|gorm\.io/driver/sqlite|(?m)^\s*rusqlite\b`)

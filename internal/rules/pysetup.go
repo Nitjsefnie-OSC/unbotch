@@ -22,6 +22,8 @@ func ToolInstall(tool, goos string) string {
 		return "curl -LsSf https://astral.sh/uv/install.sh | sh"
 	case "poetry", "pipenv":
 		return "pipx install " + tool
+	case "dotnet":
+		return "the SDK from https://dotnet.microsoft.com/download"
 	case "bundle":
 		return "gem install bundler"
 	case "composer":

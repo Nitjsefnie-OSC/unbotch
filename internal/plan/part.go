@@ -43,7 +43,7 @@ func (p *UpPart) Warn(msg string) {
 // UpPart is a part of the plan as unbotch up sees it.
 type UpPart struct {
 	*Part
-	Kind     string   // "node", "go", "python", "java", "rust", "ruby" or "php"
+	Kind     string   // "node", "go", "python", "java", "rust", "ruby", "php" or "dotnet"
 	Dir      string   // the part's folder, absolute
 	Root     string   // the project's folder, where RUN.md is
 	Warnings int      // what its check warned about

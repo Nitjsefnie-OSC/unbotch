@@ -74,6 +74,7 @@ var serviceKinds = []struct {
 	{"meilisearch", nil, []string{"meilisearch"}},
 	{"clickhouse", []string{"clickhouse"}, []string{"clickhouse-server", "clickhouse"}},
 	{"qdrant", nil, []string{"qdrant"}},
+	{"sqlserver", []string{"sqlserver", "mssql"}, []string{"mssql/server", "azure-sql-edge"}},
 }
 
 func serviceOfScheme(scheme string) string {
@@ -301,6 +302,10 @@ func FindNeeds(root, dir string, names []string, partPorts []int) []Need {
 			add(n)
 		}
 		break
+	}
+
+	for _, n := range connectionNeeds(root, dir) {
+		add(n)
 	}
 
 	// 2. Default addresses in the source, for what .env didn't say.
@@ -769,7 +774,7 @@ func NeedsOf(p *UpPart, all []*UpPart) []Need {
 var ServiceNames = map[string]string{"postgres": "PostgreSQL", "mysql": "MySQL", "redis": "Redis", "mongodb": "MongoDB",
 	"rabbitmq": "RabbitMQ", "kafka": "Kafka", "elasticsearch": "Elasticsearch", "nats": "NATS",
 	"s3": "MinIO/S3 storage", "mail": "Mailpit/MailHog (mail)", "memcached": "Memcached", "meilisearch": "Meilisearch",
-	"clickhouse": "ClickHouse", "qdrant": "Qdrant"}
+	"clickhouse": "ClickHouse", "qdrant": "Qdrant", "sqlserver": "SQL Server"}
 
 // PortFor is the port of c that serves kind: its usual one, or its only one.
 func (c ComposeSvc) PortFor(kind string) (ComposePort, bool) {

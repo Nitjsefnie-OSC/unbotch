@@ -324,6 +324,12 @@ func containerLogin(root string, n plan.Need) (env []string, cmd []string) {
 		}
 	}
 	user, pass, db := "", "", ""
+	if file, name, ok := strings.Cut(n.From, " ConnectionStrings:"); ok { // an ASP.NET project
+		s := plan.ConnectionString(filepath.Join(root, file), name)
+		user = plan.ConnectionPart(s, "Username", "User Id", "User", "Uid")
+		pass = plan.ConnectionPart(s, "Password", "Pwd")
+		db = plan.ConnectionPart(s, "Database", "Initial Catalog")
+	}
 	if u != nil {
 		user = u.User.Username()
 		pass, _ = u.User.Password()

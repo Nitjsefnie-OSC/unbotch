@@ -113,11 +113,12 @@ files (next start, node dist/...) keeps it.
 
 How good are the guesses? On 30 public projects it had never seen, a plan was
 fully right for 13 (7 of 20, then 6 of 10 after fixes). On 10 larger ones it was
-fully right for 1, and on 10 Ruby and PHP ones for 4, before the fixes that followed. Check what it writes.
+fully right for 1, on 10 Ruby and PHP ones for 4, and on 10 .NET
+ones for none, before the fixes that followed. Check what it writes.
 [scan-scores.md](scores/scan-scores.md) has every project and what went wrong.
 
 ## up
-`unbotch up` starts a project's Node, Go, Python, Java, Rust, Ruby and PHP parts from RUN.md (or
+`unbotch up` starts a project's Node, Go, Python, Java, Rust, Ruby, PHP and .NET parts from RUN.md (or
 from a scan when there's none). For each part, one short line per step: check, install, setup,
 build, test, run, ready.
 
@@ -136,6 +137,12 @@ build, test, run, ready.
 - **PHP.** Laravel gets `migrate` as a setup step, and `key:generate` only while .env has no
   APP_KEY: a second key would lock the app out of what the first one encrypted. Without a
   framework, PHP's own server runs public/index.php or index.php on port 8000.
+- **.NET.** `dotnet restore`, then `dotnet run`, on the port in Properties/launchSettings.json.
+  The databases come from the ConnectionStrings in appsettings.json and the project's packages;
+  a container it starts gets the login from the connection string. SQL Server isn't started for
+  you, since its image needs its licence accepted. An Aspire host stands for the projects it
+  starts. `dotnet ef database update` is a setup step when the project has migrations and doesn't
+  run them itself.
 - **Checks.** Tools on PATH, ports free (and who holds them), two parts on one
   port, a missing .env when there's a .env.example (offered, never overwritten),
   and what each part needs (below). A busy

@@ -29,6 +29,7 @@ func ScanProject(root string) *Plan {
 	leaveOutExamples(pl)
 	readmeSetup(root, pl)
 	rootStartsAll(root, pl)
+	dotnetStartsAll(root, pl)
 	uniqueNames(pl.Parts)
 	composePorts(root, pl)
 	linkParts(pl)
@@ -84,7 +85,7 @@ var scanSkip = map[string]bool{"node_modules": true, "vendor": true, "venv": tru
 func scanDir(root, dir string) ([]*Part, bool) {
 	var parts []*Part
 	lib := false
-	for _, f := range []func(string, string) ([]*Part, bool){scanNode, scanGo, scanPython, scanJava, scanRust, scanRuby, scanPHP, scanC} {
+	for _, f := range []func(string, string) ([]*Part, bool){scanNode, scanGo, scanPython, scanJava, scanRust, scanRuby, scanPHP, scanDotnet, scanC} {
 		ps, l := f(root, dir)
 		parts, lib = append(parts, ps...), lib || l
 	}
@@ -210,7 +211,7 @@ func uniqueNames(parts []*Part) {
 // Services by the name plans use, with their usual port.
 var ServicePort = map[string]string{"postgres": "5432", "mysql": "3306", "redis": "6379", "mongodb": "27017",
 	"rabbitmq": "5672", "kafka": "9092", "elasticsearch": "9200", "nats": "4222",
-	"s3": "9000", "mail": "1025", "memcached": "11211", "meilisearch": "7700", "clickhouse": "8123", "qdrant": "6333"}
+	"s3": "9000", "mail": "1025", "memcached": "11211", "meilisearch": "7700", "clickhouse": "8123", "qdrant": "6333", "sqlserver": "1433"}
 
 // needFrom adds a service the part needs, with why.
 func (p *Part) needFrom(service, why string) {
