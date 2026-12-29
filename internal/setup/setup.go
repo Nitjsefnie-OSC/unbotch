@@ -369,7 +369,7 @@ func (m *Machine) Setup(dir string, o Options) int {
 		if len(it.Need.Repos) > 1 {
 			from = fmt.Sprintf("%d projects: %s", len(it.Need.Repos), listSome(it.Need.Repos, 3))
 		}
-		fmt.Fprintf(w, "  %s  %-16s %-26s %s\n", paint(tint[it.State], fmt.Sprintf("%-7s", it.State)), name, it.Reason, paint(term.Dim, from))
+		fmt.Fprintf(w, "  %s  %-16s %-27s %s\n", paint(tint[it.State], fmt.Sprintf("%-7s", it.State)), name, it.Reason, paint(term.Dim, from))
 		said = append(said, name, it.Reason, from)
 	}
 	var todo, byHand []Item
