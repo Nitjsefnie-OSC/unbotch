@@ -105,6 +105,11 @@ What changed in each release of unbotch. The format follows
 
 ### Docs and website
 
+- A new scored set, [starters](docs/scores/starters.md): plain `unbotch` on projects just made
+  with each framework's starter command (Vite, Create React App, Angular, Next.js, Nuxt,
+  SvelteKit, Astro, React Router, Spring Boot, Django) and tutorials' first pages (Express,
+  Flask, FastAPI), and on the mistakes people learning to code make. The `starters` workflow
+  (manual) makes them fresh and scores them again.
 - "Use it in CI" in the README and on the website: the
   [unbotch GitHub Action](https://github.com/marketplace/actions/unbotch), with a step to copy.
 - winget manifests for 0.7.0 in `packaging/winget`.
