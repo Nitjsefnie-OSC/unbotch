@@ -19,6 +19,9 @@ What changed in each release of unbotch. The format follows
   log in (`npm run dev 2>&1 | unbotch explain`) or name a log file. It uses the same rules
   as a real run, links the error's page on the website, falls back to the page's cause and
   fix when no rule knows it, and says plainly when it doesn't recognise the error.
+- Beginner mode: `--learn` (or `UNBOTCH_LEARN=1`) adds one plain line for each word in the
+  output that may be new, like PATH, a port, a lockfile, a venv or the JDK, once a run.
+  Without it, the output is unchanged.
 
 ### Fixed
 

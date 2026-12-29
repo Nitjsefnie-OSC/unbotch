@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/pritam-ago/unbotch/internal/checks"
+	"github.com/pritam-ago/unbotch/internal/learn"
 	"github.com/pritam-ago/unbotch/internal/term"
 )
 
@@ -282,6 +283,7 @@ func PlanCommand(cmd string, args []string) int {
 	runmd := filepath.Join(dir, "RUN.md")
 	if cmd == "plan" {
 		fmt.Print(pl.Explain())
+		learn.Block(os.Stdout, pl.Explain(), nil)
 		if b, err := os.ReadFile(runmd); err == nil {
 			_, errs := ParseRunMD(string(b))
 			if len(errs) == 0 {

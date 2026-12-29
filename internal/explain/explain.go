@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/pritam-ago/unbotch/internal/checks"
+	"github.com/pritam-ago/unbotch/internal/learn"
 	"github.com/pritam-ago/unbotch/internal/rules"
 	"github.com/pritam-ago/unbotch/internal/term"
 )
@@ -192,8 +193,16 @@ const usage = `usage: unbotch explain "the error text"
 `
 
 // Command is unbotch explain. It exits 0 when it knew the error, 1 when it didn't.
-func Command(args []string, learn bool) int {
-	text, err := input(args)
+func Command(args []string) int {
+	var rest []string
+	for _, a := range args {
+		if a == "--learn" {
+			learn.On = true
+		} else {
+			rest = append(rest, a)
+		}
+	}
+	text, err := input(rest)
 	if err != nil {
 		fmt.Fprint(os.Stderr, term.Red("unbotch: ")+err.Error()+"\n\n"+usage)
 		return 2
@@ -203,7 +212,7 @@ func Command(args []string, learn bool) int {
 		return 2
 	}
 	r := Explain(text)
-	Print(os.Stdout, r, term.StyledOut(), learn)
+	Print(os.Stdout, r, term.StyledOut())
 	if r.Known {
 		return 0
 	}
@@ -229,7 +238,7 @@ func input(args []string) (string, error) {
 }
 
 // Print says what the error means, then where to read more.
-func Print(w io.Writer, r Result, colour, learn bool) {
+func Print(w io.Writer, r Result, colour bool) {
 	paint := func(f func(string) string, s string) string {
 		if colour {
 			return f(s)
@@ -282,9 +291,7 @@ func Print(w io.Writer, r Result, colour, learn bool) {
 	if r.Page != nil {
 		fmt.Fprintln(w, "\nMore on this error: "+paint(term.Bold, r.Page.URL()))
 	}
-	if learn {
-		Learn(w, strings.Join(said, "\n"), colour)
-	}
+	learn.Block(w, strings.Join(said, "\n"), func(s string) string { return paint(term.Dim, s) })
 }
 
 func example(lang string) string {
@@ -300,9 +307,6 @@ func example(lang string) string {
 	}
 	return "unbotch npm start or unbotch app.py"
 }
-
-// Learn is set by the learn package: the beginner notes for the words in s.
-var Learn = func(w io.Writer, s string, colour bool) {}
 
 // Pages lists the problems that have a page, by number.
 func Pages() []int {

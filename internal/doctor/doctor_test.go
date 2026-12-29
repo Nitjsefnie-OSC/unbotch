@@ -102,7 +102,7 @@ func find(t *testing.T, r Report, name string, s Status) Item {
 
 func text(r Report) string {
 	var b bytes.Buffer
-	Print(&b, r, false, false)
+	Print(&b, r, false)
 	return b.String()
 }
 

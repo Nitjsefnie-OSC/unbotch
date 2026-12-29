@@ -34,7 +34,7 @@
     <p class="kicker"><a href="../">unbotch</a> · from <a href="https://github.com/pritam-ago/unbotch/blob/main/docs/reference.md">docs/reference.md</a></p>
     <h1>Reference</h1>
   </header>
-  <nav class="toc" aria-label="On this page"><span class="lab">on this page</span><a href="#use">Use</a><a href="#what-it-fixes-itself">What it fixes itself</a><a href="#what-it-asks-about-first-even-with--y">What it asks about first, even with -y</a><a href="#what-it-explains-for-you-to-fix">What it explains, for you to fix</a><a href="#while-a-program-keeps-running">While a program keeps running</a><a href="#plan-and-init">plan and init</a><a href="#up">up</a><a href="#report">report</a><a href="#doctor">doctor</a><a href="#explain">explain</a><a href="#what-it-cant-do">What it can&#x27;t do</a><a href="#good-to-know">Good to know</a><a href="#build-and-test">Build and test</a><a href="#adding-a-rule">Adding a rule</a><a href="#how-it-looks">How it looks</a></nav>
+  <nav class="toc" aria-label="On this page"><span class="lab">on this page</span><a href="#use">Use</a><a href="#what-it-fixes-itself">What it fixes itself</a><a href="#what-it-asks-about-first-even-with--y">What it asks about first, even with -y</a><a href="#what-it-explains-for-you-to-fix">What it explains, for you to fix</a><a href="#while-a-program-keeps-running">While a program keeps running</a><a href="#plan-and-init">plan and init</a><a href="#up">up</a><a href="#report">report</a><a href="#doctor">doctor</a><a href="#explain">explain</a><a href="#beginner-mode">Beginner mode</a><a href="#what-it-cant-do">What it can&#x27;t do</a><a href="#good-to-know">Good to know</a><a href="#build-and-test">Build and test</a><a href="#adding-a-rule">Adding a rule</a><a href="#how-it-looks">How it looks</a></nav>
   <div class="doc-b">
 <p>Everything unbotch does, in detail. The <a href="https://github.com/pritam-ago/unbotch">README</a> is the short version.</p>
 <h2 id="use">Use</h2>
@@ -51,7 +51,8 @@ unbotch up [part]           start the project&#x27;s Node and Go parts, in order
 unbotch report app.py       run it once and write unbotch-report.md to share
 
 -y   apply safe fixes without asking
--n   only diagnose</code></pre>
+-n   only diagnose
+--learn  beginner mode: a plain line for each new word</code></pre>
 <p>In a folder with nothing it knows how to run, a bare <code>unbotch</code> shows this help and exits 0. An unknown option, or a file or command it can&#x27;t start, exits 2.</p>
 <h2 id="what-it-fixes-itself">What it fixes itself</h2>
 <ul><li>packages that are declared but not installed (pip into a .venv, npm, yarn, pnpm, go mod)</li><li>a .env file that nothing loaded</li><li>a busy port, if your code reads PORT: it runs on a free one for that run</li><li>the wrong Python, missing linker flags, C or Go files left out of the build</li><li>a few setup steps with one clear fix: <code>npm rebuild</code> after a Node upgrade, <code>prisma generate</code>, JAVA_HOME for one run, Node&#x27;s <code>--openssl-legacy-provider</code></li></ul>
@@ -88,6 +89,12 @@ npm run dev 2&gt;&amp;1 | unbotch explain
 unbotch explain build.log</code></pre>
 <p>With no argument and nothing piped in, it asks you to paste the error. It reads the end of a long log, where the error is.</p>
 <p>It uses the same rules as a real run, so the checks look at this machine and this folder: run it in the project where the error happened when you can. When a rule knows a fix, explain names it but doesn&#x27;t apply it; run the command through unbotch to get it. When the error has a page on the site, it links to it, and when no rule knows the error but a page does, it gives the page&#x27;s cause and fix. When nothing knows it, it says so and doesn&#x27;t guess. It exits 0 when it knew the error, 1 when it didn&#x27;t, and 2 when there was no text.</p>
+<h2 id="beginner-mode">Beginner mode</h2>
+<p><code>--learn</code>, or <code>UNBOTCH_LEARN=1</code> in the environment, adds one plain line for each word in unbotch&#x27;s output that someone learning to code may not know yet: PATH, a port, localhost, a process and its PID, a lockfile, dependencies, a peer dependency, a package manager, an npm script, a venv, an environment variable, the JDK and the JRE, JAVA_HOME, a Go module, Docker, sudo, line endings and certificates. Each word is explained once a run, under the diagnosis, <code>doctor</code>, <code>explain</code> or <code>plan</code> output that used it, and under the line that used it in <code>unbotch up</code>. Without it, the output is exactly as before.</p>
+<pre class="code" tabindex="0"><code>unbotch --learn npm start
+unbotch doctor --learn
+unbotch explain --learn &quot;Error: listen EADDRINUSE: address already in use :::3000&quot;</code></pre>
+<p>The words and their lines are in one place, <code>internal/learn/learn.go</code>, for anyone who wants to add one.</p>
 <h2 id="what-it-cant-do">What it can&#x27;t do</h2>
 <ul><li>Notice a wrong answer. If the program exits normally, unbotch stays quiet.</li><li>Edit your source code. It never does.</li><li>Recognise every error. When it doesn&#x27;t know, it says so.</li></ul>
 <h2 id="good-to-know">Good to know</h2>

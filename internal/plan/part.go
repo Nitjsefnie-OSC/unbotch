@@ -2,9 +2,11 @@ package plan
 
 import (
 	"fmt"
+	"os"
 	"strings"
 
 	"github.com/pritam-ago/unbotch/internal/checks"
+	"github.com/pritam-ago/unbotch/internal/learn"
 	"github.com/pritam-ago/unbotch/internal/term"
 )
 
@@ -15,6 +17,7 @@ func UpSay(p *UpPart, step, msg string) {
 		mark = stepMark(step, msg)
 	}
 	term.Say(term.PartLabel(p.Name, 10) + " " + term.Dim(fmt.Sprintf("%-8s", step)) + " " + mark + msg)
+	learn.Inline(os.Stderr, checks.Ansi.ReplaceAllString(msg, ""), term.Dim) // beginner mode only
 }
 
 // stepMark is a check mark or a cross, and a space, for the steps that end well or badly.
