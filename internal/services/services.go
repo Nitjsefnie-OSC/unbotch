@@ -42,18 +42,64 @@ type svcStart struct {
 	port, target                      int
 	secretEnv                         []string // NAME=value login details, passed to docker by name only
 	cmd                               []string // the container's command, if not the image's
+	settings                          []string // NAME=value settings that aren't secret, like Kafka's listeners
+	hostname                          bool     // run it with the container's name as its host name
+	ui                                int      // a web page it serves on this port, published when free
+	uiName                            string
 }
 
-// containerImages are the services unbotch may start in a new container, with their image,
-// port and data folder.
-var containerImages = map[string]struct {
+// containerImage is how unbotch starts one kind of service in a new container: its image, the
+// port it listens on inside, the folder its data lives in ("" for one that keeps none, so no
+// volume), its command when not the image's own, settings that aren't secret, and a web page
+// it serves (published only when that port is free on this machine).
+type containerImage struct {
 	image, dataDir string
 	port           int
-}{
-	"mongodb":  {"mongo:7", "/data/db", 27017},
-	"postgres": {"postgres:16", "/var/lib/postgresql/data", 5432},
-	"mysql":    {"mysql:8.4", "/var/lib/mysql", 3306},
-	"redis":    {"redis:7", "/data", 6379},
+	cmd            []string
+	env            func(hostPort int) []string
+	hostname       bool // a fixed host name: RabbitMQ keeps its data under the node's name
+	ui             int
+	uiName         string // what the web page is, for people
+}
+
+// containerImages are the services unbotch may start in a new container.
+var containerImages = map[string]containerImage{
+	"mongodb":     {image: "mongo:7", dataDir: "/data/db", port: 27017},
+	"postgres":    {image: "postgres:16", dataDir: "/var/lib/postgresql/data", port: 5432},
+	"mysql":       {image: "mysql:8.4", dataDir: "/var/lib/mysql", port: 3306},
+	"redis":       {image: "redis:7", dataDir: "/data", port: 6379},
+	"mail":        {image: "axllent/mailpit:v1.27", port: 1025, ui: 8025, uiName: "Mailpit's inbox"},
+	"memcached":   {image: "memcached:1", port: 11211},
+	"nats":        {image: "nats:2", dataDir: "/data", port: 4222, cmd: []string{"-js", "-sd", "/data"}},
+	"meilisearch": {image: "getmeili/meilisearch:v1.16", dataDir: "/meili_data", port: 7700},
+	"rabbitmq":    {image: "rabbitmq:4-management", dataDir: "/var/lib/rabbitmq", port: 5672, hostname: true, ui: 15672, uiName: "RabbitMQ's management page (guest, or the app's login)"},
+	"kafka":       {image: "apache/kafka:4.1.1", dataDir: "/var/lib/kafka/data", port: 9092, env: kafkaEnv},
+	"elasticsearch": {image: "elasticsearch:8.19.9", dataDir: "/usr/share/elasticsearch/data", port: 9200, env: func(int) []string {
+		return []string{"discovery.type=single-node", "xpack.security.enabled=false", "ES_JAVA_OPTS=-Xms512m -Xmx512m"}
+	}},
+}
+
+// kafkaInside is a second listener for tools inside the container: the first one tells clients
+// to come back on the host's port, which inside the container nothing listens on.
+const kafkaInside = 19092
+
+// kafkaEnv runs one KRaft node (broker and controller, no ZooKeeper) that tells clients to
+// connect to localhost on the port the app uses.
+func kafkaEnv(hostPort int) []string {
+	return []string{
+		"KAFKA_NODE_ID=1",
+		"KAFKA_PROCESS_ROLES=broker,controller",
+		"KAFKA_LISTENERS=PLAINTEXT://:9092,INSIDE://:" + strconv.Itoa(kafkaInside) + ",CONTROLLER://:9093",
+		fmt.Sprintf("KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://localhost:%d,INSIDE://localhost:%d", hostPort, kafkaInside),
+		"KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,INSIDE:PLAINTEXT",
+		"KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER",
+		"KAFKA_INTER_BROKER_LISTENER_NAME=INSIDE",
+		"KAFKA_CONTROLLER_QUORUM_VOTERS=1@localhost:9093",
+		"KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1",
+		"KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1",
+		"KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1",
+		"KAFKA_LOG_DIRS=/var/lib/kafka/data",
+	}
 }
 
 // slug makes a name fit for a container: lower case, letters, digits and dashes.
@@ -67,7 +113,7 @@ func slug(s string) string {
 
 // planStarts works out how to start each missing local service: the project's compose files
 // (from each part's folder up to root), then an installed Windows service (winService names
-// one, or ""), then a new container for MongoDB, PostgreSQL, MySQL or Redis. What none of these
+// one, or ""), then a new container for a service in containerImages. What none of these
 // covers is left out: unbotch only says how to start it.
 func planStarts(root, project string, dirs []string, missing []plan.Need, winService func(svc string) string) []svcStart {
 	var out []svcStart
@@ -117,9 +163,19 @@ func planStarts(root, project string, dirs []string, missing []plan.Need, winSer
 		}
 		covered[n.Service] = true
 		name := "unbotch-" + slug(project) + "-" + n.Service
-		s := svcStart{kind: "container", needs: []plan.Need{n}, container: name, volume: name + "-data", image: img.image,
+		s := svcStart{kind: "container", needs: []plan.Need{n}, container: name, image: img.image,
 			dataDir: img.dataDir, port: n.Port, target: img.port}
+		if img.dataDir != "" {
+			s.volume = name + "-data"
+		}
 		s.secretEnv, s.cmd = containerLogin(root, n)
+		if s.cmd == nil {
+			s.cmd = img.cmd
+		}
+		if img.env != nil {
+			s.settings = img.env(n.Port)
+		}
+		s.hostname, s.ui, s.uiName = img.hostname, img.ui, img.uiName
 		out = append(out, s)
 	}
 	return out
@@ -296,6 +352,14 @@ func containerLogin(root string, n plan.Need) (env []string, cmd []string) {
 			add("REDIS_PASSWORD", pass)
 			cmd = []string{"sh", "-c", `exec redis-server --requirepass "$REDIS_PASSWORD"`}
 		}
+	case "rabbitmq": // without these, the image's own guest login, which the app most likely uses
+		if user != "" && pass != "" && !(user == "guest" && pass == "guest") {
+			add("RABBITMQ_DEFAULT_USER", user)
+			add("RABBITMQ_DEFAULT_PASS", pass)
+		}
+		if db != "" && db != "%2F" {
+			add("RABBITMQ_DEFAULT_VHOST", db)
+		}
 	}
 	return env, cmd
 }
@@ -339,6 +403,9 @@ func (s svcStart) question() string {
 		}
 		return q + "?"
 	case "container":
+		if s.volume == "" {
+			return fmt.Sprintf("Start %s in a new Docker container, %s, on 127.0.0.1:%d (it keeps no data)?", s.labels(), s.container, s.port)
+		}
 		return fmt.Sprintf("Start %s in a new Docker container, %s, on 127.0.0.1:%d, with its data kept in the volume %s?",
 			s.labels(), s.container, s.port, s.volume)
 	}
@@ -365,8 +432,20 @@ func (s svcStart) adminHint() string {
 // runArgs is the docker command that makes the new container. Login details go by name only
 // ("-e POSTGRES_PASSWORD"): docker reads their values from its own environment.
 func (s svcStart) runArgs() []string {
-	a := []string{"run", "-d", "--name", s.container, "-p", fmt.Sprintf("127.0.0.1:%d:%d", s.port, s.target),
-		"-v", s.volume + ":" + s.dataDir, "--label", "made-by=unbotch"}
+	a := []string{"run", "-d", "--name", s.container, "-p", fmt.Sprintf("127.0.0.1:%d:%d", s.port, s.target)}
+	if s.ui > 0 && checks.BindErr(s.ui) == nil {
+		a = append(a, "-p", fmt.Sprintf("127.0.0.1:%d:%d", s.ui, s.ui))
+	}
+	if s.volume != "" {
+		a = append(a, "-v", s.volume+":"+s.dataDir)
+	}
+	a = append(a, "--label", "made-by=unbotch")
+	if s.hostname {
+		a = append(a, "--hostname", s.container)
+	}
+	for _, e := range s.settings {
+		a = append(a, "-e", e)
+	}
 	for _, e := range s.secretEnv {
 		a = append(a, "-e", strings.SplitN(e, "=", 2)[0])
 	}
