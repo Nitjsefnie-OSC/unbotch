@@ -41,6 +41,10 @@ What changed in each release of unbotch. The format follows
   more of their client packages: meilisearch, memjs and amqp-connection-manager (Node),
   elasticsearch, meilisearch, pymemcache and aio-pika (Python), and the Elasticsearch,
   Meilisearch and memcache modules (Go).
+- `unbotch services` lists the containers `unbotch up` made, for every project: image, running
+  or not, the address it's on and the volume its data is in. `unbotch services logs <name>`
+  shows the last lines of one's log, and `stop` and `start` take names (or a part of one). It
+  never removes a container or volume, and says how to.
 - Projects just made with a starter command now run with a plain `unbotch`: Vite (React, Vue,
   Svelte, vanilla), Create React App, Angular, Next.js, Nuxt, SvelteKit, Astro and React Router.
   Before they were installed, unbotch only said to run `npm install`; now it offers to, as it
