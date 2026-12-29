@@ -95,7 +95,8 @@ func breakCases(t *testing.T) []breakCase {
 			files: map[string]string{"go.mod": "module app\n\ngo 1.22\n", "main.go": "package main\n\nimport \"utils\"\n\nfunc main() { utils.Do() }\n"}},
 		{n: 42, real: true, args: []string{"go", "run", "."}, want: []string{"vendor"},
 			files: map[string]string{"go.mod": "module app\n\ngo 1.22\n", "main.go": "package main\n\nfunc main() { println(\"OK\") }\n", "vendor/modules.txt": "# example.com/gone v1.0.0\n## explicit\nexample.com/gone\n"}},
-		{n: 43, args: []string{"app.js"}, want: []string{"go get", "go.mod", "module", "tidy"}, files: replay("main.go:5:2: no required module provides package github.com/google/uuid; to add it:\n\tgo get github.com/google/uuid")},
+		{n: 43, real: true, args: []string{"go", "run", "."}, want: []string{"go get", "go.mod", "module", "tidy"},
+			files: map[string]string{"go.mod": "module app\n\ngo 1.22\n", "main.go": "package main\n\nimport \"github.com/google/uuid\"\n\nfunc main() { println(uuid.NewString() != \"\", \"OK\") }\n"}},
 		// ---- .env ----
 		{n: 45, real: true, args: []string{"app.js"}, want: []string{"jwt_secret", ".env"},
 			files: map[string]string{".env": "JWT_SECRET=dev-secret\n", "app.js": "if (!process.env.JWT_SECRET) { console.error('Error: secretOrPrivateKey must have a value'); console.error('JWT_SECRET is not set'); process.exit(1) }\nconsole.log('OK')\n"}},
