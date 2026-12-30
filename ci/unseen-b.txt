@@ -1,0 +1,169 @@
+# Unseen set B of 2026-12-30: repository, commit.
+#
+# Chosen by a script with a fixed seed, before any was tried or opened: for each GitHub search
+# below, a few at random from a random page of the results with 20 to 3000 stars, a push since
+# 2026-05-01, under 60 MB, not a fork or archived. Projects tried or read before are left out.
+# Scored once, after the fixes for set A, before any fix for it.
+# Used with ci/try-wide.sh, in the manual real-projects workflow only.
+# language:Python topic:fastapi
+Cevanos/CeDesk 7a15c01e81a82d7cfa3fcf400809a31edbe99ea3
+pddamq/ReelFlow 43e8e217119eeb07c791d7ae842edcac7371758a
+# language:Python topic:django
+ArchiveBox/abxpkg 90eb9565eb4db818c3a67e4b2123c316da3a80a1
+TkTech/pgeye 4c9877844c8280bc8d3d9b988090380f135a53c8
+CuriousLearner/django-postgres-anonymizer 1ff689001b1b4c7a3d45896f7416f11f326eb9c3
+# language:Python topic:flask
+ranasl62/ehr-risk-framework e0f2a5032f1bc08fdffc9ab51ccd47589507f063
+Primex-tech-labs/codepilot 9a63a0baae0a746a7b0e3c7b924aa2cf0a0d22a2
+# language:Python topic:streamlit
+ayeshamumtaz1057/AI-Business-analytics-studio b82e20f728872aeae56a0aafbd00b8e3869df2cd
+aurumz-rgb/ReviewAid 008ba5f6182fec93cca7ab7ecb1d607439d40425
+# language:Python topic:llm
+TokenRhythm/NeoHorse c494069accfc2d08839675961c1fdfcc54ba0b92
+nokia-applied-research/AnyJev 35311c58955716cb8955ce1368a665988bc63735
+designcomputer/mysql_mcp_server 2cd82c385274e7ec85215c231d3444b2f936b3ff
+# language:Python topic:pytorch
+arbazsiddiqui/voxlock c42b0bc84ef431bc5f26222dd38b659c292f7bcf
+lee-dro/PatchCore 958da0430046baaeb7d68435291ec98aca514e14
+# language:Python topic:celery
+abraham-ai/eden 04b6b3de056f79afbdbdf1d8fa129ffb97f190f8
+wilfredinni/django-starter-template 52b3ff1245bd156926f9ded50b440c5ad856ac45
+# language:TypeScript topic:nextjs
+hnykda/wifi-heatmapper 4d44530fd7ce6eefec0b81b49dd5266534a10ed0
+ochyai/open-japan-politech-platform 1ed82f38173b3417494190f3ce16d0991fa8675b
+jaydenseric/apollo-upload-examples ff82a333e9a11700ab02333fe79e326432119b74
+# language:TypeScript topic:nestjs
+nestjs/typescript-starter 3096ee7ccefed9afab2835f903ea9ad0956d62c5
+nestjs/mapped-types f17213c24d5ff03382db15a6d7d683e7c67a5048
+# language:TypeScript topic:prisma
+gokulkrishh/expense.fyi d0396e976b95a85d064ae166105c1582fbe93e56
+kuluruvineeth/super_productive a18af4bc26a78f736794d432896529b41bcecf1b
+kOaDT/oss-oopssec-store 89d20de8f9b13afed98e0d11cacc879d4c5fd731
+# language:JavaScript topic:express
+kogosoftwarellc/open-api c26a46183a6a5041da3a9130b6a9ff82d9611b36
+ruslanzharkov/nodejs-shopping-cart c76111b69d1709725867ee67ded35a08d4673707
+# language:JavaScript topic:mern
+emmannweb/eshopappltd 8d004bb78905e75c9ddabbae54a41964342c6fec
+itsvaibhavmishra/qubby 70d4a8a95b04a078bf2e77514f408a2cc61a2b68
+0mppula/portfolio-web-app b0d6facbbbebee287f85497694168071ca7ff233
+# language:TypeScript topic:monorepo
+KRISACHAN/ying-web 1fd94f56bb9d13d8dccc46991a98dbfb01d91fe3
+WhiteMinds/trial-tower 07ad81a3fcb598a65d477440b48bd97897fdf53f
+# language:TypeScript topic:vite
+dragonofmercy/Dragon-Better-History 2aa3edef58773417aba6fad021879357d7e2fdf3
+yjl9903/unplugin-info 55113b68e1ef46ceff2bcd167c85972d0cfb84ba
+# language:Vue topic:nuxt
+manchenkoff/breeze-nuxt f9295644ee30ade4bd4cf2fe36f75abbfe5d382e
+# language:Svelte topic:sveltekit
+ddtamn/svelte-audio-ui a2fce531b8e78ee95a029c8e03549807171a1cda
+Radiokot/umbrel-cloudflared 7e2d3a57cdbfb402467d29731dee6ba6a61d836f
+# language:TypeScript topic:angular
+pubkey/client-side-databases da51428e82dfce4dfd15f2d90a371920078b21a5
+# language:JavaScript topic:electron
+roVeloupe/essay-grader f124b665d881033fa1e14ef9b1bfc198594194d0
+cc1252/deepseek-harness-desktop 1da8382e6d218b862260106e51e03a54c46549a4
+# language:Go topic:postgresql
+xo/dburl 0c6b9f9e81740f9c6e07aabd7576a1b163dbf04d
+dapr/components-contrib 5988f4fd946143eb2eaadf021dfd2475b842b559
+# language:Go topic:grpc
+acronis/go-appkit b56b30a232e4eff2b6c873f90e3c9e7af9b32701
+prnvbn/grpcexp 2713b834c9e4cf41a599a4f4254041c79ad5e567
+# language:Go topic:microservices
+unistack-org/micro 9a1e75c6162d7a53bbc8f83c746ac3818b3f0854
+nvawntien/astracode 229746ecb9a2d51444d35e1e1633a6adcf1c703e
+# language:Go topic:redis
+fabiocicerchia/go-proxy-cache 8dd42f45ef73703243bee2b6a219241ee1f843f1
+mennanov/limiters 645201f53796bbd785650dde6b1aae7524280432
+# language:Java topic:spring-boot
+Raxcl/RBlog c5409b0bc81c0ee9d74de76752466271d96d03fc
+surajcm/darkhold 87d8edf65a056337c454128496fadd35a55b28ac
+piomin/sample-microservices-protobuf b105b403b911cf38561a54525f15395cebc12df1
+# language:Java topic:kafka
+apache/doris-kafka-connector 5f5eccbbfc0916ed7b283672071ff2e486737492
+confluentinc/kafka-connect-hdfs 426c06985546751b912978a084184a30ec46b57f
+# language:Kotlin topic:ktor
+smyrgeorge/ktkit 19a593d126cf70e47cd96f0e59b39f1900aa00e8
+nikbulavin/cashsense 57e919ec61a862c625d9cc2148207dd6001c89a9
+# language:Kotlin topic:spring-boot
+vendelieu/telegram-bot_template 32e095cd6bce7e8010c097139ed1c61f3e409b68
+# language:Scala
+sbt/sbt-github-actions 6ecb27b937c0b33d1c9a75b250d6a5c011ac5231
+japgolly/nyaya f2ec10c8dc5e1bdd77a3b62871ef1f9c0c414aa0
+# language:Clojure
+SeniorCareMarket/eve 068d85e16ede5f34762ac341f6484f700c7604e5
+tomhanika/conexp-clj 1f2566d725015b028777dcf098b0b1b95d8220d2
+# language:C#
+fudiwei/DotNetCore.SKIT.FlurlHttpClient.Wechat a1d8be1937d1d7fdf27de38bb15df2f2047c1d0e
+NRules/NRules 681ff7475b66d92b98acd94263c4b1eb76b33545
+# language:"C#" topic:aspnetcore
+ARKlab/Ark.Tools 63cac67c5a7221b35e4941686c06fab064bf85e8
+damienbod/SeparatingApisPerSecurityLevel f8902e351a0c5e6ea00c877bf72f3a3eb85c50eb
+mlsomers/LsMsgPack c58762f95a06f4835d4962d64c91dbb704fa78c2
+# language:Ruby topic:rails
+pgstack-io/pgstack-rails abd6146c4aa882900c6bb3181ad7ec8099cb2c51
+avo-hq/class_variants 195fb8931b1219278b618860711e59ddde118531
+vergilet/repost 1317920267cbcaf615eac2eb6ceda3022c70c8d8
+# language:PHP topic:laravel
+gecche/laravel-multidomain 5614d875025950544469f44bd61593ec56360197
+qcod/laravel-imageup 522dbda885f28b94b84511e3f88750f832c09ae3
+laravel/vonage-notification-channel adb7d2e88e6a7f44f7ebd3c5856d4e90d0aaa355
+# language:PHP topic:symfony
+symfony/google-mailer 1a413c87ccb9edcebb3e48165cdf1f53fad8dd22
+sonata-project/twig-extensions b04858508828931d70e91db90fe4f082de5cbb23
+# language:Rust topic:axum
+viperadnan-git/tiiny fc8383479900cf32edb6fef8972a97bb06fac22b
+lpotthast/axum-keycloak-auth 7ab8efa77ef77afc1136b26a4b395ae0e8ac6dcd
+# language:Rust topic:cli
+Scottcjn/clawrtc-rs bb903b9b5d1437f0ade699bc893cc143a2b90a20
+# language:Rust topic:tauri
+tover0314-w/opentypeless 67b52dcc5a1d3f5b0673eb3953d7660309aa85d2
+linx-systems/clamui 7dd9906044a897d75221682fdbdb4da9d47cd5d3
+# language:C topic:cmake
+zucker-chen/libs 18461e4e31935459e31c3630ac7208144eccdab5
+CharlesDias/stm32_gtest_c_code d026d82e5f041ceed3fce6487f06928ec5515774
+# language:C++ topic:cmake
+MaaBlock/FCT_Node 0120018c3ee755813b28a6a800a4d64bade5e442
+DNedic/lockfree df364d1c4bb8339810caaec5fca51307e91ad83b
+ObEngine/ObEngine 932ad92df724caf202c0cf89d1f6dd393c1ff192
+# language:C++ topic:qt
+benapetr/TuxManager ba62017edcf79904852dca10fbe47070dfb87364
+# language:Elixir topic:phoenix
+dmkenney/toast a906254e78f18241f083b76994fff2e849596e37
+mjason/long 3fd9cc6e6159dfc01b94c0d7499d3772bfa4776d
+# language:Dart topic:flutter
+ferraridamiano/ConverterNOW f7f344b602f85ac3fc041b5cec57cd3a1200eadf
+devmuaz/flutter-clean-architecture 5b361d888dce7f4d74ae41d7f50253e7387acf68
+# language:Swift topic:vapor
+vapor/mysql-kit 12beac965a260e269298249266f6d87f0100cf0f
+vapor/fluent-postgres-driver 518a9dafba6f7670e3abadbb3204e9a0ee13ddba
+# language:Haskell
+glguy/advent f059d634f4a0e93eae8abd8de596099129771b95
+GaloisInc/semmc 999fd44ac737789e66c78a1dc282baf2886a0097
+# language:Zig
+zon-dev/zinc 58acaa3295c80039d5f3c8845ec4667cf6e7c9d4
+paulilaaso/hys 4a9c790688e8e1c262c411fca1c8ef5b3af9f394
+# language:Perl
+beancount/ledger2beancount c47f50a189f02d85a8bd2987820e6f4883898bd0
+tokuhirom/Perl-Build 945f12a85e1a122898bd5b81a8d4013169de97b6
+# language:Lua
+aserowy/tmux.nvim 2c67b5a113457b019c9f7a9383d1b9fb004d9c88
+openresty/lua-resty-core 24df9505e127922a6af183835215a0c18a999fd5
+# language:R topic:shiny
+Appsilon/shiny.i18n 3cd1325f69a2dc17791a71284c059a13168b37b9
+JoachimGoedhart/PlotTwist e00d27540868654aa500ad673f85e353b3494477
+# topic:docker-compose topic:postgresql
+devalentineomonya/distributed-healthcare-system 0427cb80cf91a00ea65f102d94fedc183ed78b74
+Throyer/springboot-api-rest-example 32a9e5bdb3bc3b9521b78a8e145ab123e74e8bc4
+donbarbos/telegram-bot-template cb027eb17e9812cf0411e1e8fc6492900a87ca93
+# topic:rabbitmq
+samber/go-amqp-pubsub c205fffef69865e3d779e766415ec828ea0d5218
+apache/flink-connector-rabbitmq cc72fae31c5d1ebd85d8744f4fe3414573bf9328
+# topic:elasticsearch
+gauravrmazra/gauravbytes 0fe78d8b4b346d0809f95f26cac78d35cccdfdb7
+flant/elasticsearch-extractor ce51ebace78209667a23b35d6e6d7e53b7dec9ec
+# topic:mongodb topic:docker
+mkhalesi/.NET-Microservices-Sample c9b6d714344d6278a63d15e08c134aa0eb69d36f
+YSGStudyHards/FastFramework 0400dda6660172b1f9f8b77b603fb37ec56ba8a3
+# topic:mysql topic:docker
+aomsir/Jewix-Blog a3a025ebe0d3377b2312461acbc2ec636935d673
+BK-1107/GoNexus c82345b0389cde80c615fab5b265222c568b998f
