@@ -51,9 +51,9 @@ func firstMatch(t *Target, r *Result) *checks.Diagnosis {
 	rules := []rule{notFound, watchLimit, wrongManager, npmScriptRule, nodeTooOld, portRule, envFileRule, envRule, mongooseUndefinedRule, composeNameRule, patternRules, ipv6Local, refused, dbRules, netRules, dockerRules, infraRules}
 	switch t.Lang {
 	case "python":
-		rules = append(rules, pythonSetup, pythonMore, pythonRules)
+		rules = append(rules, moreLangs("python"), pythonSetup, pythonMore, pythonRules)
 	case "node":
-		rules = append(rules, nodeMore, moreLangs("node"), installRule, installOutput, resolveRules, tsImport, nodeRules)
+		rules = append(rules, newFunction, nodeMore, moreLangs("node"), installRule, installOutput, resolveRules, tsImport, nodeRules)
 	case "go":
 		rules = append(rules, goMore, goRules)
 	case "java":
@@ -65,7 +65,7 @@ func firstMatch(t *Target, r *Result) *checks.Diagnosis {
 	case "c":
 		rules = append(rules, cBuild, cRules)
 	case "rust":
-		rules = append(rules, rustSetup, rustRules)
+		rules = append(rules, moreLangs("rust"), rustSetup, rustRules)
 	case "ruby":
 		rules = append(rules, rubyRules)
 	case "php":
@@ -73,9 +73,9 @@ func firstMatch(t *Target, r *Result) *checks.Diagnosis {
 	case "dotnet":
 		rules = append(rules, moreLangs("dotnet"), dotnetRules)
 	default: // unknown command: let each language have a look
-		rules = append(rules, moreLangs(moreLangOrder...), dotnetRules, rubyRules, phpRules, pythonSetup, pythonMore, pythonRules, nodeMore, installOutput, resolveRules, tsImport, nodeRules, goMore, goRules, springRules, javaMore, javaRules, rustSetup, rustRules, cBuild, cRules)
+		rules = append(rules, moreLangs(moreLangOrder...), dotnetRules, rubyRules, phpRules, newFunction, pythonSetup, pythonMore, pythonRules, nodeMore, installOutput, resolveRules, tsImport, nodeRules, goMore, goRules, springRules, javaMore, javaRules, rustSetup, rustRules, cBuild, cRules)
 	}
-	rules = append(rules, missingFile, moreLangs("any"), system)
+	rules = append(rules, missingFile, moreLangs("any"), wantsCommand, system)
 	for _, f := range rules {
 		d := f(t, r)
 		if d == nil {
@@ -498,6 +498,7 @@ func missingFile(t *Target, r *Result) *checks.Diagnosis {
 	name := ""
 	for _, re := range []string{`ENOENT: no such file or directory, \w+ '([^']+)'`, `No such file or directory: '([^']+)'`,
 		`open ([^\n:]+): (?:no such file|The system cannot find)`, `(?:FileNotFoundException|NoSuchFileException): ([^\n(]+)`,
+		`Could not find (?:file|a part of the path) '([^']+)'`, // .NET
 		`cannot find the (?:file|path) specified: '([^']+)'`,
 		`\(File\.Error\) could not [a-z ]+"([^"]+)": no such file`, `Cannot open file, path = '([^']+)' \(OS Error: No such file`, // Elixir, Dart
 		`: ([^\s:]+): openFile: does not exist`, `Can't open perl script "([^"]+)": No such file`, `cannot open file '([^']+)': No such file`, // Haskell, Perl, R
@@ -607,11 +608,11 @@ func system(t *Target, r *Result) *checks.Diagnosis {
 		return d
 	}
 	switch {
-	case regexp.MustCompile(`(?i)ENOSPC|no space left|not enough space on the disk`).MatchString(r.Out):
+	case regexp.MustCompile(`(?i)\bENOSPC\b|no space left|not enough space on the disk`).MatchString(r.Out):
 		return &checks.Diagnosis{Cause: "the disk is full", Advice: []string{"free some space, then run it again"}}
-	case regexp.MustCompile(`(?i)permission denied|EACCES|EPERM|access is denied|WinError 5\b`).MatchString(r.Out):
+	case regexp.MustCompile(`(?i)permission denied|\bEACCES\b|\bEPERM\b|access is denied|WinError 5\b`).MatchString(r.Out):
 		d := &checks.Diagnosis{Cause: "the system refused access to a file"}
-		if m := checks.Find(`(?i)(?:EACCES|EPERM)[^\n']*'([^']+)'|Permission denied: '([^']+)'|open ([^\n:]+): permission`, r.Out); m != nil {
+		if m := checks.Find(`(?i)(?:EACCES|EPERM)[^\n']*'([^']+)'|Permission denied: '([^']+)'|(?:open|mkdir|create|remove|chmod|stat) ([^\n:]+): permission`, r.Out); m != nil {
 			f := m[1] + m[2] + m[3]
 			d.Cause += ": " + f
 			plan.TracePathToEnv(d, f)

@@ -200,7 +200,7 @@ JavaScript, TypeScript, Go, Java, C, C++ and basic Rust.
 | Go | Yes, most rules | Main packages and the services they use | Yes |
 | Python | Yes | Django, FastAPI, Flask; pip, uv, Poetry, Pipenv | Yes |
 | Java, Kotlin | Some | Maven, Gradle, Spring Boot, Ktor | Yes |
-| C, C++ | Crashes and builds | CMake, a Makefile run target | Not yet |
+| C, C++ | Crashes, builds, missing libraries | CMake, Meson, autotools, make | Yes |
 | Rust | Compile errors, a missing linker or OpenSSL, an old Rust | Cargo | Yes |
 | Ruby | Bundler, Rails start-up, common crashes | Rails, Sinatra, Rack, Jekyll | Yes |
 | PHP | Composer, Laravel start-up, missing extensions | Laravel, `public/index.php`, `index.php` | Yes |
