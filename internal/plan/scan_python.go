@@ -87,7 +87,17 @@ func scanPython(root, dir string) ([]*Part, bool) {
 		p.guess("test", "a tests folder")
 	}
 	py := []string{".py"}
+	ui := pyUI(root, dir, deps)
+	if ui != nil { // a FastAPI or Flask app beside it is the backend, and the program to start
+		if f, _, _ := GrepIn(root, dir, 3, py, regexp.MustCompile(`=\s*(?:FastAPI|Flask)\(`)); f != "" {
+			ui = nil
+		}
+	}
 	switch {
+	case !django && ui != nil:
+		p.Run, p.Port, p.role = ui.Run, ui.Port, "frontend"
+		p.guess("run", ui.Why["run"])
+		p.guess("port", ui.Why["port"])
 	case django:
 		p.Run, p.Port, p.role = "python manage.py runserver", 8000, "backend"
 		p.guess("run", "manage.py: a Django project")
@@ -204,6 +214,73 @@ func scanPython(root, dir string) ([]*Part, bool) {
 	}
 	inProjectEnv(p)
 	return []*Part{p}, false
+}
+
+var (
+	usesStreamlit = regexp.MustCompile(`(?m)^\s*(?:import streamlit|from streamlit)\b`)
+	usesGradio    = regexp.MustCompile(`(?m)^\s*(?:import gradio|from gradio)\b`)
+	streamlitPort = regexp.MustCompile(`(?m)^\s*port\s*=\s*(\d{2,5})`)
+	gradioPort    = regexp.MustCompile(`server_port\s*=\s*(\d{2,5})`)
+)
+
+// pyUI is how to start a Streamlit or Gradio app, or nil. A Streamlit app only works through
+// streamlit run: started with python it draws nothing and ends well.
+func pyUI(root, dir, deps string) *Part {
+	streamlit, gradio := strings.Contains(deps, "streamlit"), strings.Contains(deps, "gradio")
+	if !streamlit && !gradio {
+		return nil
+	}
+	var st, gr []string
+	for _, d := range []string{".", "src", "app", "ui", "frontend"} {
+		es, _ := os.ReadDir(filepath.Join(root, dir, d))
+		for _, e := range es {
+			if e.IsDir() || filepath.Ext(e.Name()) != ".py" || testFile.MatchString(e.Name()) {
+				continue
+			}
+			f := filepath.ToSlash(filepath.Join(d, e.Name()))
+			switch src := readIn(root, dir, f); {
+			case streamlit && usesStreamlit.MatchString(src):
+				st = append(st, f)
+			case gradio && usesGradio.MatchString(src) && strings.Contains(src, ".launch("):
+				gr = append(gr, f)
+			}
+		}
+	}
+	pick := func(fs []string) string {
+		for _, n := range []string{"streamlit_app", "app", "main", "home", "dashboard", "ui", "webui", "demo"} {
+			for _, f := range fs {
+				if strings.EqualFold(strings.TrimSuffix(filepath.Base(f), ".py"), n) {
+					return f
+				}
+			}
+		}
+		if len(fs) == 1 {
+			return fs[0]
+		}
+		return ""
+	}
+	p := &Part{}
+	if f := pick(st); f != "" {
+		p.Run, p.Port = "streamlit run "+f, 8501
+		p.guess("run", "Streamlit app in "+filepath.ToSlash(filepath.Join(dir, f)))
+		p.guess("port", "Streamlit's default")
+		if m := streamlitPort.FindStringSubmatch(readIn(root, dir, ".streamlit/config.toml")); m != nil {
+			p.Port = checks.Atoi(m[1])
+			p.guess("port", ".streamlit/config.toml")
+		}
+		return p
+	}
+	if f := pick(gr); f != "" {
+		p.Run, p.Port = "python "+f, 7860
+		p.guess("run", "Gradio app in "+filepath.ToSlash(filepath.Join(dir, f)))
+		p.guess("port", "Gradio's default")
+		if m := gradioPort.FindStringSubmatch(readIn(root, dir, f)); m != nil {
+			p.Port = checks.Atoi(m[1])
+			p.guess("port", filepath.ToSlash(filepath.Join(dir, f)))
+		}
+		return p
+	}
+	return nil
 }
 
 // inProjectEnv makes the commands of a uv, Poetry or Pipenv project use the environment that tool

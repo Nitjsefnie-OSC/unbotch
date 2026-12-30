@@ -38,3 +38,13 @@ func TestMoveSecondPart(t *testing.T) {
 		}
 	}
 }
+
+// A test tool that isn't there skips the tests. The app still starts.
+func TestMissingTestTool(t *testing.T) {
+	dir := testkit.Setup(t, map[string]string{"api/x": ""})
+	upkit.WithInput(t, "")
+	p := &plan.UpPart{Part: &plan.Part{Name: "api", Folder: "api", Test: "nosuchpytest -x", Run: "go run ."}, Kind: "go", Dir: filepath.Join(dir, "api")}
+	if why := checkPart(p, nil, map[int]string{}); why != "" || p.Test != "" || p.Warnings != 1 {
+		t.Errorf("%q, test %q, %d warnings", why, p.Test, p.Warnings)
+	}
+}

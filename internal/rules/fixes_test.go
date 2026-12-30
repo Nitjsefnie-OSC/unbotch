@@ -20,7 +20,7 @@ import (
 var safeFixes = []string{"give uvicorn ", "build with ", "build with -I", "build with g++", "compile ", "load .env for this run", "run again", "run it again",
 	"run it again now that ", "run it with ", "run on port %d instead", "run the bootRun task instead", "run the source file directly", "tell the compiler to run it, this once", "run the whole package",
 	"run with CHOKIDAR_USEPOLLING", "run with NODE_OPTIONS", "run with SPRING_PROFILES_ACTIVE", "run with the project's virtual environment",
-	"set JAVA_HOME to ", "use "}
+	"set JAVA_HOME to ", "use ", "run them with Pest"}
 
 func TestOnlyTheseFixesAreSafe(t *testing.T) {
 	files, _ := filepath.Glob("../*/*.go")

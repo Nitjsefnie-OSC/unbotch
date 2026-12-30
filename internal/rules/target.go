@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/pritam-ago/unbotch/internal/checks"
@@ -118,6 +119,9 @@ func Finish(c *exec.Cmd, err error, buf *checks.Tail, building bool) *Result {
 		r.State = c.ProcessState.String()
 		if r.Exit < 0 { // killed by a signal
 			r.Exit = 1
+			if w, ok := c.ProcessState.Sys().(syscall.WaitStatus); ok && w.Signaled() {
+				r.Exit = 128 + int(w.Signal()) // as a shell says it: 137 is killed, 139 a bad memory access
+			}
 		}
 		return r
 	}

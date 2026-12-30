@@ -98,7 +98,12 @@ func askGet(p *plan.UpPart, all []*plan.UpPart, tool, q string) bool {
 func checkPart(p *plan.UpPart, all []*plan.UpPart, taken map[int]string) string {
 	// Tools: the first word of each command.
 	seen := map[string]bool{}
-	for _, cmd := range append([]string{p.Install, p.Build, p.Test, p.Run}, p.Setup...) {
+	needed := append([]string{p.Install, p.Build, p.Run}, p.Setup...)
+	if why := noTestTool(p, needed); why != "" { // the app can still start
+		p.Warn(term.Yellow(why) + ", so its tests are skipped: " + p.Test)
+		p.Test = ""
+	}
+	for _, cmd := range append(needed, p.Test) {
 		f := strings.Fields(cmd)
 		if len(f) == 0 || seen[f[0]] || strings.ContainsAny(f[0], `/\`) {
 			continue
@@ -245,6 +250,20 @@ func checkPart(p *plan.UpPart, all []*plan.UpPart, taken map[int]string) string 
 		p.Warn(term.Yellow(notAnswering(n)+". ") + services.HowToStart(p.Dir, n))
 	}
 	return ""
+}
+
+// noTestTool says which program only the part's tests need, and that it isn't there, or "".
+func noTestTool(p *plan.UpPart, others []string) string {
+	tool, _, _ := strings.Cut(p.Test, " ")
+	if tool == "" || strings.ContainsAny(tool, `/\\`) || checks.Has(tool) || p.Kind == "python" && p.Venv != "" && fromPackages[tool] {
+		return ""
+	}
+	for _, c := range others {
+		if first, _, _ := strings.Cut(c, " "); first == tool {
+			return ""
+		}
+	}
+	return tool + " isn't installed"
 }
 
 // sharesFolder: a part before p in the list has the same folder, so its files were asked about.

@@ -22,7 +22,7 @@ import (
 var kindOf = map[string]string{
 	"npm": "node", "npx": "node", "yarn": "node", "pnpm": "node", "bun": "node", "node": "node",
 	"go":     "go",
-	"python": "python", "python3": "python", "uvicorn": "python", "flask": "python", "fastapi": "python", "gunicorn": "python",
+	"python": "python", "python3": "python", "gradio": "python", "uvicorn": "python", "flask": "python", "fastapi": "python", "gunicorn": "python",
 	"hypercorn": "python", "daphne": "python", "streamlit": "python", "celery": "python", "uv": "python", "poetry": "python", "pipenv": "python",
 	"mvn": "java", "mvnw": "java", "gradle": "java", "gradlew": "java", "java": "java",
 	"cargo": "rust",
@@ -186,7 +186,7 @@ func usePython(p *plan.UpPart) {
 // fromPackages are the programs a Python project's own packages bring: they're in its
 // environment once it's installed, so they needn't be on PATH before that.
 var fromPackages = map[string]bool{"python": true, "pip": true, "pytest": true, "uvicorn": true, "flask": true, "fastapi": true,
-	"gunicorn": true, "hypercorn": true, "daphne": true, "streamlit": true, "celery": true, "alembic": true, "django-admin": true}
+	"gunicorn": true, "hypercorn": true, "daphne": true, "streamlit": true, "gradio": true, "celery": true, "alembic": true, "django-admin": true}
 
 // makeVenv makes the part's virtual environment when it's missing. It says whether it's there.
 func makeVenv(p *plan.UpPart) bool {

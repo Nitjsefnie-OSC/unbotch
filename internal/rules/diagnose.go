@@ -730,7 +730,11 @@ func system(t *Target, r *Result) *checks.Diagnosis {
 		d.Advise("another program may have it open, or your user may not own it")
 		return d
 	case strings.Contains(r.State, "killed"), r.Exit == 137:
-		return &checks.Diagnosis{Cause: "the system killed the program, which nearly always means it used too much memory"}
+		return &checks.Diagnosis{Cause: "the system killed the program, which nearly always means it used too much memory",
+			Advice: []string{"close other programs, or give it more: Docker's memory setting for a container, NODE_OPTIONS=--max-old-space-size for Node, -Xmx for Java"}}
+	case strings.Contains(r.State, "terminated"), r.Exit == 143:
+		return &checks.Diagnosis{Cause: "something told the program to stop (SIGTERM). It didn't crash by itself",
+			Advice: []string{"look at what runs beside it: a process manager, docker stop, a timeout command, a CI limit or another script ends programs this way"}}
 	}
 	return nil
 }

@@ -41,7 +41,7 @@ func dockerRules(t *Target, r *Result) *checks.Diagnosis {
 		d.Advise("check the image name and tag for a typo; if it is private, run `%s` first (unbotch never logs in for you)", login)
 		return d
 	}
-	if checks.Pat(`Cannot connect to the Docker daemon|pipe[/\\]docker\w*Engine|docker daemon is not running`).MatchString(r.Out) {
+	if checks.Pat(`(?i:cannot connect to the docker daemon|failed to connect to the docker API)|pipe[/\\]docker\w*Engine|docker daemon is not running`).MatchString(r.Out) {
 		why := services.DockerDown()
 		if why == "" {
 			d := &checks.Diagnosis{Cause: "the error says Docker wasn't answering, but it answers now"}

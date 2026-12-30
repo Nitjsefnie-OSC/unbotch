@@ -198,10 +198,14 @@ func detectProject(t *rules.Target) error {
 }
 
 // pyServer is how to serve a Flask or FastAPI file that only defines its app: run with python,
-// it would exit at once, having started nothing. Nil when the file starts itself (__main__).
+// it would exit at once, having started nothing. Nil when the file starts itself (__main__). A
+// Streamlit app is served by streamlit, always.
 func pyServer(f string) []string {
 	b, err := os.ReadFile(f)
 	src := string(b)
+	if err == nil && checks.Find(`(?m)^\s*(?:import streamlit|from streamlit)\b`, src) != nil && !strings.Contains(src, "streamlit.web") {
+		return []string{"-m", "streamlit", "run", f} // with python alone it draws nothing, and ends well
+	}
 	if err != nil || strings.Contains(src, "__main__") {
 		return nil
 	}
