@@ -79,6 +79,11 @@ if grep -qE '^  run ' "$logs/plan.txt"; then
 		for p in $ports; do echo "@@ http $p $(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "http://localhost:$p/")"; done
 		sleep 3
 	fi
+	if [ -z "$ports" ] && ! grep -aqE 'Why it failed|failed: |stopped ' "$logs/up.log"; then
+		[ "$result" = "time ran out" ] && result="keeps running"
+	elif [ "$result" = ended ] && grep -aq 'stopped' "$logs/up.log" && ! grep -aqE "Why it failed|won't run|exit [1-9]" "$logs/up.log"; then
+		result="ran to its end"
+	fi
 	pkill -INT -f "$U up"; sleep 5; pkill -KILL -f "$U up"; wait $up 2>/dev/null
 	echo "@@ up $result (ports: ${ports:-none named})"
 	clean "$logs/up.log" | tail -n 400

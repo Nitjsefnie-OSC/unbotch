@@ -11,7 +11,7 @@ import (
 // Dev servers log an error and keep running. These are the lines worth a look while a program
 // runs. The list is narrow on purpose: healthy logs say "error" all the time ("0 errors",
 // "GET /api/errors 200", "error handler loaded").
-var liveTrigger = regexp.MustCompile(`(?m)\[nodemon\] app crashed|\[vite\] Internal server error|^Failed to compile|^ERROR in |\berror TS\d+:|` +
+var liveTrigger = regexp.MustCompile(`(?m)\[nodemon\] (?:app crashed|clean exit)|MongoParseError: |\[vite\] Internal server error|^Failed to compile|^ERROR in |\berror TS\d+:|` +
 	`ECONNREFUSED|[Cc]onnection refused|The ` + "`uri`" + ` parameter to ` + "`openUri\\(\\)`" + `|actively refused|Mongo(?:ose)?ServerSelectionError|password authentication failed|` +
 	`Access denied for user|ER_ACCESS_DENIED_ERROR|Can't reach database server|database "[^"]+" does not exist|Unknown database|` +
 	`unapplied migration|^(?:ModuleNotFoundError|ImportError): No module named|System limit for number of file watchers reached|relation "[^"]+" does not exist|no such table: |Table '[^']+' doesn't exist|The table ` + "`[^`]+`" + ` does not exist|` +

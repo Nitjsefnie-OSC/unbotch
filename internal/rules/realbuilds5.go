@@ -38,6 +38,8 @@ func init() {
 		{re: rx(`Failed to execute goal ([\w.-]+):([\w.-]+):[^\n]*Unsupported class file major version (\d+)`), fix: classVersion, say: "the Maven plugin ${2} is older than this Java, and can't read what it compiles"},
 		{re: rx(`Project directory '([^']+)' is not part of the build defined by settings file '([^']+)'`), fix: gradleNotIncluded, say: "Gradle doesn't know this folder: the settings file above it doesn't list it"},
 		{re: rx(`Step '([\w-]*(?:java-?format|google-?java)[\w-]*)' found problem in[^\n]*(?s:.*?)NoSuchMethodError: '[^']*com\.sun\.tools\.javac`), say: "the code formatter Spotless runs, ${1}, is older than this Java and can't work with it", try: "run without the formatting check: mvn -Dspotless.check.skip=true -Dspotless.apply.skip=true, or with Gradle: -x spotlessCheck. To keep it, raise ${1}'s version, or use an older JDK"},
+		// Go
+		{re: rx(`(?s)Key: '[\w.\[\]]+' Error:Field validation for .*`), say: "the program's settings, or the request, miss a value they must have", fix: missingFields},
 		// .NET
 		{re: rx(`LocalDB is not supported on this platform`), say: "the app's connection string names LocalDB, a SQL Server that only Windows has", try: "run SQL Server in Docker (mcr.microsoft.com/mssql/server), and point the connection string in appsettings.Development.json at it: Server=localhost,1433;User Id=sa;Password=...;TrustServerCertificate=True"},
 		{re: rx(`GitVersioning\S*[^\n]*(?:ThrowShallowClone|[Ss]hallow clone)`), say: "the project counts its git history to make its version number, and this clone has only the newest part of it", fix: wholeHistory},
@@ -131,5 +133,35 @@ func wholeHistory(t *Target, m []string, d *checks.Diagnosis) {
 func runFix(cmd ...string) func(*Target, []string, *checks.Diagnosis) {
 	return func(t *Target, m []string, d *checks.Diagnosis) {
 		d.Fixes = []checks.Fix{{Desc: strings.Join(cmd, " "), Does: "downloads the list", Apply: func() error { return checks.Loud(cmd[0], cmd[1:]...) }}}
+	}
+}
+
+// missingFields names what Go's validator found missing or wrong, all of it at once.
+func missingFields(t *Target, m []string, d *checks.Diagnosis) {
+	var missing, wrong []string
+	config := false
+	for _, f := range checks.Pat(`Key: '([\w.\[\]]+)' Error:Field validation for '\w+' failed on the '(\w+)' tag`).FindAllStringSubmatch(m[0], -1) {
+		top, name, _ := strings.Cut(f[1], ".")
+		config = config || checks.Pat(`(?i)conf|setting|env|option`).MatchString(top)
+		if strings.HasPrefix(f[2], "required") {
+			missing = append(missing, name)
+		} else {
+			wrong = append(wrong, name+" (its rule: "+f[2]+")")
+		}
+	}
+	what := "values that must be there are empty: "
+	if config {
+		what = "settings the program must have aren't set: "
+	}
+	switch {
+	case len(missing) > 0:
+		d.Cause = what + strings.Join(missing, ", ")
+	case len(wrong) > 0:
+		d.Cause = "values don't pass the program's own check: " + strings.Join(wrong, ", ")
+	}
+	if config {
+		d.Advise("give them a value in the program's config file or its environment variables: the README, or the struct with these fields, says what each is called there")
+	} else {
+		d.Advise("the struct's `validate` tags say what each field must be. Look at where the value is filled in")
 	}
 }

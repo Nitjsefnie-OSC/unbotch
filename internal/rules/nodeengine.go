@@ -50,6 +50,9 @@ func nodeTooOld(t *Target, r *Result) *checks.Diagnosis {
 			d.Check(`node_modules/%s/package.json says so in "engines"`, name)
 			d.Advise("install Node %s or newer from nodejs.org (Node runs the project's JavaScript; nvm or fnm can keep several versions)", min)
 			d.Advise("then reinstall the packages with the new Node: delete node_modules and run %s install", checks.NpmTool())
+			if f := nodeFix(t, majorFor(want), "it asks for Node "+want); f != nil && len(t.Cmd) > 0 {
+				d.Fixes = []checks.Fix{*f}
+			}
 			return d
 		}
 	}

@@ -60,7 +60,7 @@ func init() { // showLib and the rest reach back to the rules, so not in the var
 		{re: rx(`please set esbuildMinifyIIFE: true`), say: "Umi's build gave the same short names to different helpers, and stopped before they clash in the browser", try: "do what it says: add esbuildMinifyIIFE: true to its config (config/config.ts or .umirc.ts), and build again"},
 		{re: rx(`Failed to resolve entry for package "([^"]+)"`), say: "${1} has no built files where its package.json points (main, module or exports)", try: "if it's a package of this project, build it first, with its own build script. If it came from npm, install it again, or try another version"},
 		{re: rx(`You should not run the Vite HMR server in CI environments`), say: "Laravel's Vite plugin won't start a development server here, because the setting CI is on", try: "in CI, build the files with npm run build. On your own computer, take CI out of the environment"},
-		{re: rx(`The SUID sandbox helper binary was found, but is not configured correctly`), say: "Electron can't set up its sandbox: on this Linux, the file chrome-sandbox needs an owner and rights that npm can't give it", try: "for a program you trust, while developing: npx electron . --no-sandbox. Or do what the message says: sudo chown root and sudo chmod 4755 on that chrome-sandbox file, again after each install"},
+		{re: rx(`The SUID sandbox helper binary was found, but is not configured correctly`), say: "Electron can't set up its sandbox: on this Linux, the file chrome-sandbox needs an owner and rights that npm can't give it", try: "for a program you trust, while developing: npx electron . --no-sandbox. Or do what the message says: sudo chown root and sudo chmod 4755 on that chrome-sandbox file, again after each install", fix: noSandbox},
 		{re: rx(`ESLint couldn't find a configuration file`), say: "ESLint found no configuration file here", fix: eslintConfig},
 		{re: rx(`(?s)ERR_PNPM_OTHER_PM_EXPECTED.*?configured to use (\S+)`), say: "the project asks for ${1} as its package manager, and pnpm doesn't see itself in that name", try: "look at packageManager in package.json: it should read like pnpm@9.15.0, a name and a full version. If it names another manager, install with that one"},
 		{re: rx(`(?s)ERR_PNPM_IGNORED_BUILDS.*?Ignored build scripts: ([^\n]+)`), say: "${1} wants to run a script as it installs, and pnpm doesn't allow that until you do", try: "look at which packages they are, then allow those you trust: pnpm approve-builds. Until then, a package that builds something may not work"},
@@ -333,3 +333,10 @@ func tooOldForPython(t *Target, r *Result) *checks.Diagnosis {
 // notRust are lines that begin with "error:" as the Rust compiler's do, but come from tools
 // that compile nothing: pip, uv, Bun, xcodebuild.
 var notRust = checks.Rx(`^(?:script "|Script not found|subprocess-exited|Build failed$|Failed to spawn|The current Python platform|process exited with code)`)
+
+// noSandbox runs an Electron app without the sandbox npm can't set up. Electron reads this setting
+// itself, so the project's own command stays as it is (tried with Electron 31).
+func noSandbox(t *Target, m []string, d *checks.Diagnosis) {
+	d.Fixes = []checks.Fix{{Desc: "run it without Electron's sandbox (ELECTRON_DISABLE_SANDBOX=1)", Does: "takes away a protection against web pages the app shows: only for a program you trust",
+		Apply: func() error { t.setEnv("ELECTRON_DISABLE_SANDBOX", "1"); return nil }}}
+}

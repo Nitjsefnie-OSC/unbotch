@@ -60,6 +60,33 @@ func mendStep(p *plan.UpPart, label, cmd, out string) (works, known bool) {
 	return false, known
 }
 
+// withOtherNode offers the Node a failed step asks for, and runs the step again with it. It says
+// whether it works now, and what it said instead: "" when no other Node was tried.
+func withOtherNode(p *plan.UpPart, label, cmd, out string) (works bool, next string) {
+	t := &rules.Target{Cmd: strings.Fields(cmd), Env: p.Env}
+	back := inStepFolder(p, cmd)
+	fix := rules.OtherNode(t, out)
+	back()
+	if fix == nil || checks.Contains(p.Declined, fix.Desc) {
+		return false, ""
+	}
+	p.Declined = append(p.Declined, fix.Desc) // once is enough, whatever comes of it
+	if term.Questions.Confirm(p.Name+": "+fix.Desc+"? It "+fix.Does) != term.Yes {
+		return false, ""
+	}
+	if err := fix.Apply(); err != nil {
+		plan.UpSay(p, label, term.Red("that fix failed: ")+err.Error())
+		return false, ""
+	}
+	p.Env = t.Env
+	plan.UpSay(p, label, cmd)
+	out, err := stepOutAs(p, label, cmd)
+	if err == nil {
+		return true, ""
+	}
+	return false, out
+}
+
 // stepDiagnosis asks the rules about a failed step, in the folder where it did its work.
 func stepDiagnosis(p *plan.UpPart, cmd, out string) (*rules.Target, *checks.Diagnosis) {
 	defer inStepFolder(p, cmd)()

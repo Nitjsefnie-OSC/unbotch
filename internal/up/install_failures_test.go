@@ -10,7 +10,7 @@ import (
 	"github.com/pritam-ago/unbotch/internal/testkit/upkit"
 )
 
-// unbotch up: npm refuses a pinned Node, it's explained, and npm's own way out is asked, with
+// unbotch up: npm refuses a pinned Node, it's explained. That Node is offered, then npm's own way out, with
 // what it risks. Yes installs and the part runs; no stops it, with the reason said.
 func TestUpInstallWayOut(t *testing.T) {
 	if !checks.Has("npm") {
@@ -19,15 +19,15 @@ func TestUpInstallWayOut(t *testing.T) {
 	for _, c := range []struct {
 		answer string
 		runs   bool
-	}{{"y\n", true}, {"n\n", false}} {
-		t.Run(strings.TrimSpace(c.answer), func(t *testing.T) {
+	}{{"n\ny\n", true}, {"n\nn\n", false}} {
+		t.Run(strings.ReplaceAll(strings.TrimSpace(c.answer), "\n", ""), func(t *testing.T) {
 			t.Setenv("UNBOTCH_CONFIG_DIR", t.TempDir())
 			dir := testkit.Setup(t, map[string]string{"package.json": `{"name":"x","version":"1.0.0","engines":{"node":"13.12.0"}}`, ".npmrc": "engine-strict=true\n"})
 			p := &plan.UpPart{Part: &plan.Part{Name: "app", Folder: ".", Install: "npm install --offline", Run: "node a.js"}, Kind: "node", Dir: dir}
 			q := upkit.WithInput(t, c.answer)
 			var ok bool
 			out := testkit.CaptureStderr(t, func() { ok = preparePart(p) })
-			if len(q.Asked) != 1 || !strings.Contains(q.Asked[0], "npm install --offline --engine-strict=false") || !strings.Contains(q.Asked[0], "risk") {
+			if len(q.Asked) != 2 || !strings.Contains(q.Asked[0], "use Node 13 for this") || !strings.Contains(q.Asked[1], "npm install --offline --engine-strict=false") || !strings.Contains(q.Asked[1], "risk") {
 				t.Errorf("asked %q:\n%s", q.Asked, out)
 			}
 			if ok != c.runs || !strings.Contains(out, "wants Node 13.12.0") {

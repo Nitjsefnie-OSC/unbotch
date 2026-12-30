@@ -192,8 +192,10 @@ func preparePart(p *plan.UpPart) bool {
 func installAgain(p *plan.UpPart, out string) bool {
 	f := rules.InstallWhy(out, p.Install)
 	if f == nil {
-		works, _ := mendStep(p, "install", p.Install, out)
-		return works
+		if works, _ := mendStep(p, "install", p.Install, out); works {
+			return true
+		}
+		return olderPython(p, out)
 	}
 	p.Found = append(p.Found, f.Cause)
 	plan.UpSay(p, "install", term.Yellow("failed: ")+f.Cause)
@@ -202,6 +204,11 @@ func installAgain(p *plan.UpPart, out string) bool {
 	}
 	for _, a := range f.Advice {
 		plan.UpSay(p, "install", term.Dim("  "+a))
+	}
+	if works, next := withOtherNode(p, "install", p.Install, out); works {
+		return true
+	} else if next != "" {
+		return installAgain(p, next)
 	}
 	if f.Way == "" || term.Questions.Confirm(fmt.Sprintf("%s: install again with %s? It risks this: %s", p.Name, f.Way, f.Risk)) != term.Yes {
 		return false

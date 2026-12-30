@@ -149,6 +149,9 @@ func stepAgain(p *plan.UpPart, label, out string) (works, known bool) {
 		for _, a := range f.Advice {
 			plan.UpSay(p, label, term.Dim("  "+a))
 		}
+		if label == "build" {
+			works, _ = withOtherNode(p, label, cmd, out)
+		}
 	}
-	return false, true
+	return works, true
 }

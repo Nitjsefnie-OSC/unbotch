@@ -118,7 +118,7 @@ func errorsOnStdout(cmd []string) bool {
 }
 
 func execProgram(t *rules.Target, cmd []string, tee bool) *rules.Result {
-	c := exec.Command(cmd[0], cmd[1:]...)
+	c := exec.Command(t.Program(cmd[0]), cmd[1:]...)
 	c.Env = append(os.Environ(), t.Env...)
 	var buf checks.Tail
 	c.Stdin = os.Stdin

@@ -200,6 +200,7 @@ func checkPart(p *plan.UpPart, all []*plan.UpPart, taken map[int]string) string 
 				p.Warn(term.Yellow("no "+tgt+": ") + "the app may miss its settings")
 			}
 		}
+		fillAddresses(p, env, tgt)
 		makeSecrets(p, env, tgt, leftEmpty(all, env, example))
 		if names := leftEmpty(all, env, example); len(names) > 0 {
 			list := strings.Join(names, ", ")
@@ -213,6 +214,7 @@ func checkPart(p *plan.UpPart, all []*plan.UpPart, taken map[int]string) string 
 		}
 	}
 
+	giveSettings(p)
 	if !sharesFolder(p, all) {
 		offerConfigs(p)
 	}

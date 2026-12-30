@@ -45,12 +45,17 @@ func Diagnose(t *Target, r *Result) *checks.Diagnosis {
 			d.Fixes[i].Safe = false
 		}
 	}
+	if t.Lang == "node" || t.Lang == "" {
+		if f := OtherNode(t, r.Out); f != nil && len(t.Cmd) > 0 {
+			d.Fixes = append([]checks.Fix{*f}, d.Fixes...)
+		}
+	}
 	return d
 }
 
 // firstMatch is what the first rule that knows the error in r says, or nil.
 func firstMatch(t *Target, r *Result) *checks.Diagnosis {
-	rules := []rule{notFound, watchLimit, wrongManager, npmScriptRule, nodeTooOld, portRule, envFileRule, envRule, mongooseUndefinedRule, composeNameRule, patternRules, ipv6Local, refused, dbRules, netRules, dockerRules, infraRules, plainRules}
+	rules := []rule{notFound, watchLimit, wrongManager, npmScriptRule, oldNodeCode, nodeTooOld, portRule, envFileRule, envRule, mongooseUndefinedRule, composeNameRule, patternRules, ipv6Local, refused, dbRules, netRules, dockerRules, infraRules, plainRules}
 	switch t.Lang {
 	case "python":
 		rules = append(rules, moreLangs("python"), pipClash, pyo3TooOld, tooOldForPython, pythonSetup, pythonMore, pythonRules)
