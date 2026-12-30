@@ -121,7 +121,7 @@ HEAD = """<!DOCTYPE html>
 FOOT = """</main>
 <footer class="foot">
   <div class="w">
-    <span>MIT licence · v0.8.0</span>
+    <span>MIT licence · v{version}</span>
     <span>Made by <a href="https://www.vikaspritam.dev" rel="author">Vikas Pritam (coldpacket)</a></span>
     <a href="{up}#install">Install unbotch</a>
     <a href="https://github.com/pritam-ago/unbotch/issues">Report a missed error</a>
@@ -132,6 +132,10 @@ FOOT = """</main>
 </body>
 </html>
 """
+# The release main.go names, so a release never leaves the old number on these pages.
+VERSION = re.search(r'const version = "([^"]+)"', open(os.path.join(repo, "main.go"), encoding="utf-8").read()).group(1)
+FOOT = FOOT.replace("{version}", VERSION)
+
 
 def title_of(n):
     return TITLE.get(n, rows[n]["text"])
