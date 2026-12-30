@@ -175,6 +175,11 @@ func cBuild(t *Target, r *Result) *checks.Diagnosis {
 		d.Advise("get a newer one from https://cmake.org/download, or: pipx install cmake")
 		return d
 	}
+	if m := checks.Find(`cannot create target "([^"]+)" because another target with the\s+same name already exists`, r.Out); m != nil {
+		d := &checks.Diagnosis{Cause: "two CMake targets are called " + m[1] + ", and a name can be used once"}
+		d.Advise("if the project builds for others, it may want an option set or a clean build folder: see its README. In your own project, rename one")
+		return d
+	}
 	if m := checks.Find(`Unknown CMake command "(\w+)"`, r.Out); m != nil {
 		d := &checks.Diagnosis{Cause: "CMake doesn't know the command " + m[1] + ": a file or package that brings it wasn't loaded"}
 		if strings.HasPrefix(m[1], "qt") {
@@ -194,6 +199,13 @@ func cBuild(t *Target, r *Result) *checks.Diagnosis {
 			d.Check("the project has git submodules, which a plain git clone leaves empty")
 		}
 		d.Advise("if it's a git submodule: git submodule update --init --recursive")
+		return d
+	}
+	if m := checks.Find(`(?m)^CMake Error at ((?:[^\s/:]+/)*CMakeLists\.txt):(\d+) \(message\):\s*\n((?:[ \t]*\S[^\n]*\n?)+)`, r.Out); m != nil {
+		d := &checks.Diagnosis{Cause: "the project's own CMake code stopped the build: " + strings.Join(strings.Fields(m[3]), " ")}
+		if checks.Exists(m[1]) {
+			d.File, d.Line = m[1], checks.Atoi(m[2])
+		}
 		return d
 	}
 	if m := checks.Find(`(?m)^(\S+?):(\d+): \*\*\* missing separator`, r.Out); m != nil {

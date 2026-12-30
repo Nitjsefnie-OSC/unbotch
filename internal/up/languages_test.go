@@ -25,7 +25,7 @@ func noActiveEnv(t *testing.T) {
 
 func TestPartKind(t *testing.T) {
 	for run, want := range map[string]string{"npm start": "node", "go run .": "go", "uv run flask run": "python", "python manage.py runserver": "python",
-		"../mvnw spring-boot:run": "java", "./gradlew bootRun": "java", "cargo run": "rust", "rails server": "ruby", "bundle exec puma": "ruby", "ruby bin/rails server": "ruby", "php artisan serve": "php", "dotnet run": "dotnet", "mix phx.server": "elixir", "dart run bin/a.dart": "dart", "flutter run": "dart", "sbt run": "scala", "swift run App": "swift", "zig build run": "zig", "stack run a": "haskell", "lein run": "clojure", "morbo a.pl": "perl", "lapis server": "lua", `Rscript -e "shiny::runApp()"`: "r", "ocaml a.ml": "", "": ""} {
+		"../mvnw spring-boot:run": "java", "./gradlew bootRun": "java", "cargo run": "rust", "rails server": "ruby", "bundle exec puma": "ruby", "ruby bin/rails server": "ruby", "php artisan serve": "php", "dotnet run": "dotnet", "mix phx.server": "elixir", "dart run bin/a.dart": "dart", "flutter run": "dart", "sbt run": "scala", "swift run App": "swift", "zig build run": "zig", "stack run a": "haskell", "lein run": "clojure", "morbo a.pl": "perl", "lapis server": "lua", `Rscript -e "shiny::runApp()"`: "r", "ocaml a.ml": "", "./build/src/webd": "c", "make run": "c", "./webd": "c", "./start.sh": "", "": ""} {
 		if got := partKind(&plan.Part{Run: run}); got != want {
 			t.Errorf("%q: %q, want %q", run, got, want)
 		}
@@ -136,6 +136,27 @@ func TestUpPython(t *testing.T) {
 		up.Wait()
 		if left := upkit.Leftovers(tree, port); left != nil {
 			t.Fatalf("left behind: %v", left)
+		}
+	}
+}
+
+// A CMake build puts the program where its generator likes: Visual Studio uses a Debug folder.
+func TestBuiltProgram(t *testing.T) {
+	for _, c := range []struct{ run, goos, file, want string }{
+		{"./build/webd --port 80", "linux", "build/webd", "./build/webd --port 80"},
+		{"./build/webd", "linux", "build/bin/webd", "./build/bin/webd"},
+		{"./build/webd", "windows", "build/Debug/webd.exe", `build\Debug\webd.exe`},
+		{"./build/src/webd", "windows", "build/src/webd.exe", `build\src\webd.exe`},
+		{"./webd", "windows", "webd.exe", `webd.exe`},
+		{"./build/webd", "linux", "", "./build/webd"},
+		{"npm start", "linux", "", "npm start"},
+	} {
+		files := map[string]string{"README.md": ""}
+		if c.file != "" {
+			files[c.file] = "x"
+		}
+		if got := builtProgram(testkit.Setup(t, files), c.run, c.goos); got != c.want {
+			t.Errorf("%s on %s with %s: %q, want %q", c.run, c.goos, c.file, got, c.want)
 		}
 	}
 }

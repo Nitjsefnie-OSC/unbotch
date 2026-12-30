@@ -152,7 +152,7 @@ var langSays = map[string][]says{
 	},
 }
 
-var moreLangOrder = []string{"java", "dotnet", "php", "node", "elixir", "dart", "kotlin", "scala", "swift", "zig", "haskell", "clojure", "perl", "lua", "r"}
+var moreLangOrder = []string{"java", "dotnet", "php", "node", "python", "rust", "ocaml", "elixir", "dart", "kotlin", "scala", "swift", "zig", "haskell", "clojure", "perl", "lua", "r"}
 
 // moreLangs gives the rule that reads langs' tables, in order.
 func moreLangs(langs ...string) rule {

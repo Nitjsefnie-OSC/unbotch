@@ -38,10 +38,46 @@ func partKind(p *plan.Part) string {
 		return k
 	}
 	switch l := checks.LangOfCmd(f); l {
-	case "elixir", "dart", "scala", "swift", "zig", "haskell", "clojure", "perl", "lua", "r":
+	case "elixir", "dart", "scala", "swift", "zig", "haskell", "clojure", "perl", "lua", "r", "c":
 		return l
 	}
+	if ownProgram.MatchString(f[0]) {
+		return "c" // what its build made: C and C++ mostly
+	}
 	return ""
+}
+
+// ownProgram is a program in the project itself, like ./build/server. A script says its kind.
+var ownProgram = regexp.MustCompile(`^\./(?:[\w.-]+/)*[\w-]+$`)
+
+// builtProgram finds the program a build made when it isn't where run says: Visual Studio puts it
+// in Debug, some projects in bin, and Windows names it .exe.
+func builtProgram(dir, run, goos string) string {
+	f := strings.Fields(run + " ")
+	if len(f) == 0 || !ownProgram.MatchString(f[0]) {
+		return run
+	}
+	rel := strings.TrimPrefix(f[0], "./")
+	folder, name := filepath.Split(filepath.FromSlash(rel))
+	exts := []string{""}
+	if goos == "windows" {
+		exts = []string{".exe", ".bat", ".cmd"}
+	}
+	for _, in := range []string{folder, folder + "Debug", folder + "Release", folder + "bin", folder + "bin/Debug", "build/bin", "build/bin/Debug", "bin"} {
+		for _, e := range exts {
+			at := filepath.Join(filepath.FromSlash(in), name+e)
+			if st, err := os.Stat(filepath.Join(dir, at)); err != nil || st.IsDir() {
+				continue
+			}
+			if at = filepath.ToSlash(at); goos == "windows" {
+				at = strings.ReplaceAll(at, "/", `\`)
+			} else {
+				at = "./" + at
+			}
+			return at + strings.TrimPrefix(run, f[0])
+		}
+	}
+	return run
 }
 
 // each changes every command of a part.

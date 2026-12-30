@@ -9,6 +9,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
 	"sync"
 	"syscall"
@@ -238,6 +239,7 @@ func (r *running) start(runs map[string]*running, o checks.Options, lab *labels,
 		r.fail(0)
 		return
 	}
+	r.Run = builtProgram(r.Dir, r.Run, runtime.GOOS)
 	plan.UpSay(r.UpPart, "run", r.Run)
 	c := childUnbotch(r.UpPart, o)
 	c.Env = append(c.Env, "UNBOTCH_ASK=parent")

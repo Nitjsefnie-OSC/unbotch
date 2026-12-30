@@ -40,10 +40,15 @@ What changed in each release of unbotch. The format follows
   names the package to install for 70 common libraries, with apt, Homebrew or vcpkg. It also explains a
   CMake that's too old or too new, a part of a CMake project built by itself, an empty git submodule, a
   build folder that was moved, and a makefile with spaces for a Tab.
+- C and C++ projects in `unbotch up`. A plan reads CMake (programs in subfolders too), Meson, autotools and
+  makefiles, with their tests, the port and databases the code uses, and git submodules that are empty.
 - Errors from 199 public projects that unbotch ran and didn't know: Maven modules that need another module
   built first (with the command that builds it), Spring Boot libraries, old Gradle, Groovy and Lombok
   on a new Java, .NET Framework projects off Windows, packages locked to an old PHP, Pest, missing parts
   of Erlang, a program that opens a window where there's no screen, and more.
+- 20 more: a command line tool run without the command or arguments it wants, cargo with several programs,
+  a crate that needs protoc, libclang or CMake, functions newer than this Node, types too new for the
+  project's TypeScript, a WPF app off Windows, a program Python tried to start, an OCaml library.
 
 ### Fixed
 
@@ -52,6 +57,8 @@ What changed in each release of unbotch. The format follows
 - A Spring Boot app that failed to start while Maven ended with exit 0 is explained, and `unbotch up`
   says when a part ends by itself before its port answers.
 - A dev server's proxy to port 9000 was taken for S3 storage, and a test helper's database for the app's.
+- A Rust project with several programs is planned with `--bin`, as cargo run alone would refuse.
+- A folder that's only a part of a CMake project, or a Flutter app's runner, was planned as a program.
 - A Java class name with "eAcces" and a line number in it was read as a port already in use.
 - A missing pnpm was taken for a typo of npm, and `-y` ran npm in its place, which broke pnpm
   workspaces. The project's packages are now installed with the project's own package manager.

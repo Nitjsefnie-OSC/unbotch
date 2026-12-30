@@ -178,7 +178,7 @@ func scanRust(root, dir string) ([]*Part, bool) {
 	if !strings.Contains(cargo, "[package]") {
 		return nil, false // nothing, or a workspace whose members are scanned on their own
 	}
-	if !ExistsIn(root, dir, filepath.Join("src", "main.rs")) && !strings.Contains(cargo, "[[bin]]") {
+	if !ExistsIn(root, dir, filepath.Join("src", "main.rs")) && !strings.Contains(cargo, "[[bin]]") && !ExistsIn(root, dir, filepath.Join("src", "bin")) {
 		return nil, true
 	}
 	p := &Part{Name: partName(dir, filepath.Base(root)), Folder: dir, Build: "cargo build", Test: "cargo test", Run: "cargo run"}
@@ -217,6 +217,10 @@ func scanRust(root, dir string) ([]*Part, bool) {
 		p.Port, p.role = 8000, "backend"
 		p.guess("port", "Rocket's default")
 	}
+	if b := rustProgram(root, dir, cargo); b != "" {
+		p.Run = "cargo run --bin " + b
+		p.guess("run", "Cargo.toml: it has several programs")
+	}
 	// A build script that stops without a feature can say which to turn on.
 	if m := checks.Find(`cargo (?:build|run) --features[ =]([\w,-]+)`, readIn(root, dir, "build.rs")); m != nil {
 		for _, c := range []*string{&p.Build, &p.Test, &p.Run} {
@@ -230,27 +234,4 @@ func scanRust(root, dir string) ([]*Part, bool) {
 		}
 	}
 	return []*Part{p}, false
-}
-
-func scanC(root, dir string) ([]*Part, bool) {
-	p := &Part{Name: partName(dir, filepath.Base(root)), Folder: dir}
-	if cm := readIn(root, dir, "CMakeLists.txt"); cm != "" {
-		m := checks.Find(`add_executable\(\s*([\w.-]+)`, cm)
-		if m == nil {
-			return nil, strings.Contains(cm, "add_library")
-		}
-		p.Build, p.Run = "cmake -B build && cmake --build build", "./build/"+m[1]
-		p.guess("build", "CMakeLists.txt")
-		p.guess("run", "add_executable("+m[1]+") in CMakeLists.txt")
-		return []*Part{p}, false
-	}
-	cs, _ := filepath.Glob(filepath.Join(root, dir, "*.c"))
-	cpps, _ := filepath.Glob(filepath.Join(root, dir, "*.cpp"))
-	if mk := readIn(root, dir, "Makefile"); mk != "" && len(cs)+len(cpps) > 0 && regexp.MustCompile(`(?m)^run:`).MatchString(mk) {
-		p.Build, p.Run = "make", "make run"
-		p.guess("build", "Makefile")
-		p.guess("run", "the Makefile's run target")
-		return []*Part{p}, false
-	}
-	return nil, false
 }

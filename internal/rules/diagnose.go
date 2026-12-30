@@ -51,9 +51,9 @@ func firstMatch(t *Target, r *Result) *checks.Diagnosis {
 	rules := []rule{notFound, watchLimit, wrongManager, npmScriptRule, nodeTooOld, portRule, envFileRule, envRule, mongooseUndefinedRule, composeNameRule, patternRules, ipv6Local, refused, dbRules, netRules, dockerRules, infraRules}
 	switch t.Lang {
 	case "python":
-		rules = append(rules, pythonSetup, pythonMore, pythonRules)
+		rules = append(rules, moreLangs("python"), pythonSetup, pythonMore, pythonRules)
 	case "node":
-		rules = append(rules, nodeMore, moreLangs("node"), installRule, installOutput, resolveRules, tsImport, nodeRules)
+		rules = append(rules, newFunction, nodeMore, moreLangs("node"), installRule, installOutput, resolveRules, tsImport, nodeRules)
 	case "go":
 		rules = append(rules, goMore, goRules)
 	case "java":
@@ -65,7 +65,7 @@ func firstMatch(t *Target, r *Result) *checks.Diagnosis {
 	case "c":
 		rules = append(rules, cBuild, cRules)
 	case "rust":
-		rules = append(rules, rustSetup, rustRules)
+		rules = append(rules, moreLangs("rust"), rustSetup, rustRules)
 	case "ruby":
 		rules = append(rules, rubyRules)
 	case "php":
@@ -73,9 +73,9 @@ func firstMatch(t *Target, r *Result) *checks.Diagnosis {
 	case "dotnet":
 		rules = append(rules, moreLangs("dotnet"), dotnetRules)
 	default: // unknown command: let each language have a look
-		rules = append(rules, moreLangs(moreLangOrder...), dotnetRules, rubyRules, phpRules, pythonSetup, pythonMore, pythonRules, nodeMore, installOutput, resolveRules, tsImport, nodeRules, goMore, goRules, springRules, javaMore, javaRules, rustSetup, rustRules, cBuild, cRules)
+		rules = append(rules, moreLangs(moreLangOrder...), dotnetRules, rubyRules, phpRules, newFunction, pythonSetup, pythonMore, pythonRules, nodeMore, installOutput, resolveRules, tsImport, nodeRules, goMore, goRules, springRules, javaMore, javaRules, rustSetup, rustRules, cBuild, cRules)
 	}
-	rules = append(rules, missingFile, moreLangs("any"), system)
+	rules = append(rules, missingFile, moreLangs("any"), wantsCommand, system)
 	for _, f := range rules {
 		d := f(t, r)
 		if d == nil {
