@@ -700,8 +700,7 @@ func (s svcStart) waitReady(label, id, kind string, port, inPort int, login []st
 			term.Say(term.Green("services: ") + label + " ran and finished (exit 0): done")
 			return
 		case state == "exited" || state == "dead":
-			out := dockerLogs(id)
-			term.Say(term.Red("services: ") + label + " stopped with exit " + code + ":\n" + scrub(out, login))
+			sayStopped(label, id, code, login)
 			return
 		case health == "healthy":
 			ok = true
@@ -756,6 +755,11 @@ func (s svcStart) waitReady(label, id, kind string, port, inPort int, login []st
 			if ok, known, said = askInside(env, id, cmds, append(execUser(kind), "-e", "UNBOTCH_LOGIN_USER", "-e", "UNBOTCH_LOGIN_PASS")...); ok || !known {
 				break
 			}
+			// The first setup can answer, and the container stop before the real start.
+			if st := strings.Fields(inspectState(id) + " - -"); st[0] == "exited" || st[0] == "dead" {
+				sayStopped(label, id, st[1], login)
+				return
+			}
 			select {
 			case <-s.run.stopping():
 				return
@@ -780,6 +784,11 @@ func (s svcStart) waitReady(label, id, kind string, port, inPort int, login []st
 		}
 	}
 	term.Say(term.Green("services: ") + ready)
+}
+
+// sayStopped says that a container ended by itself, with the end of its log.
+func sayStopped(label, id, code string, login []string) {
+	term.Say(term.Red("services: ") + label + " stopped with exit " + code + ":\n" + scrub(dockerLogs(id), login))
 }
 
 // StopServices stops what this run started, by container id, and nothing else: not what was

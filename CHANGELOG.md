@@ -7,6 +7,11 @@ What changed in each release of unbotch. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- A database container that answers during its first setup and then stops is no longer called ready:
+  `unbotch up` gives its exit code and the end of its log.
+
 ## [0.9.0] - 2026-12-30
 
 `unbotch up` runs Python, Java, Rust, Ruby, PHP and .NET projects. It still asks before it installs or creates anything.
