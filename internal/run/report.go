@@ -237,7 +237,7 @@ var harmless = regexp.MustCompile(`(?i)^(\d+|true|false|yes|no|on|off|null|none|
 var (
 	privateKey = regexp.MustCompile(`(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE KEY-----`)
 	urlLogin   = regexp.MustCompile(`([a-zA-Z][\w+.-]*://[^:/\s@]*):([^@/\s]+)@`)
-	tokens     = regexp.MustCompile(`\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|npm_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|` +
+	tokens     = regexp.MustCompile(`\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|npm_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{20,}|glpat-[\w-]{16,}|glptt-\w{20,}|gsk_[A-Za-z0-9]{20,}|r8_[A-Za-z0-9]{20,}|pplx-[A-Za-z0-9]{20,}|xai-[A-Za-z0-9]{20,}|pypi-[\w-]{40,}|dop_v1_\w{20,}|whsec_[A-Za-z0-9]{16,}|SG\.[\w-]{16,}\.[\w-]{16,}|AGE-SECRET-KEY-\w{20,}|AKIA[0-9A-Z]{16}|` +
 		`[sr]k_(?:live|test)_[A-Za-z0-9]{10,}|sk-(?:ant-|proj-)?[A-Za-z0-9_-]{20,}|xox[abprs]-[A-Za-z0-9-]{10,}|AIza[\w-]{30,}|` +
 		`eyJ[\w-]+\.eyJ[\w-]+\.[\w-]+)`)
 	authHeader = regexp.MustCompile(`(?i)\b((?:Bearer|Basic|Token)\s+)[\w.~+/=-]{6,}`)

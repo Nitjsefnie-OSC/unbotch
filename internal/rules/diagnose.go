@@ -25,6 +25,7 @@ func Diagnose(t *Target, r *Result) *checks.Diagnosis {
 	if d == nil {
 		return unknown(t, r)
 	}
+	d.Echo = d.Echo || restates(d, r.Out)
 	for _, c := range programSuggests(r.Out) {
 		if ranAlready(c, t.Cmd) {
 			continue // "`npm ci` can only install packages when ..." names what failed: it's not advice
@@ -75,15 +76,18 @@ func firstMatch(t *Target, r *Result) *checks.Diagnosis {
 	default: // unknown command: let each language have a look
 		rules = append(rules, moreLangs(moreLangOrder...), dotnetRules, rubyRules, phpRules, newFunction, pipClash, pyo3TooOld, tooOldForPython, pythonSetup, pythonMore, pythonRules, nodeMore, installOutput, resolveRules, tsImport, nodeRules, goMore, goRules, springRules, javaMore, javaRules, rustSetup, rustRules, cBuild, cRules)
 	}
-	rules = append(rules, missingFile, moreLangs("any"), wantsCommand, system)
+	rules = append(rules, everydayRules, missingFile, moreLangs("any"), wantsCommand, system)
 	for _, f := range rules {
 		d := f(t, r)
 		if d == nil {
 			continue
 		}
-		if d.Echo { // it only repeats the program's own error: a rule for its tool says more
-			if more := saysMore(t, r); more != nil {
-				return more
+		if d.Echo || d.Plain || restates(d, r.Out) {
+			// It only repeats the program's own error, or names its kind: a rule that knows the message says more.
+			for _, more := range []rule{everydayRules, saysMoreIf(d.Echo), testsSay(d), otherLanguage} {
+				if m := more(t, r); m != nil {
+					return m
+				}
 			}
 		} else if ownWords.MatchString(d.Cause) {
 			if test := testsFailed(t, r); test != nil {
@@ -92,7 +96,78 @@ func firstMatch(t *Target, r *Result) *checks.Diagnosis {
 		}
 		return d
 	}
-	return saysMore(t, r)
+	if d := saysMore(t, r); d != nil {
+		return d
+	}
+	return otherLanguage(t, r)
+}
+
+// restates says whether d adds nothing to the program's own error: the same words, with nothing
+// checked, advised or fixed. Such an answer isn't an explanation, and mustn't be called one.
+func restates(d *checks.Diagnosis, out string) bool {
+	return len(d.Fixes) == 0 && len(d.Advice) == 0 && !d.Evidence() && len(d.Cause) > 5 && strings.Contains(out, strings.TrimSpace(d.Cause))
+}
+
+func saysMoreIf(yes bool) rule {
+	return func(t *Target, r *Result) *checks.Diagnosis {
+		if yes {
+			return saysMore(t, r)
+		}
+		return nil
+	}
+}
+
+// testsSay: an exception with nothing more to say about it may be how a test failed.
+func testsSay(d *checks.Diagnosis) rule {
+	return func(t *Target, r *Result) *checks.Diagnosis {
+		if ownWords.MatchString(d.Cause) {
+			return testsFailed(t, r)
+		}
+		return nil
+	}
+}
+
+// langMarks are lines only one language's tools print.
+var langMarks = []struct {
+	lang string
+	re   *checks.Re
+}{
+	{"go", checks.Rx(`(?m)^go: |^\S+\.go:\d+:\d+: |^# [\w./-]+\n\S+\.go:`)},
+	{"node", checks.Rx(`(?m)^npm (?:ERR!|error) |ERR_PNPM_|^Node\.js v\d+|node:internal/`)},
+	{"python", checks.Rx(`(?m)^Traceback \(most recent call last\):|ERROR: Could not (?:find a version|build wheels)|No module named `)},
+	{"java", checks.Rx(`(?m)^Exception in thread "|^\[ERROR\] Failed to execute goal|^FAILURE: Build failed with an exception|Caused by: java\.`)},
+	{"rust", checks.Rx("(?m)^error\\[E\\d{4}\\]|^error: could not compile `|^thread '[^']*' (?:\\(\\d+\\) )?panicked at")},
+	{"dotnet", checks.Rx(`error (?:CS|MSB|NETSDK|NU)\d{4}`)},
+	{"php", checks.Rx(`(?m)^PHP (?:Fatal|Parse) error:|Your requirements could not be resolved to an installable set`)},
+	{"ruby", checks.Rx(`(?m)\.rb:\d+:in |^Bundler::|Could not find gem `)},
+	{"c", checks.Rx(`(?m)^\S+\.(?:c|cc|cpp|cxx|h|hpp):\d+:\d+: (?:fatal )?error:|undefined reference to|^CMake Error`)},
+}
+
+// otherLanguage: a command of one language often runs another's tool (an npm script runs go, a
+// Python package compiles C). When nothing in t's language knows the error, the language whose
+// tool printed it is asked. Its fixes are told, not offered: they're made for another command.
+func otherLanguage(t *Target, r *Result) *checks.Diagnosis {
+	if t.Lang == "" || t.guest {
+		return nil
+	}
+	for _, m := range langMarks {
+		if m.lang == t.Lang || !m.re.MatchString(r.Out) {
+			continue
+		}
+		u := *t
+		u.Lang, u.guest = m.lang, true
+		u.Cmd, u.Env = append([]string(nil), t.Cmd...), append([]string(nil), t.Env...)
+		d := firstMatch(&u, r)
+		if d == nil || d.Echo || d.Plain || restates(d, r.Out) {
+			continue
+		}
+		for _, f := range d.Fixes {
+			d.Advise("%s", f.Desc)
+		}
+		d.Fixes = nil
+		return d
+	}
+	return nil
 }
 
 // saysMore are the rules for what test runners, type checkers, bundlers and settings checkers

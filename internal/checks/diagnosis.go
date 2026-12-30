@@ -45,6 +45,8 @@ type Diagnosis struct {
 	Likely bool // the program printed another error after this one, so it may not be what stopped it
 	Echo   bool // no rule knew it: the cause only repeats the program's own error
 
+	Plain bool // it says what kind of error this is, not why it happened: a rule that knows the message says more
+
 	shared map[string]string // a check with a value in it, and what a report says instead
 
 	Earlier string // a line about another problem, printed before the one that stopped it
@@ -62,6 +64,9 @@ func (d *Diagnosis) CheckValue(name, typ, value string) {
 	d.shared[c] = fmt.Sprintf("when it crashed, %s was a value of type %s (left out: it may be personal)", name, typ)
 	d.Checks = append(d.Checks, c)
 }
+
+// Evidence says whether something was checked, beside the values the program had when it crashed.
+func (d *Diagnosis) Evidence() bool { return len(d.Checks) > len(d.shared) }
 
 // SharedChecks are the checks as a report says them.
 func (d *Diagnosis) SharedChecks() []string {

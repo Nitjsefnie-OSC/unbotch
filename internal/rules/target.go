@@ -29,6 +29,7 @@ type Target struct {
 
 	Runner func(*Target) *Result // tests replace running the program
 	tmp    string
+	guest  bool // asked on behalf of another language's command
 }
 
 type Result struct {

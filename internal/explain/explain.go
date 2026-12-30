@@ -167,11 +167,14 @@ func Explain(text string) Result {
 	return r
 }
 
+// taskOnly: which task of a monorepo failed is worth saying, though it isn't why.
+var taskOnly = regexp.MustCompile(`and (?:Turborepo|pnpm|Nx) stopped`)
+
 // diagnose asks the rules, and says nil when none of them knows the error.
 func diagnose(t *rules.Target, r *rules.Result) *checks.Diagnosis {
 	t.Runner = func(*rules.Target) *rules.Result { return r } // a rule that tries again gets the same error, never a real run
 	d := rules.Diagnose(t, r)
-	if d.Echo && strings.Contains(d.Cause, "its own error") || strings.HasPrefix(d.Cause, "I don't recognise") {
+	if d.Echo && !taskOnly.MatchString(d.Cause) || strings.HasPrefix(d.Cause, "I don't recognise") {
 		return nil
 	}
 	return d

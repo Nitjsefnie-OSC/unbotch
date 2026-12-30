@@ -107,7 +107,7 @@ func nodeRules(t *Target, r *Result) *checks.Diagnosis {
 		return d
 	}
 	if m := checks.Find(`ReferenceError: (\S+) is not defined`, r.Out); m != nil {
-		d := &checks.Diagnosis{Cause: m[1] + " was never defined"}
+		d := &checks.Diagnosis{Cause: m[1] + " was never defined", Plain: true}
 		d.File, d.Line = Where(t, r)
 		if n := checks.ClosestIdent(m[1], d.File); d.File != "" && n != "" {
 			d.Check("a similar name in this file: %s", n)
@@ -117,7 +117,7 @@ func nodeRules(t *Target, r *Result) *checks.Diagnosis {
 		return d
 	}
 	if m := checks.Find(`TypeError: (.+) is not a function`, r.Out); m != nil {
-		d := &checks.Diagnosis{Cause: m[1] + " isn't a function, but the code calls it"}
+		d := &checks.Diagnosis{Cause: m[1] + " isn't a function, but the code calls it", Plain: true}
 		d.Advise("check the spelling, and whether the import should have { } around the name")
 		return d
 	}

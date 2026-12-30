@@ -30,6 +30,8 @@ func TestRedact(t *testing.T) {
 		{"remote: Invalid username or token ghp_fromTheShellEnv0123456789abcdefABCDEF", "ghp_fromTheShellEnv0123456789abcdefABCDEF"},
 		{"push failed with token ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789", "ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789"},
 		{"npm ERR! 401 Unauthorized: npm_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789", "npm_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789"},
+		{"401 for hf_" + "aBcDeFgHiJkLmNoPqRsTuVwXyZ01234567", "hf_" + "aBcDeFgHiJkLmNoPqRsTuVwXyZ01234567"},
+		{"git: glpat-" + "aBcDeFgHiJkLmNoPqRsT refused", "glpat-" + "aBcDeFgHiJkLmNoPqRsT"},
 		{"AWS error with key AKIAIOSFODNN7EXAMPLE", "AKIAIOSFODNN7EXAMPLE"},
 		{"stripe: Invalid API Key provided: sk_live_51HxAbCdEfGhIjKlMnOp", "sk_live_51HxAbCdEfGhIjKlMnOp"},
 		{"openai.AuthenticationError: Incorrect API key provided: sk-proj-AbCdEfGhIjKlMnOpQrStUvWx", "sk-proj-AbCdEfGhIjKlMnOpQrStUvWx"},

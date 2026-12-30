@@ -155,6 +155,8 @@ func pythonRules(t *Target, r *Result) *checks.Diagnosis {
 		d := &checks.Diagnosis{Cause: "Python can't read this file: " + m[2]}
 		if strings.Contains(m[2], "Missing parentheses in call to 'print'") {
 			d.Advise("this is Python 2 code. Use print(...)")
+		} else if try := pythonSyntax(m[1], m[2]); try != "" {
+			d.Advise("%s", try)
 		}
 		return d
 	}
@@ -178,16 +180,9 @@ func pythonRules(t *Target, r *Result) *checks.Diagnosis {
 		}
 	}
 	d := &checks.Diagnosis{Cause: kind + ": " + msg}
-	explain := map[string]string{
-		"IndexError":         "it asked for a position past the end of a list",
-		"KeyError":           "it asked a dict for a key that isn't there",
-		"ZeroDivisionError":  "it divided by zero",
-		"RecursionError":     "a function keeps calling itself and never stops",
-		"UnicodeDecodeError": "the file isn't in the text encoding Python assumed",
-		"JSONDecodeError":    "the text isn't valid JSON",
-	}
-	if e := explain[kind]; e != "" {
-		d.Cause = e + " (" + kind + ": " + msg + ")"
+	why, try := pythonPlain(kind, msg)
+	if why != "" {
+		d.Cause, d.Plain = why+" ("+kind+": "+msg+")", true
 	}
 	if r.Py != nil {
 		d.File, d.Line = r.Py.File, r.Py.Line
@@ -195,16 +190,14 @@ func pythonRules(t *Target, r *Result) *checks.Diagnosis {
 			d.CheckValue(l[0], l[1], l[2])
 		}
 	}
-	switch {
-	case strings.Contains(msg, "'NoneType'"):
-		d.Cause = "something is None where a real value was expected (" + msg + ")"
-		d.Advise("find where that value comes from. A function with no return gives None")
-	case kind == "UnicodeDecodeError":
-		d.Advise(`open it with open(path, encoding="utf-8")`)
-	case kind == "UnboundLocalError":
-		d.Advise("the name is assigned somewhere in this function, so Python treats it as local. Pass it in, or use global")
-	case kind == "KeyError":
-		d.Advise("compare the key with the dict's contents, or use .get()")
+	if kind == "AttributeError" || kind == "ImportError" {
+		if m := pyFromModule.FindStringSubmatch(msg); m != nil && checks.Exists(m[1]+m[2]+".py") {
+			d.Check("you have your own %s.py here. If you meant the library, your file is hiding it", m[1]+m[2])
+			d.Advise("rename %s.py to something else", m[1]+m[2])
+		}
+	}
+	if try != "" {
+		d.Advise("%s", try)
 	}
 	return d
 }

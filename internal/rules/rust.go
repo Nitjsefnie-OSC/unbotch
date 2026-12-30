@@ -7,12 +7,15 @@ import (
 	"github.com/pritam-ago/unbotch/internal/checks"
 )
 
+// rustSign is what cargo or rustc print around an error. Other tools begin a line with "error:" too.
+var rustSign = checks.Rx(`(?m)^\s*--> |error\[E\d+\]|\b[Cc]argo\b|\brustc\b|\bcrates?\b`)
+
 func rustRules(t *Target, r *Result) *checks.Diagnosis {
 	if m := checks.Find(`panicked at ([^\s:]+):(\d+):\d+:\n(.+)`, r.Out); m != nil {
 		return &checks.Diagnosis{Cause: "panic: " + m[3], File: m[1], Line: checks.Atoi(m[2])}
 	}
 	if m := checks.Find(`(?m)^error(?:\[(E\d+)\])?: (.+)$`, r.Out); m != nil {
-		if bunError.MatchString(r.Out) || notRust.MatchString(m[2]) {
+		if bunError.MatchString(r.Out) || notRust.MatchString(m[2]) || t.Lang != "rust" && !rustSign.MatchString(r.Out) {
 			return nil // Bun prints a program's own error that way too
 		}
 		d := &checks.Diagnosis{Cause: "it doesn't compile: " + m[2]}
