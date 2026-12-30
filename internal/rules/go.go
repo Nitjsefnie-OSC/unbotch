@@ -32,7 +32,7 @@ func goRules(t *Target, r *Result) *checks.Diagnosis {
 	if m := checks.Find(`package (\S+) is not in std`, r.Out); m != nil {
 		return &checks.Diagnosis{Cause: "there's no package called " + m[1], Advice: []string{"your own packages need the module name in front, as written in go.mod"}}
 	}
-	if m := regexp.MustCompile(`(?m)^(?:vet: )?((?:[A-Za-z]:)?[^\s:]+\.go):(\d+):\d+: (.+)$`).FindAllStringSubmatch(r.Out, -1); m != nil && !strings.Contains(r.Out, "goroutine ") {
+	if m := checks.Pat(`(?m)^(?:vet: )?((?:[A-Za-z]:)?[^\s:]+\.go):(\d+):\d+: (.+)$`).FindAllStringSubmatch(r.Out, -1); m != nil && !strings.Contains(r.Out, "goroutine ") {
 		d := &checks.Diagnosis{Cause: "it doesn't compile: " + m[0][3]}
 		if len(m) > 1 {
 			d.Cause += fmt.Sprintf(" (first of %d errors)", len(m))
@@ -84,7 +84,7 @@ func goRules(t *Target, r *Result) *checks.Diagnosis {
 				d.Advise("to see the line, run: go run -race %s", strings.Join(t.Cmd[2:], " "))
 			} else if i >= 0 {
 				seen := map[string]bool{}
-				for _, f := range regexp.MustCompile(`(?m)^\s+(\S+\.go):(\d+)`).FindAllStringSubmatch(out[i:], -1) {
+				for _, f := range checks.Pat(`(?m)^\s+(\S+\.go):(\d+)`).FindAllStringSubmatch(out[i:], -1) {
 					k := filepath.Base(f[1]) + ":" + f[2]
 					if checks.UserFile(f[1]) && !seen[k] && len(seen) < 3 {
 						seen[k] = true
@@ -142,7 +142,7 @@ var raceLimit = func() time.Duration {
 func goMore(t *Target, r *Result) *checks.Diagnosis {
 	if strings.Contains(r.Out, "inconsistent vendoring") {
 		d := &checks.Diagnosis{Cause: "the vendor folder doesn't match go.mod, so Go won't build from it"}
-		if ms := regexp.MustCompile(`(?m)^\s+(\S+@\S+): (is .+)$`).FindAllStringSubmatch(r.Out, -1); ms != nil {
+		if ms := checks.Pat(`(?m)^\s+(\S+@\S+): (is .+)$`).FindAllStringSubmatch(r.Out, -1); ms != nil {
 			d.Check("%s %s", ms[0][1], ms[0][2])
 			if len(ms) > 1 {
 				d.Check("and %d more modules like it", len(ms)-1)

@@ -82,7 +82,7 @@ func ToolInstall(tool, goos string) string {
 // pythonSetup explains what stops a Python project before its own code runs: a server told the
 // wrong module, a package with no release for this Python, and one that needs a system library.
 func pythonSetup(t *Target, r *Result) *checks.Diagnosis {
-	if regexp.MustCompile(`pg_config executable not found|libpq-fe\.h['"]?: No such file`).MatchString(r.Out) {
+	if checks.Pat(`pg_config executable not found|libpq-fe\.h['"]?: No such file`).MatchString(r.Out) {
 		d := &checks.Diagnosis{Cause: "psycopg2 was built from source, and PostgreSQL's development files aren't here"}
 		if !checks.Has("pg_config") {
 			d.Check("pg_config isn't on your PATH")
