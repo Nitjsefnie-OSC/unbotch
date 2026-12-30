@@ -44,6 +44,10 @@ var cLibs = []cLib{
 	{"glfw glfw3", "GLFW/", "libglfw3-dev", "glfw", "glfw3"},
 	{"glew", "GL/glew.h", "libglew-dev", "glew", "glew"},
 	{"glm", "glm/", "libglm-dev", "glm", "glm"},
+	{"heif libheif", "libheif/", "libheif-dev", "libheif", "libheif"},
+	{"jemalloc", "jemalloc/", "libjemalloc-dev", "jemalloc", "jemalloc"},
+	{"asio", "asio.hpp asio/", "libasio-dev", "asio", "asio"},
+	{"gdal", "gdal.h gdal/", "libgdal-dev", "gdal", "gdal"},
 	{"opengl gl", "GL/", "libgl-dev", "", "opengl"},
 	{"glut freeglut", "GL/glut.h GL/freeglut", "freeglut3-dev", "freeglut", "freeglut"},
 	{"vulkan", "vulkan/", "libvulkan-dev", "vulkan-loader", "vulkan"},
@@ -88,7 +92,7 @@ var cLibs = []cLib{
 	{"tbb", "tbb/", "libtbb-dev", "tbb", "tbb"},
 	{"libsystemd systemd", "systemd/", "libsystemd-dev", "", ""},
 	{"dbus-1 dbus", "dbus/", "libdbus-1-dev", "dbus", ""},
-	{"wayland-client wayland", "wayland-client", "libwayland-dev", "", ""},
+	{"wayland-client wayland wayland-scanner wayland-server wayland-cursor wayland-egl", "wayland-client", "libwayland-dev", "", ""},
 	{"pkgconfig pkg-config", "", "pkg-config", "pkgconf", "pkgconf"},
 }
 
@@ -149,7 +153,7 @@ func noLib(name string) *checks.Diagnosis {
 // cBuild explains what stops a C or C++ build before the compiler: CMake, Meson, pkg-config,
 // make, and a library that isn't here.
 func cBuild(t *Target, r *Result) *checks.Diagnosis {
-	for _, re := range []string{`Could not find a package configuration file provided by "([^"]+)"`, `Could NOT find (\w+)[^()]*\((?:missing|Required|found)`, `Package '([^']+)', required by '[^']+', not found`, `Package (\S+) was not found in the pkg-config search path`,
+	for _, re := range []string{`Could not find a package configuration file provided by "([^"]+)"`, `Could NOT find (\w+)[^()]*\((?:missing|Required|found)`, `Package '([^']+)', required by '[^']+', not found`, `configure: error: Package '([^']+)' not found`, `Package (\S+) was not found in the pkg-config search path`,
 		`(?s)The following required packages were not found:\s+- (\S+)`, `ERROR: Dependency "([^"]+)" not found`, `ld: (?:cannot find -l|library not found for -l|library ')([\w.+-]+)`} {
 		if m := checks.Find(re, r.Out); m != nil {
 			d := noLib(m[1])
@@ -168,6 +172,11 @@ func cBuild(t *Target, r *Result) *checks.Diagnosis {
 		d := &checks.Diagnosis{Cause: "the project, or a library in it, was written for a CMake older than 3.5, which CMake 4 no longer supports"}
 		d.Fixes = []checks.Fix{{Desc: "run it with CMAKE_POLICY_VERSION_MINIMUM=3.5", Safe: true, Keep: "raise the version in its cmake_minimum_required, or add -DCMAKE_POLICY_VERSION_MINIMUM=3.5",
 			Apply: func() error { t.setEnv("CMAKE_POLICY_VERSION_MINIMUM", "3.5"); return nil }}}
+		return d
+	}
+	if m := checks.Find(`(\w+) language not supported by "([^"]+)" generator`, r.Out); m != nil {
+		d := &checks.Diagnosis{Cause: "CMake can't build " + m[1] + " code through " + m[2]}
+		d.Advise("use Ninja: install it, delete the build folder, then cmake -B build -G Ninja")
 		return d
 	}
 	if m := checks.Find(`CMake ([\d.]+) or higher is required\.\s+You are running version ([\d.]+)`, r.Out); m != nil {
