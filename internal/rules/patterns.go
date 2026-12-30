@@ -99,12 +99,15 @@ func patternRules(t *Target, r *Result) *checks.Diagnosis {
 
 // unreachableDB says which database the app expects that isn't answering.
 func unreachableDB(d *checks.Diagnosis, out string) {
+	var addr []string
 	if m := checks.Find("P1001: Can't reach database server at `([^`:]+):(\\d+)`", out); m != nil {
+		addr = m
 		if !checks.Listening(net.JoinHostPort(m[1], m[2])) {
 			d.Check("nothing answers on %s:%s", m[1], m[2])
 		}
 	}
 	if m := checks.Find(`failed to connect to server \[([^\]\s]+):(\d+)\]`, out); m != nil {
+		addr = m
 		if !checks.Listening(net.JoinHostPort(m[1], m[2])) {
 			d.Check("nothing answers on %s:%s, the address in the app's settings", m[1], m[2])
 		}
@@ -122,8 +125,12 @@ func unreachableDB(d *checks.Diagnosis, out string) {
 		} else {
 			d.Check("%s isn't answering on port %d, where the app expects it (%s)", plan.ServiceLabel(n.Service), n.Port, n.From)
 		}
+		startIt(d, "localhost", strconv.Itoa(n.Port))
 		d.Advise("%s. Or run unbotch up, which offers to start it", services.HowToStart(".", n))
 		return
+	}
+	if addr != nil {
+		startIt(d, addr[1], addr[2])
 	}
 	d.Advise("check that the database is running, and the address in your settings")
 }

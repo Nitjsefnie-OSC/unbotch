@@ -23,6 +23,7 @@ type Need struct {
 	From    string // "server/.env:2 MONGODB_URI", "worker/w.js:1", "package", "docker-compose.yml"
 	ByPort  bool   // only the port says which service: "usually"
 	Usual   bool   // nothing names the port: it's the service's usual one, a guess
+	Login   string // where the settings name its login or database, when no address does: "api/.env:3"
 }
 
 // Expects says which port the app wants the service on, and how that's known: from a setting,
@@ -174,6 +175,9 @@ func serviceAtPort(port int) string {
 	}
 	return ""
 }
+
+// ServiceAtPort is serviceAtPort for the rules.
+func ServiceAtPort(port int) string { return serviceAtPort(port) }
 
 // ServiceLabel is a service's name for people.
 func ServiceLabel(s string) string {
@@ -372,6 +376,11 @@ func FindNeeds(root, dir string, names []string, partPorts []int) []Need {
 		add(n)
 	}
 
+	settingsNeeds(root, dir, func(file string, line int, n Need) {
+		n.From = fmt.Sprintf("%s:%d", rel(file), line)
+		add(n)
+	})
+
 	// 2. Default addresses in the source, for what .env didn't say.
 	sourceAddresses(filepath.Join(root, dir), func(file string, line int, n Need) {
 		n.From = fmt.Sprintf("%s:%d", rel(file), line)
@@ -385,7 +394,11 @@ func FindNeeds(root, dir string, names []string, partPorts []int) []Need {
 			placed = placed || r.Service == s
 		}
 		if p, err := strconv.Atoi(ServicePort[s]); err == nil && !placed {
-			add(Need{Service: s, Port: p, From: "package", Usual: true})
+			n := Need{Service: s, Port: p, From: "package", Usual: true}
+			if s == "postgres" || s == "mysql" {
+				n.Login = loginAt(root, dir)
+			}
+			add(n)
 		}
 	}
 

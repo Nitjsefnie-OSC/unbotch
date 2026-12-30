@@ -13,6 +13,7 @@ import (
 
 	"github.com/pritam-ago/unbotch/internal/checks"
 	"github.com/pritam-ago/unbotch/internal/plan"
+	"github.com/pritam-ago/unbotch/internal/services"
 )
 
 // Each rule was written from real error text, which its test repeats: more_rules_test.go has most.
@@ -568,6 +569,7 @@ func refused(t *Target, r *Result) *checks.Diagnosis {
 		return d
 	}
 	d.Check("I tried connecting too: refused, so no server is running there")
+	startIt(d, m[1], m[2])
 	for _, f := range []string{"docker-compose.yml", "docker-compose.yaml", "compose.yml", "compose.yaml"} {
 		if checks.Exists(f) {
 			d.Advise("%s is in this folder. If it runs this service: docker compose up -d --no-recreate (it starts containers that exist as they are)", f)
@@ -580,6 +582,19 @@ func refused(t *Target, r *Result) *checks.Diagnosis {
 		d.Advise("start that server first, or fix the address")
 	}
 	return d
+}
+
+// startIt offers to start the service that usually has port, when unbotch knows how.
+func startIt(d *checks.Diagnosis, host, port string) {
+	if h := strings.Trim(host, "[]"); h != "localhost" && h != "::1" && !strings.HasPrefix(h, "127.") && h != "0.0.0.0" {
+		return // another machine's
+	}
+	n := checks.Atoi(port)
+	if svc := plan.ServiceAtPort(n); svc != "" && !checks.Listening("127.0.0.1:"+port) {
+		if f, ok := services.StartFix(svc, n); ok {
+			d.Fixes = append(d.Fixes, f)
+		}
+	}
 }
 
 func missingFile(t *Target, r *Result) *checks.Diagnosis {

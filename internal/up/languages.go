@@ -239,6 +239,9 @@ func movePort(p *plan.UpPart, port int) (how string, apply func()) {
 		return fmt.Sprintf("with %s=%s, which it reads", k, n), func() { p.Env = setVar(p.Env, k, n) }
 	}
 	has := func(re string) bool { return regexp.MustCompile(re).MatchString(p.Run) }
+	if how, apply := moveScript(p, n, env); how != "" {
+		return how, apply
+	}
 	switch {
 	case has(`--port|\s-p\s`):
 		return "", nil
@@ -268,6 +271,40 @@ func movePort(p *plan.UpPart, port int) (how string, apply func()) {
 		return "with port=" + n, func() { p.Run = regexp.MustCompile(`\bport=\d+\)`).ReplaceAllString(p.Run, "port="+n+")") }
 	case has(`\bmanage\.py runserver\s*$`):
 		return "with runserver " + n, func() { p.Run = strings.TrimSpace(p.Run) + " " + n }
+	}
+	return "", nil
+}
+
+var (
+	scriptRun = regexp.MustCompile(`^(npm|pnpm|yarn|bun)(?: run)? ([\w:.-]+)$`)
+	// readsPORT are the dev servers that take a port from PORT, flagPort those that take --port.
+	readsPORT = regexp.MustCompile(`^(?:react-scripts start|next dev|next start|next|nuxi? dev|nuxt dev|nuxt|craco start|remix dev)(?:\s|$)`)
+	flagPort  = regexp.MustCompile(`^(?:vite(?: dev| serve)?|astro dev|vitepress dev|ng serve|vue-cli-service serve|docusaurus start|webpack serve|webpack-dev-server|rsbuild dev|parcel|storybook dev)(?:\s|$)`)
+)
+
+// moveScript moves a part whose package.json script is one dev server and nothing more.
+func moveScript(p *plan.UpPart, n string, env func(string) (string, func())) (how string, apply func()) {
+	m := scriptRun.FindStringSubmatch(p.Run)
+	if m == nil {
+		return "", nil
+	}
+	pkg := plan.ReadJSONPkg(filepath.Join(p.Dir, "package.json"))
+	if pkg == nil {
+		return "", nil
+	}
+	script := strings.TrimSpace(regexp.MustCompile(`^(?:cross-env\s+)?(?:\w+=\S*\s+)*`).ReplaceAllString(strings.TrimSpace(pkg.Scripts[m[2]]), ""))
+	if strings.ContainsAny(script, "&|;") || strings.Contains(script, "--port") || strings.Contains(script+" ", " -p ") || strings.Contains(pkg.Scripts[m[2]], "PORT=") {
+		return "", nil
+	}
+	switch {
+	case readsPORT.MatchString(script):
+		return env("PORT")
+	case flagPort.MatchString(script):
+		flag := " --port " + n
+		if m[1] == "npm" {
+			flag = " --" + flag
+		}
+		return "with" + flag, func() { p.Run += flag }
 	}
 	return "", nil
 }

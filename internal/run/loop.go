@@ -7,11 +7,13 @@ import (
 
 	"github.com/pritam-ago/unbotch/internal/checks"
 	"github.com/pritam-ago/unbotch/internal/rules"
+	"github.com/pritam-ago/unbotch/internal/services"
 	"github.com/pritam-ago/unbotch/internal/term"
 )
 
 // Loop is run -> diagnose -> fix -> run again, until it works or we are stuck.
 func Loop(t *rules.Target, o checks.Options) int {
+	defer services.StopOffered() // a database one of the fixes started
 	tried := map[string]bool{}
 	var applied []checks.Fix
 	last := ""
@@ -27,6 +29,9 @@ func Loop(t *rules.Target, o checks.Options) int {
 			d = r.Live // found while it ran, and already shown. It has stopped now: offer the fix
 		} else if busy := endedWithoutPort(t, r); busy != nil {
 			d = busy
+			d.Print(0)
+		} else if help := onlyHelp(t, r); help != nil {
+			d = help
 			d.Print(0)
 		} else if r.Ok() || r.Interrupted {
 			if r.Ok() || len(t.SeenPorts) > 0 { // it ran fine: remember the project as it is now
@@ -80,6 +85,15 @@ func Loop(t *rules.Target, o checks.Options) int {
 // does when devtools restarts the app in a thread of its own.
 func quietCrash(t *rules.Target, r *rules.Result) bool {
 	return len(t.SeenPorts) == 0 && !r.Interrupted && strings.Contains(r.Out, ": Application run failed\n")
+}
+
+// onlyHelp explains a program unbotch chose to run that printed its help and ended well: it's
+// a command line tool, and it needs a command. Someone who ran it themselves wanted the help.
+func onlyHelp(t *rules.Target, r *rules.Result) *checks.Diagnosis {
+	if !r.Ok() || r.Interrupted || len(t.SeenPorts) > 0 || !t.Auto && !term.AskParent {
+		return nil
+	}
+	return rules.PrintedHelp(t, r)
 }
 
 // endedWithoutPort explains a server that ended with exit 0 and never listened, because the

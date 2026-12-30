@@ -30,7 +30,7 @@ func childUnbotch(p *plan.UpPart, o checks.Options) *exec.Cmd {
 	}
 	c := exec.Command(self, args...)
 	c.Dir = p.Dir
-	c.Env = append(append(os.Environ(), p.Env...), "UNBOTCH_PART="+p.Name) // RUN.md's env lines win
+	c.Env = append(append(os.Environ(), p.Env...), "UNBOTCH_PART="+p.Name, "UNBOTCH_ROOT="+p.Root) // RUN.md's env lines win
 	return c
 }
 

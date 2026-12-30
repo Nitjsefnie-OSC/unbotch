@@ -119,23 +119,71 @@ func wantsCommand(t *Target, r *Result) *checks.Diagnosis {
 	if d := usageLines(r); d != nil {
 		return d
 	}
-	m := checks.Find(`(?im)^usage:\s+(\S+)[^\n]*(?:<COMMAND>|\[command\]|<command>)[^\n]*$`, r.Out)
-	list := checks.Find(`(?im)^(?:available )?commands:\n((?:[ \t]+\S[^\n]*\n)+)`, r.Out)
+	return PrintedHelp(t, r)
+}
+
+var (
+	helpUsage = checks.Rx(`(?im)^usage:\s+(\S+)[^\n]*?(?:<COMMAND>|<command>|\[command\]|\{command\}|\bcommand\b|\bCOMMAND\b)[^\n]*$`)
+	helpList  = checks.Rx(`(?im)^(?:available )?(?:sub)?commands:[ \t]*\n((?:[ \t]+\S[^\n]*(?:\n|$)|[ \t]*\n)+)`)
+	helpName  = rx(`^[ \t]{1,4}([a-z][\w:-]*)`)
+)
+
+// serverCommands are the names a program gives the command that starts it, likeliest first.
+var serverCommands = []string{"serve", "server", "start", "run", "web", "dev", "up", "listen", "daemon", "api", "http"}
+
+// PrintedHelp explains a program that printed its help because it was given no command, and offers
+// the one that starts it, when its help lists one.
+func PrintedHelp(t *Target, r *Result) *checks.Diagnosis {
+	m, list := helpUsage.FindStringSubmatch(r.Out), helpList.FindStringSubmatch(r.Out)
 	if m == nil || list == nil {
 		return nil
 	}
 	var names []string
-	for _, c := range rx(`(?m)^[ \t]{1,4}([a-z][\w-]*)`).FindAllStringSubmatch(list[1], -1) {
-		if c[1] != "help" && len(names) < 6 {
+	for _, l := range strings.Split(list[1], "\n") {
+		if c := helpName.FindStringSubmatch(l); c != nil && c[1] != "help" && c[1] != "completion" {
 			names = append(names, c[1])
 		}
 	}
 	if len(names) == 0 {
 		return nil
 	}
-	d := &checks.Diagnosis{Cause: filepath.Base(m[1]) + " is a command line tool, and it wants a command: " + strings.Join(names, ", ")}
+	tool, more := filepath.Base(m[1]), ""
+	starts := ""
+	for _, s := range serverCommands {
+		if checks.Contains(names, s) {
+			starts = s
+			break
+		}
+	}
+	if len(names) > 6 {
+		names, more = names[:6], " and more"
+	}
+	d := &checks.Diagnosis{Cause: tool + " is a command line tool, and it wants a command: " + strings.Join(names, ", ") + more}
+	if starts != "" {
+		cmd := withArg(t.Cmd, starts)
+		d.Check("its help lists %s, which usually starts it", starts)
+		d.Fixes = []checks.Fix{{Desc: "run it with " + starts + " (" + strings.Join(cmd, " ") + ")", Does: checks.RunsProject,
+			Keep:  "run " + strings.Join(cmd, " ") + " from now on",
+			Apply: func() error { t.Cmd = cmd; return nil }}}
+	}
 	d.Advise("add one after the command you ran. With cargo or npm it goes after --")
 	return d
+}
+
+// withArg is cmd with an argument for the program itself, not for the tool that runs it.
+func withArg(cmd []string, arg string) []string {
+	out := append([]string(nil), cmd...)
+	if n := len(out); n == 3 && (out[1] == "-c" || out[1] == "/c") {
+		out[2] += " " + arg
+		return out
+	}
+	if len(out) > 0 && !checks.Contains(out, "--") {
+		switch checks.ToolName(out[0]) {
+		case "npm", "cargo", "dotnet":
+			out = append(out, "--")
+		}
+	}
+	return append(out, arg)
 }
 
 // usageLines: the help lists its commands as whole lines, "tool build [--root <dir>]".

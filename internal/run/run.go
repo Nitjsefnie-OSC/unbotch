@@ -86,7 +86,7 @@ func run(t *rules.Target) *rules.Result {
 	}
 	// These tools print errors on stdout, so we need a copy of it. Everything else
 	// keeps the real terminal for stdout: prompts and progress bars work normally.
-	tee := t.AllOut || errorsOnStdout(t.Cmd)
+	tee := t.AllOut || term.AskParent || errorsOnStdout(t.Cmd) // under unbotch up, stdout is no terminal anyway
 	return execProgram(t, t.Cmd, tee)
 }
 

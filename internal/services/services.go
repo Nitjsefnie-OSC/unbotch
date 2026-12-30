@@ -368,6 +368,18 @@ func containerLogin(root string, n plan.Need) (env []string, cmd []string) {
 		pass, _ = u.User.Password()
 		db = strings.TrimPrefix(u.Path, "/")
 	}
+	switch n.Service {
+	case "postgres", "mysql", "mongodb", "rabbitmq", "redis":
+		if u == nil && db == "" && user == "" {
+			user, pass, db = appLogin(root, n)
+		}
+	}
+	if n.Service == "redis" || n.Service == "rabbitmq" { // a Redis database is a number, not a name
+		db = ""
+		if u != nil {
+			db = strings.TrimPrefix(u.Path, "/")
+		}
+	}
 	add := func(k, v string) {
 		if v != "" {
 			env = append(env, k+"="+v)

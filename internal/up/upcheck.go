@@ -149,7 +149,16 @@ func checkPart(p *plan.UpPart, all []*plan.UpPart, taken map[int]string) string 
 			continue
 		}
 		if other := taken[port]; other != "" {
-			return fmt.Sprintf("%s wants port %d too. Give one of them another port in RUN.md", other, port)
+			why := fmt.Sprintf("%s wants port %d too. Give one of them another port in RUN.md", other, port)
+			move, ok := moveOffer(p, all, port, taken)
+			if i > 0 || !ok {
+				return why
+			}
+			plan.UpSay(p, "check", term.Yellow(fmt.Sprintf("%s wants port %d too", other, port)))
+			if !askOffers(p, []portOffer{move}) {
+				return why
+			}
+			port = p.Port
 		}
 		if checks.BindErr(port) != nil {
 			d := checks.ExplainPort(port, nil)
@@ -283,56 +292,56 @@ func emptyInBoth(env, example string) []string {
 // the owner comes first, and the move is asked second, with that warning. It always asks, even
 // with -y. It returns true once the part can start.
 func fixBusyPort(p *plan.UpPart, all []*plan.UpPart, port int, main bool, d *checks.Diagnosis, taken map[int]string) bool {
-	type offer struct {
-		checks.Fix
-		warnings []string // shown just before it's asked
-	}
-	var offers []offer
+	var offers []portOffer
 	for _, f := range d.Fixes {
-		offers = append(offers, offer{Fix: f})
+		offers = append(offers, portOffer{Fix: f})
 	}
-	if main && !strings.Contains(p.Run, "PORT=") {
-		if f, n := rules.PortFromEnv(p.Dir); f != "" {
-			if free := freeFor(port, all, taken); free > 0 {
-				var warnings []string
-				for _, m := range pointsAt(p, all, port) {
-					warnings = append(warnings, fmt.Sprintf("%s points at port %d: it would still use the old port", m, port))
-				}
-				move := offer{Fix: checks.Fix{Desc: fmt.Sprintf("run on port %d instead (your code reads PORT: %s:%d)", free, f, n),
-					Apply: func() error {
-						p.Port, p.Env = free, setVar(p.Env, "PORT", strconv.Itoa(free))
-						p.Warnings += len(warnings) // they still point at the old port
-						return nil
-					}}, warnings: warnings}
-				if len(warnings) == 0 {
-					offers = append([]offer{move}, offers...)
-				} else {
-					offers = append(offers, move)
-				}
-			}
+	if main {
+		if move, ok := moveOffer(p, all, port, taken); ok && len(move.warnings) == 0 {
+			offers = append([]portOffer{move}, offers...)
+		} else if ok {
+			offers = append(offers, move)
 		}
 	}
-	if len(offers) == len(d.Fixes) && main { // the code doesn't read PORT, but its framework may take one
-		if free := freeFor(port, all, taken); free > 0 {
-			if how, apply := movePort(p, free); how != "" {
-				var warnings []string
-				for _, m := range pointsAt(p, all, port) {
-					warnings = append(warnings, fmt.Sprintf("%s points at port %d: it would still use the old port", m, port))
-				}
-				move := offer{Fix: checks.Fix{Desc: fmt.Sprintf("run on port %d instead, %s", free, how), Apply: func() error {
-					apply()
-					p.Port = free
-					p.Warnings += len(warnings)
-					return nil
-				}}, warnings: warnings}
-				if len(warnings) == 0 {
-					offers = append([]offer{move}, offers...)
-				} else {
-					offers = append(offers, move)
-				}
-			}
-		}
+	return askOffers(p, offers)
+}
+
+// portOffer is one way out of a port that's taken.
+type portOffer struct {
+	checks.Fix
+	warnings []string // shown just before it's asked
+}
+
+// moveOffer is running p on another port than port: its code reads PORT, or its framework takes
+// one. ok is false when it can't be moved from here.
+func moveOffer(p *plan.UpPart, all []*plan.UpPart, port int, taken map[int]string) (o portOffer, ok bool) {
+	free := freeFor(port, all, taken)
+	if free == 0 {
+		return o, false
 	}
+	how, apply := "", func() {}
+	if f, n := rules.PortFromEnv(p.Dir); f != "" && !strings.Contains(p.Run, "PORT=") {
+		how = fmt.Sprintf(" (your code reads PORT: %s:%d)", f, n)
+		apply = func() { p.Env = setVar(p.Env, "PORT", strconv.Itoa(free)) }
+	} else if h, a := movePort(p, free); h != "" {
+		how, apply = ", "+h, a
+	} else {
+		return o, false
+	}
+	for _, m := range pointsAt(p, all, port) {
+		o.warnings = append(o.warnings, fmt.Sprintf("%s points at port %d: it would still use the old port", m, port))
+	}
+	o.Fix = checks.Fix{Desc: fmt.Sprintf("run on port %d instead%s", free, how), Apply: func() error {
+		apply()
+		p.Port = free
+		p.Warnings += len(o.warnings) // they still point at the old port
+		return nil
+	}}
+	return o, true
+}
+
+// askOffers asks about each in turn, until one is taken. It returns true once the part can start.
+func askOffers(p *plan.UpPart, offers []portOffer) bool {
 	for _, o := range offers {
 		for _, w := range o.warnings {
 			plan.UpSay(p, "check", term.Yellow(w))

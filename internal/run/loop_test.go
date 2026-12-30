@@ -10,6 +10,7 @@ import (
 
 	"github.com/pritam-ago/unbotch/internal/checks"
 	"github.com/pritam-ago/unbotch/internal/rules"
+	"github.com/pritam-ago/unbotch/internal/term"
 	"github.com/pritam-ago/unbotch/internal/testkit"
 	"github.com/pritam-ago/unbotch/internal/testkit/upkit"
 )
@@ -124,5 +125,26 @@ func TestAskInstall(t *testing.T) {
 				t.Errorf("installed: %v, want %v", err == nil, c.installed)
 			}
 		})
+	}
+}
+
+// A program unbotch up starts that only prints its help is given the command its help lists.
+func TestHelpNeedsCommand(t *testing.T) {
+	help := &rules.Result{Out: "Kite\n\nUSAGE:\n   kite command [command options]\n\nCOMMANDS:\n   migrate  Change the database.\n   start    Start the server.\n   help, h  Shows a list of commands\n"}
+	for _, c := range []struct {
+		up   bool
+		runs int
+		cmd  string
+	}{{true, 2, "go run . start"}, {false, 1, "go run ."}} {
+		old := term.AskParent
+		term.AskParent = c.up
+		s := upkit.WithInput(t, "y\n")
+		run, n := results(help)
+		tg := &rules.Target{Lang: "go", Cmd: []string{"go", "run", "."}, Runner: run}
+		code := Loop(tg, checks.Options{})
+		term.AskParent = old
+		if code != 0 || *n != c.runs || strings.Join(tg.Cmd, " ") != c.cmd {
+			t.Errorf("up %v: exit %d, %d runs, now %v, asked %q", c.up, code, *n, tg.Cmd, s.Asked)
+		}
 	}
 }
