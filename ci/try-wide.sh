@@ -32,25 +32,25 @@ apt() { sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get i
 # tools installs the languages the project uses and the runner lacks. GET_TOOLS=no leaves them out,
 # to see what unbotch says about a missing one.
 tools() {
-	in() { [ -n "$(find . -maxdepth 3 -name "$1" -not -path '*/node_modules/*' -print -quit)" ]; }
-	in mix.exs && ! have mix && apt elixir erlang-dev erlang-xmerl erlang-os-mon erlang-syntax-tools erlang-tools
-	if in pubspec.yaml; then
+	uses() { [ -n "$(find . -maxdepth 3 -name "$1" -not -path '*/node_modules/*' -print -quit)" ]; }
+	uses mix.exs && ! have mix && apt elixir erlang-dev erlang-xmerl erlang-os-mon erlang-syntax-tools erlang-tools
+	if uses pubspec.yaml; then
 		git clone -q --depth 1 -b stable https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter" && export PATH=$PATH:$RUNNER_TEMP/flutter/bin && flutter --version
 	fi
-	if in build.sbt && ! have sbt; then
+	if uses build.sbt && ! have sbt; then
 		curl -fsSL https://github.com/sbt/sbt/releases/download/v1.11.7/sbt-1.11.7.tgz | sudo tar xz -C /opt && export PATH=$PATH:/opt/sbt/bin
 	fi
-	in project.clj && ! have lein && apt leiningen
-	if in build.zig && ! have zig; then
+	uses project.clj && ! have lein && apt leiningen
+	if uses build.zig && ! have zig; then
 		python3 -m pip install -q --break-system-packages ziglang
 		printf '#!/bin/sh\nexec python3 -m ziglang "$@"\n' | sudo tee /usr/local/bin/zig && sudo chmod +x /usr/local/bin/zig
 	fi
-	{ in cpanfile || in Makefile.PL || in "*.psgi"; } && ! have cpanm && apt cpanminus
-	{ in "*.lua" || in "*.rockspec"; } && ! have lua && apt lua5.4 luarocks
-	{ in DESCRIPTION || in app.R || in server.R; } && ! have Rscript && apt r-base-core
-	in Gemfile && ! have bundle && apt ruby-full ruby-bundler
-	in meson.build && ! have meson && apt meson
-	in deno.json && ! have deno && curl -fsSL https://github.com/denoland/deno/releases/latest/download/deno-x86_64-unknown-linux-gnu.zip -o "$RUNNER_TEMP/deno.zip" && sudo unzip -q "$RUNNER_TEMP/deno.zip" -d /usr/local/bin
+	{ uses cpanfile || uses Makefile.PL || uses "*.psgi"; } && ! have cpanm && apt cpanminus
+	{ uses "*.lua" || uses "*.rockspec"; } && ! have lua && apt lua5.4 luarocks
+	{ uses DESCRIPTION || uses app.R || uses server.R; } && ! have Rscript && apt r-base-core
+	uses Gemfile && ! have bundle && apt ruby-full ruby-bundler
+	uses meson.build && ! have meson && apt meson
+	uses deno.json && ! have deno && curl -fsSL https://github.com/denoland/deno/releases/latest/download/deno-x86_64-unknown-linux-gnu.zip -o "$RUNNER_TEMP/deno.zip" && sudo unzip -q "$RUNNER_TEMP/deno.zip" -d /usr/local/bin
 }
 [ "${GET_TOOLS:-yes}" = yes ] && tools > /dev/null 2>&1
 end=$(( $(date +%s) + ${MINUTES:-9} * 60 ))
@@ -80,7 +80,7 @@ if grep -qE '^  run ' "$logs/plan.txt"; then
 	fi
 	pkill -INT -f "$U up"; sleep 5; pkill -KILL -f "$U up"; wait $up 2>/dev/null
 	echo "@@ up $result (ports: ${ports:-none named})"
-	clean "$logs/up.log" | tail -n 150
+	clean "$logs/up.log" | tail -n 400
 fi
 
 # step runs one command through unbotch in a folder: step <kind> <folder> <command>
