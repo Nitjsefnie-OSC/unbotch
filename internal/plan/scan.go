@@ -139,7 +139,7 @@ func grepWhere(root, dir string, depth int, exts []string, re *regexp.Regexp, ok
 		}
 		rel, _ := filepath.Rel(base, p)
 		if e.IsDir() {
-			if p != base && (scanSkip[e.Name()] || strings.HasPrefix(e.Name(), ".") || strings.Count(filepath.ToSlash(rel), "/") >= depth) {
+			if p != base && (scanSkip[e.Name()] || testsDir.MatchString(e.Name()) || strings.HasPrefix(e.Name(), ".") || strings.Count(filepath.ToSlash(rel), "/") >= depth) {
 				return filepath.SkipDir
 			}
 			return nil
@@ -165,8 +165,11 @@ func grepWhere(root, dir string, depth int, exts []string, re *regexp.Regexp, ok
 
 var testFile = regexp.MustCompile(`_test\.go$|\.(?:test|spec)\.[jt]sx?$|^test_.*\.py$|_test\.py$|^(?:playwright|cypress|jest|vitest|karma)\.config\.`)
 
+// testsDir holds tests, whose ports and addresses aren't the program's.
+var testsDir = regexp.MustCompile(`^(?:[Tt]ests?|__tests__|spec)$`)
+
 // exampleDir is a folder of samples: they show how to use the project, they aren't its parts.
-var exampleDir = regexp.MustCompile(`(?i)^(?:[\w-]*[-_])?(?:examples?|samples|fixtures|testdata)$`)
+var exampleDir = regexp.MustCompile(`(?i)^(?:[\w-]*[-_])?(?:examples?|samples|fixtures|testdata|test_projects|eg|__brick__)$`)
 
 // leaveOutExamples drops the parts in example folders, when the project has others, and says so.
 func leaveOutExamples(pl *Plan) {
@@ -352,7 +355,7 @@ func loneScript(root, dir, ext string) (string, string) {
 	for _, e := range es {
 		n := e.Name()
 		if e.IsDir() || filepath.Ext(n) != ext || strings.HasPrefix(n, "test_") || strings.Contains(n, ".test.") ||
-			strings.Contains(n, ".config.") || n == "setup.py" || n == "conftest.py" || n == "manage.py" {
+			strings.Contains(n, ".config.") || n == "setup.py" || n == "conftest.py" || n == "manage.py" || n == "conf.py" {
 			continue
 		}
 		found = append(found, n)

@@ -93,6 +93,21 @@ var moreLangPlans = []struct {
 	{"plumber", map[string]string{"plumber.R": "#* @get /echo\nfunction() 1\n"}, []string{`run Rscript -e "plumber::pr_run(plumber::pr('plumber.R'), port=8000)"`, "port 8000"}, nil},
 	{"r package", map[string]string{"DESCRIPTION": "Package: dplyr\nVersion: 1\n", "R/a.R": ""}, []string{"only libraries"}, nil},
 
+	// What 50 public projects showed on 2026-12-30.
+	{"a phoenix library has a mod too", map[string]string{"mix.exs": "[app: :kaffy, package: package()]\nmod: {Kaffy.Application, []}\n{:phoenix, \"~> 1.6\"}\n"}, []string{"only libraries"}, nil},
+	{"an app that hex.pm has too", map[string]string{"mix.exs": "[app: :livebook, package: package(), escript: escript(), releases: releases()]\nmod: {Livebook.Application, []}\n{:phoenix, \"~> 1.6\"}\n{:postgrex, \"1\"}\n"}, []string{"run mix phx.server", "depends on postgrex"}, []string{"postgrex,"}},
+	{"phoenix, a port behind the project's own helper", map[string]string{"mix.exs": "{:phoenix, \"1\"}\nmod: {A, []}\n{:ecto_ch, \"~> 0.3\"}", "config/runtime.exs": "http_port = get_int_from_path_or_env(config_dir, \"HTTP_PORT\", \"8000\")\n"}, []string{"port 8000 from config/runtime.exs:1", "needs clickhouse"}, nil},
+	{"a port in a test isn't the app's", map[string]string{"Package.swift": "\"https://github.com/vapor/vapor.git\" .executableTarget(name: \"Run\")", "Tests/AppTests/a.swift": "port: 7234\n"}, []string{"port 8080"}, []string{"7234"}},
+	{"a tool that shares its library", map[string]string{"Package.swift": "products: [.executable(name: \"mint\", targets: [\"Mint\"]), .library(name: \"MintKit\")]\n.executableTarget(name: \"Mint\")"}, []string{"run swift run mint"}, nil},
+	{"dart_frog's own packages don't have routes", map[string]string{"pubspec.yaml": "name: dart_frog_auth\ndependencies:\n  dart_frog: ^1.0.0\n"}, []string{"only libraries"}, nil},
+	{"an R package's sample apps", map[string]string{"DESCRIPTION": "Package: shinyWidgets\n", "inst/examples1/app.R": "shiny::shinyApp()"}, []string{"only libraries"}, []string{"runApp"}},
+	{"a clojure main with no alias", map[string]string{"deps.edn": "{:deps {}}", "src/user_manager/main.clj": "(ns user-manager.main)\n(defn -main [& _])\n"}, []string{"run clojure -M -m user-manager.main"}, nil},
+	{"a port in application.conf", map[string]string{"build.sbt": "name := \"a\"\n", "src/main/scala/S.scala": "object S extends IOApp {\n", "src/main/resources/reference.conf": "server {\n  port=8081\n}\ndb { port = 5432 }\n"}, []string{"port 8081"}, nil},
+	{"mojolicious with no list of modules", map[string]string{"script/mirror": "#!/usr/bin/perl\nuse Mojolicious::Commands;\n", "lib/Mirror.pm": "", "script/mirror-daemon": "#!/bin/bash\n"}, []string{"run morbo script/mirror"}, nil},
+	{"a love library inside a game", map[string]string{"main.lua": "love.load()", "libraries/sti/main.lua": "love.draw()"}, []string{"run love ."}, []string{"libraries"}},
+	{"a sphinx conf.py isn't a program", map[string]string{"go.mod": "module a\n", "main.go": "package main\nfunc main() {}\n", "docs/conf.py": "extensions = []\n", "docs/requirements.txt": "sphinx\n"}, []string{"run go run ."}, []string{"conf.py"}},
+	{"a step for people coming from another program", map[string]string{"build.zig": "b.addExecutable(.{}); b.step(\"run\", \"\");", "README.md": "```\nnullclaw migrate openclaw --dry-run\n```\n"}, []string{"zig build run"}, []string{"openclaw"}},
+	{"test projects are samples", map[string]string{"build.zig": "b.addExecutable(.{}); b.step(\"run\", \"\");", "test_projects/a/project.clj": "(defproject a \"1\" :main a)"}, []string{"zig build run"}, []string{"lein run"}},
 	{"ktor", map[string]string{"build.gradle.kts": "plugins {\n  kotlin(\"jvm\")\n  alias(libs.plugins.ktor)\n}\napplication {\n  mainClass = \"io.ktor.server.netty.EngineMain\"\n}\n", "src/main/resources/application.yaml": "ktor:\n  deployment:\n    port: 8083\n"}, []string{"run gradle run", "port 8083"}, nil},
 	{"ktor in code", map[string]string{"build.gradle.kts": "plugins {\n  id(\"io.ktor.plugin\")\n}\napplication {\n  mainClass.set(\"MainKt\")\n}\n", "src/main/kotlin/Main.kt": "fun main() {\n  embeddedServer(Netty, port = 8084, host = \"0.0.0.0\") {}\n}\n"}, []string{"port 8084 from src/main/kotlin/Main.kt:2"}, nil},
 }

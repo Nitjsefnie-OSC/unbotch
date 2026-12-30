@@ -2,6 +2,7 @@ package plan
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -18,14 +19,14 @@ type depSvc struct{ dep, svc string }
 func (p *Part) needDeps(text, file string, ds []depSvc) {
 	for _, d := range ds {
 		if m := checks.Find(`(?m)`+d.dep, text); m != nil {
-			p.needPkg(d.svc, file+" depends on "+strings.Trim(m[0], "\"'{}:[]( \t\n"))
+			p.needPkg(d.svc, file+" depends on "+strings.Trim(m[0], "\"'{}:[](, \t\n"))
 		}
 	}
 }
 
 // portIn sets the part's port to the first one re finds in its source, or else to usual.
 func (p *Part) portIn(root string, exts []string, re string, usual int, whose string) {
-	if f, l, m := grepPort(root, p.Folder, 6, exts, regexp.MustCompile(re)); f != "" {
+	if f, l, m := grepPort(root, p.Folder, 10, exts, regexp.MustCompile(re)); f != "" {
 		p.Port, p.role = checks.Atoi(strings.Join(m[1:], "")), "backend"
 		p.guess("port", fmt.Sprintf("%s:%d", f, l))
 	} else if usual > 0 {
@@ -80,6 +81,9 @@ func scanElixir(root, dir string) ([]*Part, bool) {
 	}
 	has := func(dep string) bool { return strings.Contains(deps, "{:"+dep+",") }
 	p := langPart(root, dir, "mix.exs", "mix deps.get", "", ifIn(root, dir, "mix test", "test", "apps"))
+	if strings.Contains(mix, "package:") && !strings.Contains(mix, "releases:") { // it's published to hex.pm for other projects
+		return nil, true
+	}
 	switch {
 	case has("phoenix") && regexp.MustCompile(`\bmod:\s*\{`).MatchString(deps):
 		p.Run = "mix phx.server"
@@ -87,13 +91,13 @@ func scanElixir(root, dir string) ([]*Part, bool) {
 		p.Port, p.role = 4000, "backend"
 		p.guess("port", "Phoenix's default")
 		for _, f := range []string{"config/dev.exs", "config/runtime.exs", "config/config.exs"} {
-			if f, l, m := grepPort(root, filepath.ToSlash(filepath.Join(dir, f)), 1, []string{".exs"}, regexp.MustCompile(`http:.*\bport:[^,\]]*?(\d{4,5})|http:.*\bport:.*"PORT"[^\d]*(\d{4,5})`)); f != "" {
+			if f, l, m := grepPort(root, filepath.ToSlash(filepath.Join(dir, f)), 1, []string{".exs"}, regexp.MustCompile(`http:.*\bport:[^,\]]*?(\d{4,5})|"(?:HTTP_)?PORT"[^\d\n]*(\d{4,5})`)); f != "" {
 				p.Port = checks.Atoi(m[1] + m[2])
 				p.guess("port", fmt.Sprintf("%s:%d", f, l))
 				break
 			}
 		}
-	case regexp.MustCompile(`\bmod:\s*\{`).MatchString(mix) && !strings.Contains(mix, "package:"):
+	case regexp.MustCompile(`\bmod:\s*\{`).MatchString(mix):
 		p.Run = "mix run --no-halt"
 		p.guess("run", "mix.exs names the module that starts it")
 		p.portIn(root, []string{".ex", ".exs"}, `\bport:[^,\]]*?(\d{4,5})`, 0, "")
@@ -110,9 +114,10 @@ func scanElixir(root, dir string) ([]*Part, bool) {
 	}
 	if ExistsIn(root, dir, "assets/package.json") {
 		p.Setup = append(p.Setup, "npm install --prefix assets")
+		p.guess("setup", strings.TrimPrefix(p.Why["setup"]+"; ", "; ")+"assets/package.json")
 	}
 	p.needDeps(deps, "mix.exs", []depSvc{{`\{:postgrex,`, "postgres"}, {`\{:myxql,`, "mysql"}, {`\{:tds,`, "sqlserver"}, {`\{:mongodb(?:_driver)?,`, "mongodb"},
-		{`\{:redix,`, "redis"}, {`\{:(?:amqp|broadway_rabbitmq),`, "rabbitmq"}, {`\{:(?:brod|kafka_ex|broadway_kafka),`, "kafka"}, {`\{:ch(?:to)?,`, "clickhouse"}, {`\{:xandra,`, "cassandra"}, {`\{:gnat,`, "nats"}})
+		{`\{:redix,`, "redis"}, {`\{:(?:amqp|broadway_rabbitmq),`, "rabbitmq"}, {`\{:(?:brod|kafka_ex|broadway_kafka),`, "kafka"}, {`\{:(?:ch|ecto_ch),`, "clickhouse"}, {`\{:xandra,`, "cassandra"}, {`\{:gnat,`, "nats"}})
 	envNeeds(root, dir, p)
 	return []*Part{p}, false
 }
@@ -137,6 +142,8 @@ func scanDart(root, dir string) ([]*Part, bool) {
 		}
 		p.Run = "flutter run"
 		p.guess("run", "a Flutter app, by pubspec.yaml and lib/main.dart")
+	case has("dart_frog") && !ExistsIn(root, dir, "routes"):
+		return nil, true
 	case has("dart_frog"):
 		p.Run, p.Port, p.role = "dart_frog dev", 8080, "backend"
 		p.guess("run", "dart_frog in pubspec.yaml")
@@ -227,7 +234,9 @@ func scanScala(root, dir string) ([]*Part, bool) {
 			p.Run = "sbt " + mods[0] + "/run"
 		}
 		p.guess("run", "the program in "+f)
-		p.portIn(root, scala, scalaPort, 0, "")
+		if p.portIn(root, scala, scalaPort, 0, ""); p.Port == 0 {
+			p.portIn(root, []string{".conf"}, `(?i)^\s*(?:http[.-]?)?port\s*[=:]\s*"?(\d{4,5})`, 0, "")
+		}
 	}
 	p.needDeps(strings.ToLower(all), "build.sbt", []depSvc{{`"postgresql"|"doobie-postgres"|"skunk-core"`, "postgres"}, {`"mysql-connector-j(?:ava)?"`, "mysql"}, {`"(?:mongo-scala-driver|reactivemongo|mongo4cats-core)"`, "mongodb"},
 		{`"(?:redis4cats-effects|jedis|lettuce-core|zio-redis|rediscala)"`, "redis"}, {`"(?:fs2-kafka|kafka-clients|zio-kafka|akka-stream-kafka|pekko-connectors-kafka)"`, "kafka"}, {`"elastic4s-[\w-]+"`, "elasticsearch"}, {`"(?:amqp-client|fs2-rabbit)"`, "rabbitmq"}})
@@ -252,7 +261,7 @@ func scanSwift(root, dir string) ([]*Part, bool) {
 	if len(exes) == 0 && ExistsIn(root, dir, "Sources/Run/main.swift") { // Vapor's older template
 		exes = []string{"Run"}
 	}
-	if len(exes) == 0 || strings.Contains(pkg, ".library(") && !server {
+	if len(exes) == 0 || strings.Contains(pkg, ".library(") && !strings.Contains(pkg, ".executable(") && !server {
 		return nil, true
 	}
 	p := langPart(root, dir, "Package.swift", "", "swift build", ifIn(root, dir, "swift test", "Tests"))
@@ -307,10 +316,14 @@ func scanClojure(root, dir string) ([]*Part, bool) {
 			return ""
 		}
 		p = langPart(root, dir, file, "clojure -P", "", alias("test"))
-		if p.Run = alias("run", "start", "server", "serve", "main", "run-m", "dev"); p.Run == "" {
+		if p.Run = alias("run", "start", "server", "serve", "main", "run-m"); p.Run != "" {
+			p.guess("run", "an alias in deps.edn")
+		} else if f, ns := cljMain(root, dir); ns != "" {
+			p.Run = "clojure -M -m " + ns
+			p.guess("run", "-main in "+f)
+		} else {
 			return nil, true
 		}
-		p.guess("run", "an alias in deps.edn")
 		p.portIn(root, clj, port, 0, "")
 	default:
 		return nil, false
@@ -318,6 +331,29 @@ func scanClojure(root, dir string) ([]*Part, bool) {
 	p.needDeps(lein+edn, file, []depSvc{{`org\.postgresql/postgresql`, "postgres"}, {`(?:mysql/mysql-connector-java|com\.mysql/mysql-connector-j)`, "mysql"}, {`com\.taoensso/carmine`, "redis"}, {`com\.novemberain/monger`, "mongodb"}, {`com\.novemberain/langohr`, "rabbitmq"}, {`(?:jackdaw|org\.apache\.kafka/kafka-clients)`, "kafka"}})
 	envNeeds(root, dir, p)
 	return []*Part{p}, false
+}
+
+// cljMain finds the namespace with a -main: the only one, or the one called main, core or server.
+func cljMain(root, dir string) (file, ns string) {
+	mains := map[string]string{}
+	src := filepath.Join(root, dir, "src")
+	filepath.WalkDir(src, func(p string, e os.DirEntry, err error) error {
+		if err == nil && !e.IsDir() && filepath.Ext(p) == ".clj" {
+			rel, _ := filepath.Rel(root, p)
+			in, _ := filepath.Rel(src, p)
+			if strings.Contains(readIn(root, ".", rel), "(defn -main") {
+				mains[strings.NewReplacer("/", ".", "_", "-").Replace(strings.TrimSuffix(filepath.ToSlash(in), ".clj"))] = filepath.ToSlash(rel)
+			}
+		}
+		return nil
+	})
+	for _, n := range checks.SortedKeys(mains) {
+		last := n[strings.LastIndex(n, ".")+1:]
+		if regexp.MustCompile(`^[\w.-]+$`).MatchString(n) && (len(mains) == 1 || strings.Count(n, ".") == 1 && (last == "main" || last == "core" || last == "server")) {
+			return mains[n], n
+		}
+	}
+	return "", ""
 }
 
 func scanHaskell(root, dir string) ([]*Part, bool) {
@@ -434,6 +470,9 @@ func scanPerl(root, dir string) ([]*Part, bool) {
 }
 
 func scanLua(root, dir string) ([]*Part, bool) {
+	if aboveHas(root, dir, "main.lua") != "" { // a library a game carries with it
+		return nil, false
+	}
 	p := langPart(root, dir, "", "", "", "")
 	config := readIn(root, dir, "config.lua")
 	switch {
@@ -461,6 +500,9 @@ func scanLua(root, dir string) ([]*Part, bool) {
 }
 
 func scanR(root, dir string) ([]*Part, bool) {
+	if up := aboveHas(root, dir, "DESCRIPTION"); up != "" && strings.HasPrefix(readIn(root, up, "DESCRIPTION"), "Package:") {
+		return nil, false // a package's samples
+	}
 	p := langPart(root, dir, "renv.lock", ifIn(root, dir, `Rscript -e "renv::restore(prompt=FALSE)"`, "renv.lock"), "", "")
 	switch {
 	case strings.Contains(readIn(root, dir, "app.R"), "shiny") || ExistsIn(root, dir, "server.R") && ExistsIn(root, dir, "ui.R"):
