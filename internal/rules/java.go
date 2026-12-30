@@ -63,6 +63,10 @@ func javaRules(t *Target, r *Result) *checks.Diagnosis {
 	if m := checks.Pat(`(?m)^(?:\[ERROR\] )?((?:[A-Za-z]:)?[^\s:]+\.java):\[?(\d+)[^\n]*?(?:error: |\] )(.+)$`).FindAllStringSubmatch(r.Out, -1); m != nil {
 		msg := m[0][3]
 		d := &checks.Diagnosis{Cause: "it doesn't compile: " + msg, File: m[0][1], Line: checks.Atoi(m[0][2])}
+		if l := lombokIdle(t, r); l != nil {
+			l.File, l.Line = d.File, d.Line
+			return l
+		}
 		if s := checks.Find(`symbol:\s+(\w+) (\w+)`, r.Out); s != nil && msg == "cannot find symbol" {
 			d.Cause = fmt.Sprintf("it doesn't compile: Java doesn't know the %s %s", s[1], s[2])
 			if imp := javaImport[s[2]]; imp != "" {
@@ -273,4 +277,41 @@ func javaHome() string {
 		return m[1]
 	}
 	return ""
+}
+
+// lombokWrites is what Lombok would have written: a log, a builder, getters and setters, a
+// constructor for the final fields.
+var lombokWrites = checks.Rx(`symbol:\s+(?:variable log\b|method (?:builder|(?:get|set|is)[A-Z]\w*)\()|variable (\w+) not initialized in the default constructor`)
+
+// lombokIdle: the compiler misses what Lombok writes, so Lombok didn't run. Since Java 23 the
+// compiler only runs such tools when it's told to.
+func lombokIdle(t *Target, r *Result) *checks.Diagnosis {
+	m := lombokWrites.FindStringSubmatch(r.Out)
+	if m == nil {
+		return nil
+	}
+	from := ""
+	for _, f := range []string{"pom.xml", "../pom.xml", "../../pom.xml", "build.gradle", "build.gradle.kts", "../build.gradle", "../build.gradle.kts"} {
+		if b, err := os.ReadFile(f); err == nil && strings.Contains(string(b), "lombok") {
+			from = f
+			break
+		}
+	}
+	if from == "" {
+		return nil
+	}
+	d := &checks.Diagnosis{Cause: "Lombok didn't run, so the code it writes (getters, builders, log) is missing"}
+	d.Check("%s lists Lombok, and what the compiler misses is what Lombok writes", from)
+	if strings.Contains(from, "gradle") {
+		d.Advise("build.gradle needs it twice: compileOnly 'org.projectlombok:lombok', and annotationProcessor 'org.projectlombok:lombok'")
+		return d
+	}
+	d.Advise("since Java 23 the compiler runs such tools only when it's told to. In pom.xml, under <properties>: <maven.compiler.proc>full</maven.compiler.proc>")
+	d.Advise("if that's there already, Lombok is too old for this Java: raise its version")
+	const flag = "-Dmaven.compiler.proc=full"
+	if n := checks.ToolName(append(t.Cmd, "")[0]); (n == "mvn" || n == "mvnw") && !checks.Contains(t.Cmd, flag) {
+		d.Fixes = []checks.Fix{{Desc: "tell the compiler to run it, this once: " + flag, Safe: true, Keep: "add <maven.compiler.proc>full</maven.compiler.proc> to the properties in pom.xml",
+			Apply: func() error { t.Cmd = append(t.Cmd, flag); return nil }}}
+	}
+	return d
 }

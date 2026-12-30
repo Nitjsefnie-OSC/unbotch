@@ -14,6 +14,7 @@ type cLib struct{ names, headers, apt, brew, vcpkg string }
 
 var cLibs = []cLib{
 	{"openssl ssl crypto libssl libcrypto", "openssl/", "libssl-dev", "openssl", "openssl"},
+	{"pcsclite libpcsclite", "winscard.h PCSC/", "libpcsclite-dev", "pcsc-lite", ""},
 	{"curl libcurl", "curl/", "libcurl4-openssl-dev", "curl", "curl"},
 	{"zlib z", "zlib.h", "zlib1g-dev", "zlib", "zlib"},
 	{"zstd libzstd", "zstd.h", "libzstd-dev", "zstd", "zstd"},

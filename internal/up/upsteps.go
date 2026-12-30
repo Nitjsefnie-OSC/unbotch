@@ -152,12 +152,16 @@ func preparePart(p *plan.UpPart) bool {
 	if p.Build != "" {
 		plan.UpSay(p, "build", p.Build)
 		if out, err := stepOutAs(p, "build", p.Build); err != nil {
-			if stepFailed(p, "build", out) {
+			switch works, known := stepAgain(p, "build", out); {
+			case works:
+				plan.UpSay(p, "build", "works now")
+			case known:
 				plan.UpSay(p, "build", term.Red("so it won't run"))
-			} else {
+				return false
+			default:
 				plan.UpSay(p, "build", term.Red("failed, so it won't run"))
+				return false
 			}
-			return false
 		}
 	}
 	if p.Test != "" {
@@ -182,7 +186,8 @@ func preparePart(p *plan.UpPart) bool {
 func installAgain(p *plan.UpPart, out string) bool {
 	f := rules.InstallWhy(out, p.Install)
 	if f == nil {
-		return false
+		works, _ := mendStep(p, "install", p.Install, out)
+		return works
 	}
 	p.Found = append(p.Found, f.Cause)
 	plan.UpSay(p, "install", term.Yellow("failed: ")+f.Cause)
@@ -196,6 +201,13 @@ func installAgain(p *plan.UpPart, out string) bool {
 		return false
 	}
 	plan.UpSay(p, "install", f.Way)
-	_, err := stepOutAs(p, "install", f.Way)
-	return err == nil
+	again, err := stepOutAs(p, "install", f.Way)
+	if err == nil {
+		return true
+	}
+	if g := rules.InstallWhy(again, f.Way); g != nil && g.Cause == f.Cause {
+		return false
+	}
+	works, _ := mendStep(p, "install", f.Way, again) // past that, something else is wrong
+	return works
 }

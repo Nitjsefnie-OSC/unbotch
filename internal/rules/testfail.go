@@ -193,5 +193,30 @@ func testsFailed(t *Target, r *Result) *checks.Diagnosis {
 		d.Advise("run it alone to see why: prove -lv %s. Often it needs a Perl module that isn't installed", stopped[0][1])
 		return d
 	}
+	if counted == nil {
+		return onlyWhere(out)
+	}
 	return counted
 }
+
+// onlyWhere: a test runner said where a test failed, and nothing about which one.
+func onlyWhere(out string) *checks.Diagnosis {
+	if pkgs := goPkgFailed.FindAllStringSubmatch(out, -1); pkgs != nil {
+		d := &checks.Diagnosis{Cause: fmt.Sprintf("the tests in %s failed", pkgs[0][1])}
+		if len(pkgs) > 1 {
+			d.Cause = fmt.Sprintf("the tests in %d packages failed, the first: %s", len(pkgs), pkgs[0][1])
+		}
+		d.Check("no test of its own failed there, so its setup (TestMain) or a program it starts stopped it")
+		d.Advise("run it alone to see all it prints: go test -v %s", pkgs[0][1])
+		return d
+	}
+	if m := checks.Find(`Execution failed for task '([^']+)'\.\s+> There were failing tests\. See the report at: (?:file://)?(\S+)`, out); m != nil {
+		d := &checks.Diagnosis{Cause: "some tests failed in " + m[1]}
+		d.Advise("the program itself built. Which tests, and why, is in the report: open %s in a browser", m[2])
+		d.Advise("to build without them: add -x test")
+		return d
+	}
+	return nil
+}
+
+var goPkgFailed = rx(`(?m)^FAIL\t(\S+)\t[\d.]+s$`)

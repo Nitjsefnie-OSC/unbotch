@@ -286,21 +286,30 @@ func madeKey(t *Target, m []string, d *checks.Diagnosis) {
 	}
 }
 
+// oldSetup: pip was asking a package what it needs, which runs its setup.py.
+var oldSetup = checks.Rx(`Getting requirements to build|Preparing metadata|metadata-generation-failed`)
+
 // goneFromPython is what a C compiler says of code made for an older Python: parts of
 // Python's inside that later versions changed or dropped.
-var goneFromPython = checks.Rx(`implicit declaration of function ['‘]_?Py\w+|(?:PyThreadState|PyLongObject|PyFrameObject|PyInterpreterState|_PyCFrame|struct _\w+)['’][^\n]* has no member|to function ['‘]_Py\w+|['‘]Py\w+['’] undeclared`)
+var goneFromPython = checks.Rx(`implicit declaration of function ['‘]_?Py\w+|(?:PyThreadState|PyLongObject|PyFrameObject|PyInterpreterState|_PyCFrame|struct _\w+)['’][^\n]* has no member|to function ['‘]_Py\w+|['‘]Py\w+['’] undeclared|_PyUnicode_AsString|_PyLong_AsByteArray['’]`)
 
 // tooOldForPython: a package has no ready-made file for this Python, and its source is from
 // before that Python came out.
 func tooOldForPython(t *Target, r *Result) *checks.Diagnosis {
 	version := checks.Find(`(?:include/|lib/)python(3\.\d+)`, r.Out)
 	name := ""
-	if m := checks.Find(`KeyError: '__version__'\n`, r.Out); m != nil && strings.Contains(r.Out, "Getting requirements to build wheel") {
+	if m := checks.Find(`KeyError: '__version__'\n`, r.Out); m != nil && oldSetup.MatchString(r.Out) {
 		// An old setup.py reads its version with exec() and locals(): gone since Python 3.13.
 		before := r.Out[:strings.Index(r.Out, "KeyError: '__version__'")]
 		if all := checks.Pat(`(?m)^\s*Collecting ([\w.-]+)==([\w.]+)`).FindAllStringSubmatch(before, -1); len(all) > 0 {
 			name = all[len(all)-1][1] + " " + all[len(all)-1][2]
+		} else if m := checks.Find(`pip-install-\w+/([A-Za-z0-9.-]+)_\w+/`, before); m != nil {
+			name = m[1]
+		} else {
+			name = "one of the packages"
 		}
+	} else if m := checks.Find(`(?s)pip-install-\w+/([A-Za-z0-9.-]+)_\w+/.*NameError: name 'CCompiler' is not defined`, r.Out); m != nil {
+		name = "this version of " + m[1]
 	} else if goneFromPython.MatchString(r.Out) {
 		if m := checks.Find(`one of the following issues with (\S+) \(([^)]+)\)`, r.Out); m != nil {
 			name = m[1] + " " + m[2]

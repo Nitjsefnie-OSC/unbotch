@@ -119,7 +119,7 @@ func wantsCommand(t *Target, r *Result) *checks.Diagnosis {
 	if d := usageLines(r); d != nil {
 		return d
 	}
-	m := checks.Find(`(?im)^usage: (\S+)[^\n]*(?:<COMMAND>|\[command\]|<command>)[^\n]*$`, r.Out)
+	m := checks.Find(`(?im)^usage:\s+(\S+)[^\n]*(?:<COMMAND>|\[command\]|<command>)[^\n]*$`, r.Out)
 	list := checks.Find(`(?im)^(?:available )?commands:\n((?:[ \t]+\S[^\n]*\n)+)`, r.Out)
 	if m == nil || list == nil {
 		return nil

@@ -27,6 +27,8 @@ var (
 	pnpmEngineGot = checks.Rx(`(?m)^Got: (\S+)`)
 	peerFrom      = checks.Rx(`peer (\S+?)@"([^"]+)" from (\S+)`)
 	conflicting   = checks.Rx(`Conflicting peer dependency: (\S+)`)
+	pnpmOldLock   = checks.Rx(`The lockfileVersion of ([\d.]+) is incompatible with this version of pnpm, which supports lockfileVersion ([\w.]+)`)
+	tarballGone   = checks.Rx(`404 Not Found - GET (https?://(?:[\w.-]*\.)?(?:github|gitlab|bitbucket|githubusercontent)\.\w+/\S+)`)
 	notInRegistry = checks.Rx(`404 Not Found - GET https?://\S+?/((?:@[\w.-]+/)?[\w.-]+) `)
 	noVersion     = checks.Rx(`No matching version found for ((?:@[\w.-]+/)?[\w.-]+)@(\S+?)\.?\s`)
 )
@@ -209,6 +211,12 @@ func InstallWhy(out, cmd string) *installFailure {
 			got = m[1]
 		}
 		return engine(npmEngineReq.FindStringSubmatch(npmErrorText(out))[1], got, withFlag(cmd, "--engine-strict=false"))
+	case strings.Contains(out, "ERR_PNPM_UNSUPPORTED_ENGINE") && strings.Contains(out, "Your pnpm version is incompatible"):
+		f := &installFailure{Cause: "the project wants another version of pnpm than this one", Advice: []string{"npm install -g pnpm@ and the version it wants"}}
+		if m := checks.Find(`(?s)Your pnpm version is incompatible.*?Expected version: ([^\n]+)\nGot: (\S+)`, out); m != nil {
+			f.Cause = fmt.Sprintf("the project wants pnpm %s, and this is pnpm %s", m[1], m[2])
+		}
+		return f
 	case strings.Contains(out, "ERR_PNPM_UNSUPPORTED_ENGINE"):
 		want, got := "another version", "another version"
 		if m := pnpmEngineReq.FindStringSubmatch(out); m != nil {
@@ -248,6 +256,22 @@ func InstallWhy(out, cmd string) *installFailure {
 	case strings.Contains(out, "ERR_PNPM_OUTDATED_LOCKFILE"):
 		return &installFailure{Cause: "pnpm-lock.yaml doesn't match package.json, and pnpm was told not to change it",
 			Way: withFlag(strings.Replace(cmd, " --frozen-lockfile", "", 1), "--no-frozen-lockfile"), Risk: "it updates pnpm-lock.yaml to match"}
+	case strings.Contains(out, "ERR_PNPM_LOCKFILE_CONFIG_MISMATCH"):
+		f := &installFailure{Cause: "pnpm-lock.yaml was made with other pnpm settings than the project has now, and pnpm was told not to change it",
+			Way: withFlag(strings.Replace(cmd, " --frozen-lockfile", "", 1), "--no-frozen-lockfile"), Risk: "it updates pnpm-lock.yaml to match"}
+		if m := checks.Find(`The current "(\w+)" configuration`, out); m != nil {
+			f.Checks = append(f.Checks, "the setting that differs is "+m[1])
+		}
+		return f
+	case pnpmOldLock.MatchString(out):
+		m := pnpmOldLock.FindStringSubmatch(out)
+		return &installFailure{Cause: fmt.Sprintf("this pnpm is too new for the project's pnpm-lock.yaml: that has format %s, and this pnpm reads %s", m[1], m[2]),
+			Way: "npx -y pnpm@8 install", Risk: "it runs pnpm 8 for this once, and leaves yours as it is",
+			Advice: []string{"the lasting way: move the lock file to the new format with pnpm 9 or 10 (npx pnpm@10 install), and commit it"}}
+	case tarballGone.MatchString(npmErrorText(out)):
+		m := tarballGone.FindStringSubmatch(npmErrorText(out))
+		return &installFailure{Cause: "a package comes from an address that's gone: " + m[1],
+			Advice: []string{"find it in package.json, or in the package that asks for it, and use a version from the npm registry. Be careful with a copy from someone else: installing runs its code"}}
 	case strings.Contains(out, "gyp ERR!"):
 		pkg := nativePkg(out)
 		f := &installFailure{Cause: "a package builds native code, and that build failed",
@@ -329,7 +353,7 @@ func installRule(t *Target, r *Result) *checks.Diagnosis {
 // rebuild or a package's own install step. Its output is as plain as an install's, so it gets
 // the same explanation, but no fix: the command isn't an install unbotch can repeat with a flag.
 func installOutput(t *Target, r *Result) *checks.Diagnosis {
-	if !strings.Contains(r.Out, "gyp ERR!") && !strings.Contains(r.Out, "ERR_PNPM_PEER_DEP_ISSUES") && !notInRegistry.MatchString(r.Out) && !noVersion.MatchString(r.Out) {
+	if !checks.Pat(`ERR_PNPM_(?:UNSUPPORTED_ENGINE|LOCKFILE_CONFIG_MISMATCH)`).MatchString(r.Out) && !pnpmOldLock.MatchString(r.Out) && !tarballGone.MatchString(r.Out) && !strings.Contains(r.Out, "gyp ERR!") && !strings.Contains(r.Out, "ERR_PNPM_PEER_DEP_ISSUES") && !notInRegistry.MatchString(r.Out) && !noVersion.MatchString(r.Out) {
 		return nil
 	}
 	f := InstallWhy(r.Out, "")

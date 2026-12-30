@@ -84,7 +84,7 @@ func firstMatch(t *Target, r *Result) *checks.Diagnosis {
 		}
 		if d.Echo || d.Plain || restates(d, r.Out) {
 			// It only repeats the program's own error, or names its kind: a rule that knows the message says more.
-			for _, more := range []rule{everydayRules, saysMoreIf(d.Echo), testsSay(d), otherLanguage} {
+			for _, more := range []rule{everydayRules, saysMoreIf(d.Echo || restates(d, r.Out)), testsSay(d), otherLanguage} {
 				if m := more(t, r); m != nil {
 					return m
 				}
@@ -140,7 +140,7 @@ var langMarks = []struct {
 	{"dotnet", checks.Rx(`error (?:CS|MSB|NETSDK|NU)\d{4}`)},
 	{"php", checks.Rx(`(?m)^PHP (?:Fatal|Parse) error:|Your requirements could not be resolved to an installable set`)},
 	{"ruby", checks.Rx(`(?m)\.rb:\d+:in |^Bundler::|Could not find gem `)},
-	{"c", checks.Rx(`(?m)^\S+\.(?:c|cc|cpp|cxx|h|hpp):\d+:\d+: (?:fatal )?error:|undefined reference to|^CMake Error`)},
+	{"c", checks.Rx(`(?m)^\s*\S+\.(?:c|cc|cpp|cxx|h|hpp):\d+:\d+: (?:fatal )?error:|undefined reference to|^CMake Error|not found in the pkg-config search path`)},
 }
 
 // otherLanguage: a command of one language often runs another's tool (an npm script runs go, a
@@ -181,11 +181,17 @@ func saysMore(t *Target, r *Result) *checks.Diagnosis {
 	return nil
 }
 
+// quiet is output with nothing in it but the commands that npm and the like echo.
+var quiet = checks.Rx(`^(?:\s*(?:[>$] [^\n]*)?(?:\n|$))*$`)
+
 func unknown(t *Target, r *Result) *checks.Diagnosis {
 	d := &checks.Diagnosis{Cause: "I don't recognise this error, so I won't guess"}
 	d.File, d.Line = Where(t, r)
 	if d.File != "" {
 		d.Advise("start at the marked line, it's the last place your own code was running")
+	} else if quiet.MatchString(r.Out) {
+		d.Cause = fmt.Sprintf("I don't recognise this: it stopped with exit status %d and gave no reason", r.Exit)
+		d.Advise("many programs say more when asked: look for --verbose or --debug in its help, or for a log file it writes")
 	} else {
 		d.Advise("exit status was %d. The program's own output above is the best clue", r.Exit)
 	}

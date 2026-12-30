@@ -10,7 +10,9 @@ import (
 // Programs that check all their settings at the start, and the words each checker uses.
 var (
 	envalidMissing = checks.Rx(`(?s)Missing environment variables:\n(.*?)\n\s*(?:=|\n)`)
-	zodPath        = checks.Rx(`(?s)path['"]?: \[\s*['"]([A-Z][A-Z0-9_]*)['"]\s*\],\s*['"]?message['"]?: ['"][^'"\n]*(?:received undefined|received NaN|Required)`)
+	zodPath        = checks.Rx(`(?s)path['"]?: \[\s*['"]([A-Z][A-Z0-9_]*)['"]\s*\],\s*['"]?message['"]?: ['"][^'"\n]*(?:received undefined|received NaN|Required|to have >=1 characters)`)
+	zodTree        = checks.Rx(`"([A-Z][A-Z0-9_]*)": \{\s*"_errors": \[\s*"([^"\n]+)"`)
+	dotenvSafe     = checks.Rx(`(?s)MissingEnvVarsError: [^\n]*\n\s+([A-Z][A-Z0-9_, ]+)\n`)
 	classValidator = checks.Rx(`property ([A-Z][A-Z0-9_]*) has failed the following constraints`)
 	joiRequired    = checks.Rx(`"([A-Z][A-Z0-9_]*)" is required`)
 	pydanticHead   = checks.Rx(`\d+ validation errors? for \w*(?i:settings|config|env)\w*\n`)
@@ -38,6 +40,17 @@ func settingsRule(t *Target, r *Result) *checks.Diagnosis {
 		add(checks.Pat(`(?m)^\s+(\w+):`).FindAllStringSubmatch(m[1], -1))
 	}
 	add(zodPath.FindAllStringSubmatch(out, -1))
+	for _, m := range zodTree.FindAllStringSubmatch(out, -1) {
+		if !checks.Pat(`undefined|Required|>=1 `).MatchString(m[2]) {
+			d := &checks.Diagnosis{Cause: fmt.Sprintf("the setting %s has a value the app won't take, or none: %s", m[1], m[2])}
+			d.Advise("change %s in .env, or where the app gets its settings", m[1])
+			return d
+		}
+		add([][]string{m})
+	}
+	if m := dotenvSafe.FindStringSubmatch(out); m != nil {
+		add(checks.Pat(`([A-Z][A-Z0-9_]*)`).FindAllStringSubmatch(m[1], -1))
+	}
 	add(classValidator.FindAllStringSubmatch(out, -1))
 	add(joiRequired.FindAllStringSubmatch(out, -1))
 	add(listedRequired.FindAllStringSubmatch(out, -1))

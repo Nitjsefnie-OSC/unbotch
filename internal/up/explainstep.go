@@ -2,28 +2,31 @@ package up
 
 import (
 	"fmt"
-	"os"
 
 	"github.com/pritam-ago/unbotch/internal/checks"
-	"github.com/pritam-ago/unbotch/internal/explain"
 	"github.com/pritam-ago/unbotch/internal/plan"
 	"github.com/pritam-ago/unbotch/internal/rules"
 	"github.com/pritam-ago/unbotch/internal/term"
 )
 
-// explainStep says why a build or test failed, from the rules a failed run gets, asked in the
-// folder where the step did its work. It says whether they knew.
+// explainStep says why a test failed, from the rules a failed run gets, asked in the folder
+// where the step did its work. It says whether they knew.
 func explainStep(p *plan.UpPart, label, cmd, out string) bool {
-	wd, err := os.Getwd()
-	in := plan.StepFolder(p.Dir, cmd)
-	if err != nil || os.Chdir(in) != nil { // nothing else runs yet
-		return false
-	}
-	defer os.Chdir(wd)
-	d := explain.Explain(out).Diagnosis
+	_, d := stepDiagnosis(p, cmd, out)
 	if d == nil {
 		return false
 	}
+	sayStep(p, label, cmd, d)
+	for _, f := range d.Fixes {
+		plan.UpSay(p, label, "  try      unbotch "+cmd+", which can do this: "+f.Desc)
+	}
+	return true
+}
+
+// sayStep prints what the rules found about a step, all but the fixes.
+func sayStep(p *plan.UpPart, label, cmd string, d *checks.Diagnosis) {
+	defer inStepFolder(p, cmd)()
+	in := plan.StepFolder(p.Dir, cmd)
 	p.Found = append(p.Found, d.Cause)
 	plan.UpSay(p, label, term.Red("failed: ")+d.Cause)
 	if rel := rules.RelSlash(p.Dir, in); rel != "." {
@@ -38,8 +41,4 @@ func explainStep(p *plan.UpPart, label, cmd, out string) bool {
 	for _, a := range d.Advice {
 		plan.UpSay(p, label, "  try      "+a)
 	}
-	for _, f := range d.Fixes {
-		plan.UpSay(p, label, "  try      unbotch "+cmd+", which can do this: "+f.Desc)
-	}
-	return true
 }

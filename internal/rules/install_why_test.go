@@ -136,3 +136,23 @@ func TestRanAlready(t *testing.T) {
 		}
 	}
 }
+
+// pnpm 12 can't read a lock file from before pnpm 9, and in CI it changes none: both have a way past.
+func TestPnpmLockWays(t *testing.T) {
+	for out, want := range map[string]string{
+		"Error: ERR_PNPM_BROKEN_LOCKFILE\n\n  × The lockfile at \"/p/pnpm-lock.yaml\" is broken: The lockfileVersion of 6.0 is incompatible with this version of pnpm, which supports lockfileVersion 9.x (1:18)\n":                     "npx -y pnpm@8 install",
+		"Error: ERR_PNPM_LOCKFILE_CONFIG_MISMATCH\n\n  × installing dependencies\n  ╰─▶ Cannot proceed with the frozen installation. The current \"patchedDependencies\" configuration doesn't match the value found in the lockfile\n": "pnpm install --no-frozen-lockfile",
+	} {
+		if f := InstallWhy(out, "pnpm install"); f == nil || f.Way != want {
+			t.Errorf("got %+v, want %q", f, want)
+		}
+	}
+	testkit.InDir(t, testkit.Setup(t, map[string]string{"package.json": "{}", "pnpm-lock.yaml": "lockfileVersion: '6.0'\n"}))
+	if g := getManager("pnpm"); !strings.Contains(g.String(), "npm install -g pnpm@8") {
+		t.Errorf("for an old lock file: %s", g)
+	}
+	testkit.InDir(t, testkit.Setup(t, map[string]string{"package.json": "{}", "pnpm-lock.yaml": "lockfileVersion: '9.0'\n"}))
+	if g := getManager("pnpm"); strings.Contains(g.String(), "pnpm@8 ") {
+		t.Errorf("for today's lock file: %s", g)
+	}
+}

@@ -78,7 +78,10 @@ func ManagerInstall(tool, node, want string) GetTool {
 		}
 		return global("bun", "")
 	case "pnpm":
-		if want != "" {
+		if want == "8" && (node == "" || NodeAtLeast(node, 16, 14)) { // not from packageManager, which gives all of it
+			return global("pnpm@8", "the last one that reads this project's pnpm-lock.yaml")
+		}
+		if want != "" && want != "8" {
 			major, _ := strconv.Atoi(strings.SplitN(want, ".", 2)[0])
 			if need, ok := pnpmNode[major]; ok && node != "" && !NodeAtLeast(node, need[0], need[1]) {
 				return GetTool{Note: fmt.Sprintf("pnpm %s needs Node %d.%d or newer, and this is Node %s (package.json's packageManager asks for that pnpm): use a newer Node for this project (nvm, fnm or volta), then npm install -g pnpm@%s",

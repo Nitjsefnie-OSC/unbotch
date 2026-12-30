@@ -191,6 +191,9 @@ func ProjectManager(dir string) (tool, version string) {
 		}
 		for _, l := range [][2]string{{"pnpm-lock.yaml", "pnpm"}, {"pnpm-workspace.yaml", "pnpm"}, {"bun.lock", "bun"}, {"bun.lockb", "bun"}, {"yarn.lock", "yarn"}, {"package-lock.json", "npm"}} {
 			if Exists(filepath.Join(dir, l[0])) {
+				if l[1] == "pnpm" {
+					return "pnpm", LockedPnpm(dir)
+				}
 				return l[1], ""
 			}
 		}
@@ -201,6 +204,16 @@ func ProjectManager(dir string) (tool, version string) {
 		dir = up
 	}
 	return "npm", ""
+}
+
+// LockedPnpm is the pnpm to use for the pnpm-lock.yaml in dir when today's can't read it: "8" for
+// the formats before 9, or "".
+func LockedPnpm(dir string) string {
+	b, err := os.ReadFile(filepath.Join(dir, "pnpm-lock.yaml"))
+	if m := Pat(`(?m)^lockfileVersion:\s*['"]?([56])\.\d`).FindStringSubmatch(string(b[:min(len(b), 4096)])); err == nil && m != nil {
+		return "8"
+	}
+	return ""
 }
 
 // NpmTool is what runs the project's scripts here: its own package manager when that's

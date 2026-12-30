@@ -124,11 +124,20 @@ wait:
 // an earlier step found, said as that, or its own. It says whether it knew why; when it
 // didn't, it says nothing, and the caller says "failed".
 func stepFailed(p *plan.UpPart, label, out string) bool {
+	works, known := stepAgain(p, label, out)
+	return !works && known
+}
+
+// stepAgain is stepFailed for a step that matters: a build is mended if it can be. It says
+// whether the step works now, and whether the reason was known.
+func stepAgain(p *plan.UpPart, label, out string) (works, known bool) {
 	cmd := map[string]string{"build": p.Build, "test": p.Test}[label]
 	f := rules.InstallWhy(out, cmd)
 	switch {
+	case f == nil && label == "test":
+		return false, explainStep(p, label, cmd, out)
 	case f == nil:
-		return explainStep(p, label, cmd, out)
+		return mendStep(p, label, cmd, out)
 	case checks.Contains(p.Found, f.Cause):
 		plan.UpSay(p, label, term.Red("failed: ")+"the same cause the install found: "+f.Cause)
 	default:
@@ -141,5 +150,5 @@ func stepFailed(p *plan.UpPart, label, out string) bool {
 			plan.UpSay(p, label, term.Dim("  "+a))
 		}
 	}
-	return true
+	return false, true
 }
