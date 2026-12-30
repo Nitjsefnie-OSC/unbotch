@@ -70,6 +70,10 @@ What changed in each release of unbotch. The format follows
 
 - A failed build or test in `unbotch up` gets the same explanation as a failed run. Before, only a
   few install problems were explained there.
+- `unbotch up` gives every address a part opens, not only the first: a root script can start an API
+  on 5000 and its site on 3000.
+- An `@/` import whose alias nothing sets up says so, names the file when it exists, and gives the
+  mapping that finds it.
 - An `@/` import of a file that .gitignore keeps out of git says so, with the line. A `lib/` line
   meant for Python does this to a web app's lib folder. The alias is also looked up in the
   web app's own folder when a root script starts it.

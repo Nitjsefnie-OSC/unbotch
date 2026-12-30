@@ -52,3 +52,42 @@ func TestAliasInPartFolder(t *testing.T) {
 		}
 	}
 }
+
+// The imported file is there: the alias is what's wrong, and where the file is says what it should be.
+func TestAliasFileExists(t *testing.T) {
+	for _, c := range []struct {
+		name  string
+		files map[string]string
+		want  []string
+		no    []string
+	}{
+		{"nothing sets it up", map[string]string{"client/lib/api.ts": "x"},
+			[]string{"nothing maps the @/ alias", "client/lib/api.ts exists", "add client/tsconfig.json with", `"@/*": ["./*"]`}, []string{"doesn't exist", "committed", "jsconfig.json (or"}},
+		{"in src, beside a lib elsewhere", map[string]string{"client/src/lib/api.ts": "x"},
+			[]string{"client/src/lib/api.ts exists", `"@/*": ["./src/*"]`}, []string{"doesn't exist"}},
+		{"a src folder without it", map[string]string{"client/src/x.ts": "x", "client/lib/api.ts": "x"},
+			[]string{"client/lib/api.ts exists", `"@/*": ["./*"]`}, []string{"./src/*"}},
+		{"it points at the wrong folder", map[string]string{"client/lib/api.ts": "x", "client/tsconfig.json": `{"compilerOptions":{"paths":{"@/*":["./src/*"]}}}`},
+			[]string{"maps @/* to ./src/*", "the file is client/lib/api.ts", `"@/*": ["./*"]`}, []string{"committed", "check the file's name"}},
+		{"no such file, no git", map[string]string{"client/tsconfig.json": `{"compilerOptions":{"paths":{"@/*":["./*"]}}}`},
+			[]string{"points at client/lib/api, which doesn't exist"}, []string{"git"}},
+	} {
+		c.files["client/package.json"], c.files["client/app/login/page.tsx"] = "{}", "x"
+		dir := testkit.Setup(t, c.files)
+		wd, _ := os.Getwd()
+		os.Chdir(dir)
+		d := aliasNotSetUp(&Target{Lang: "node"}, &Result{Exit: 1, Out: "./app/login/page.tsx\nModule not found: Can't resolve '@/lib/api'\n"})
+		os.Chdir(wd)
+		all := d.Cause + "\n" + strings.Join(append(d.Checks, d.Advice...), "\n")
+		for _, w := range c.want {
+			if !strings.Contains(all, w) {
+				t.Errorf("%s: want %q in:\n%s", c.name, w, all)
+			}
+		}
+		for _, w := range c.no {
+			if strings.Contains(all, w) {
+				t.Errorf("%s: don't want %q in:\n%s", c.name, w, all)
+			}
+		}
+	}
+}

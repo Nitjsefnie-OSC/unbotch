@@ -290,3 +290,21 @@ func TestUpExplainsFailedBuild(t *testing.T) {
 		}
 	}
 }
+
+// One script can open an API's port and a site's: each address is given as it answers.
+func TestUpEveryAddressIsGiven(t *testing.T) {
+	if !checks.Has("go") {
+		t.Skip("go not installed")
+	}
+	a, b := testkit.FreePorts(t)
+	runmd := fmt.Sprintf("# x\n\n## app\n- folder: app\n- run: go run .\n- port: %d, %d\n", a, b)
+	dir := goParts(t, runmd, map[string]string{"app": fmt.Sprintf("\tgo http.ListenAndServe(\"127.0.0.1:%d\", nil)\n", a) + serve(b)})
+	up, out := upkit.StartUp(t, dir, testkit.NewGroup())
+	text := upkit.WaitOut(t, out, fmt.Sprintf("http://localhost:%d", a), fmt.Sprintf("http://localhost:%d", b))
+	if strings.Count(text, "ready") != 2 {
+		t.Errorf("want each address once:\n%s", text)
+	}
+	if left := upkit.StopUp(t, up, up.Process.Pid, a, b); left != nil {
+		t.Errorf("left behind: %v", left)
+	}
+}

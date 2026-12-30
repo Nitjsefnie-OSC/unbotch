@@ -399,12 +399,39 @@ func (r *running) watchReady() {
 			}
 			plan.UpSay(r.UpPart, "wait", term.Yellow(fmt.Sprintf("port %d hasn't opened after %s of running; ", r.Port, slow))+msg)
 		}
-		if checks.Listening(fmt.Sprintf("127.0.0.1:%d", r.Port)) || checks.Listening(fmt.Sprintf("[::1]:%d", r.Port)) {
+		if answers(r.Port) {
 			plan.UpSay(r.UpPart, "ready", term.Green(fmt.Sprintf("http://localhost:%d", r.Port)))
 			close(r.ready)
 			r.tellDB() // the port answering isn't enough
+			r.sayMorePorts()
 			return
 		}
+		select {
+		case <-r.stopped:
+			return
+		case <-time.After(250 * time.Millisecond):
+		}
+	}
+}
+
+func answers(port int) bool {
+	return checks.Listening(fmt.Sprintf("127.0.0.1:%d", port)) || checks.Listening(fmt.Sprintf("[::1]:%d", port))
+}
+
+// sayMorePorts gives the part's other addresses as they answer, like the site beside an API that
+// one script starts.
+func (r *running) sayMorePorts() {
+	left := append([]int(nil), r.MorePorts...)
+	for len(left) > 0 {
+		var waiting []int
+		for _, port := range left {
+			if answers(port) {
+				plan.UpSay(r.UpPart, "ready", term.Green(fmt.Sprintf("http://localhost:%d", port)))
+			} else {
+				waiting = append(waiting, port)
+			}
+		}
+		left = waiting
 		select {
 		case <-r.stopped:
 			return

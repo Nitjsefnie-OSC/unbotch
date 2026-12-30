@@ -119,37 +119,55 @@ func aliasNotSetUp(t *Target, r *Result) *checks.Diagnosis {
 		}
 		break
 	}
-	base := "./*"
-	if checks.Exists(path.Join(in, "src")) {
+	rest := strings.TrimPrefix(imp, m[2]+"/")
+	base, there := "./*", ""
+	for _, b := range []string{"./*", "./src/*", "./app/*"} { // where the file is says what the alias should be
+		if there = withExt(path.Join(in, strings.TrimSuffix(b, "*"), rest)); there != "" {
+			base = b
+			break
+		}
+	}
+	if there == "" && checks.Exists(path.Join(in, "src")) {
 		base = "./src/*"
 	}
 	where := "here"
 	if in != "" {
 		where = "in " + in
 	}
+	if target == "" && there != "" {
+		d.Cause = fmt.Sprintf("nothing maps the %s/ alias in %q to a folder, so the bundler can't find the file", m[2], imp)
+		d.Check("%s exists, so the file isn't missing", there)
+	}
 	switch {
 	case cfg == "":
 		d.Check("there's no tsconfig.json or jsconfig.json %s, which is where the %s/ alias is usually set up", where, m[2])
-		d.Advise(`add a jsconfig.json (or tsconfig.json) with: {"compilerOptions": {"paths": {"%s": ["%s"]}}}`, alias, base)
+		name := "a jsconfig.json (or tsconfig.json)"
+		if f := failingFile.FindStringSubmatch(checks.Ansi.ReplaceAllString(r.Out, "")); f != nil && regexp.MustCompile(`\.tsx?$`).MatchString(f[1]) {
+			name = path.Join(in, "tsconfig.json")
+		}
+		d.Advise(`add %s with: {"compilerOptions": {"paths": {"%s": ["%s"]}}}`, name, alias, base)
 	case target == "":
 		d.Check(`%s has no "paths" entry for "%s"`, cfg, alias)
 		d.Advise(`add it under compilerOptions: "paths": {"%s": ["%s"]}`, alias, base)
 	default:
-		want := path.Join(in, strings.TrimSuffix(target, "*")+strings.TrimPrefix(imp, m[2]+"/"))
+		want := path.Join(in, strings.TrimSuffix(target, "*")+rest)
 		if found := withExt(want); found != "" {
 			d.Check("%s maps %s to %s, and %s exists", cfg, alias, target, found)
 			d.Advise("the alias is set up, so the bundler isn't reading it: Vite needs it in resolve.alias in vite.config too (or the vite-tsconfig-paths plugin), and webpack in resolve.alias")
 		} else {
 			d.Cause = fmt.Sprintf("the import %q points at %s, which doesn't exist", imp, filepath.ToSlash(filepath.Clean(want)))
 			d.Check("%s maps %s to %s", cfg, alias, target)
-			if at := ignoredAt(want); at != "" { // a .gitignore made for Python has lib/
+			if there != "" {
+				d.Check("the file is %s", there)
+				d.Advise(`change the line in %s to: "%s": ["%s"]`, cfg, alias, base)
+			} else if at := ignoredAt(want); at != "" { // a .gitignore made for Python has lib/
 				d.Check("%s keeps it out of git, so a clone of the project doesn't have it", at)
 				d.Advise("copy it from the computer where it was written, then commit it there with: git add -f %s", filepath.ToSlash(filepath.Dir(filepath.Clean(want))))
 				d.Advise("or write it again, if no copy is left")
 			} else if strings.HasPrefix(imp, m[2]+"/components/ui/") || imp == m[2]+"/lib/utils" {
 				d.Advise("check the file's name and folder: a component library's setup (like shadcn/ui) makes this file for you")
 			} else {
-				d.Advise("check the file's name and folder, and that it was committed: a clone only has what's in git")
+				d.Advise("check the file's name and folder%s", ifGit(", and that it was committed: a clone only has what's in git"))
 			}
 		}
 	}
@@ -179,6 +197,14 @@ func partFolder(out string) string {
 		return ""
 	}
 	return found[0]
+}
+
+// ifGit is s in a git repository, and "" anywhere else.
+func ifGit(s string) string {
+	if exec.Command("git", "rev-parse", "--is-inside-work-tree").Run() != nil {
+		return ""
+	}
+	return s
 }
 
 // ignoredAt is the line of the ignore file that keeps the script file p out of git, as
