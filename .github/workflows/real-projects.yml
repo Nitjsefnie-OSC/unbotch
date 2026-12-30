@@ -32,6 +32,7 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
+      max-parallel: 14 # leaves room for the tests and the site, which share the account's 20
       matrix:
         project: ${{ fromJSON(needs.list.outputs.projects) }}
     steps:

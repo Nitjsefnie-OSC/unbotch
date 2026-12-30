@@ -13,15 +13,16 @@ git init -q && git remote add origin "https://github.com/$repo" &&
 	git fetch -q --depth 1 origin "$sha" && git checkout -q FETCH_HEAD || { echo "@@ fetch failed"; exit 0; }
 U=$RUNNER_TEMP/unbotch
 export UNBOTCH_CONFIG_DIR=$RUNNER_TEMP/config
-end=$(( $(date +%s) + ${MINUTES:-12} * 60 ))
+end=$(( $(date +%s) + ${MINUTES:-9} * 60 ))
 left() { echo $(( end - $(date +%s) )); }
 
 # clean takes the colours and carriage returns out, and the y's the terminal echoes
 clean() { sed -E 's/\x1b\[[0-9;?]*[A-Za-z]//g; s/\x1b\][^\x07]*\x07//g; s/\r/\n/g' "$1" | grep -av '^y*$'; }
 
 # tty runs a command in a real terminal, answering y once a second: tty <log> <seconds> <command>
+# The y's end when the terminal does: GitHub's runner ignores SIGPIPE, so a plain loop never would.
 tty() {
-	( while true; do echo y; sleep 1; done | timeout -k 10 "$2" script -qefc "$3" "$1" > /dev/null 2>&1 )
+	( while echo y 2> /dev/null; do sleep 1; done | timeout -k 10 "$2" script -qefc "$3" "$1" > /dev/null 2>&1 )
 }
 
 "$U" plan > "$logs/plan.txt" 2>&1
