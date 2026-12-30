@@ -57,7 +57,11 @@ func firstMatch(t *Target, r *Result) *checks.Diagnosis {
 	case "go":
 		rules = append(rules, goMore, goRules)
 	case "java":
-		rules = append(rules, springRules, javaMore, javaRules)
+		rules = append(rules, springRules, moreLangs("kotlin", "scala"), javaMore, javaRules)
+	case "elixir", "dart", "swift", "zig", "haskell", "perl", "lua", "r":
+		rules = append(rules, moreLangs(t.Lang))
+	case "kotlin", "scala", "clojure": // on the JVM: Java's own errors too
+		rules = append(rules, moreLangs(t.Lang), javaMore, javaRules)
 	case "c":
 		rules = append(rules, cRules)
 	case "rust":
@@ -69,7 +73,7 @@ func firstMatch(t *Target, r *Result) *checks.Diagnosis {
 	case "dotnet":
 		rules = append(rules, dotnetRules)
 	default: // unknown command: let each language have a look
-		rules = append(rules, dotnetRules, rubyRules, phpRules, pythonSetup, pythonMore, pythonRules, nodeMore, installOutput, resolveRules, tsImport, nodeRules, goMore, goRules, springRules, javaMore, javaRules, rustSetup, rustRules, cRules)
+		rules = append(rules, moreLangs(moreLangOrder...), dotnetRules, rubyRules, phpRules, pythonSetup, pythonMore, pythonRules, nodeMore, installOutput, resolveRules, tsImport, nodeRules, goMore, goRules, springRules, javaMore, javaRules, rustSetup, rustRules, cRules)
 	}
 	rules = append(rules, missingFile, system)
 	for _, f := range rules {
@@ -122,7 +126,7 @@ func Where(t *Target, r *Result) (string, int) {
 		"python": {{`File "([^"]+)", line (\d+)`, true}},
 		"node":   {{`(?m)^(?:file://)?(/[^\s:]+|[A-Za-z]:[\\/][^\s:]+|/[A-Za-z]:/[^\s:]+):(\d+)$`, false}, {`\(?(?:file://)?((?:/|[A-Za-z]:[\\/])[^():\n]+):(\d+):\d+\)?`, false}},
 		"go":     {{`(?m)^\s*((?:[A-Za-z]:)?[^\s:]+\.go):(\d+)`, false}},
-		"java":   {{`(?m)^((?:[A-Za-z]:)?[^\s:]+\.java):(\d+): error`, false}, {`\(([\w$]+\.java):(\d+)\)`, false}},
+		"java":   {{`(?m)^((?:[A-Za-z]:)?[^\s:]+\.java):(\d+): error`, false}, {`\(([\w$]+\.(?:java|kt|scala|clj)):(\d+)\)`, false}},
 		"c":      {{`(?m)^((?:[A-Za-z]:)?[^\s:]+\.\w+):(\d+):\d+: (?:fatal )?error`, false}},
 		"rust":   {{`--> ([^\s:]+):(\d+)`, false}, {`panicked at ([^\s:]+):(\d+)`, false}},
 	}
@@ -235,11 +239,11 @@ var ReadsPort = regexp.MustCompile(`process\.env\.PORT\b|process\.env\[["']PORT[
 	`\b(?i:(?:get|lookup|must|read|load|default)\w*env|env)\w*\(\s*["']PORT["']|\benv(?:config)?:"PORT[",]`)
 
 func portRule(t *Target, r *Result) *checks.Diagnosis {
-	if !regexp.MustCompile(`(?i)EADDRINUSE|address already in use|already running on port \d+|port \d+ (is|was) (already )?in use|only one usage of each socket|forbidden by its access permissions|WinError 100(48|13)|EACCES.*:\d+|listen tcp.*(bind|permission)|BindException|port is already allocated|A server is already running on port`).MatchString(r.Out) {
+	if !regexp.MustCompile(`(?i)EADDRINUSE|address already in use|already running on port \d+|port \d+ (is|was) (already )?in use|only one usage of each socket|forbidden by its access permissions|WinError 100(48|13)|EACCES.*:\d+|listen tcp.*(bind|permission)|BindException|port is already allocated|Failed to create server socket \(|A server is already running on port`).MatchString(r.Out) {
 		return nil
 	}
 	port := 0
-	for _, re := range []string{`(?i)EADDRINUSE[^\n]*?:(\d{2,5})\b`, `EACCES[^\n]*?:(\d{2,5})\b`, `listen tcp[^\n]*?:(\d{2,5}): bind`, `Bind for [^\s]*?:(\d{2,5}) failed`,
+	for _, re := range []string{`Failed to create server socket [^\n]*port = (\d{2,5})`, `(?i)EADDRINUSE[^\n]*?:(\d{2,5})\b`, `EACCES[^\n]*?:(\d{2,5})\b`, `listen tcp[^\n]*?:(\d{2,5}): bind`, `Bind for [^\s]*?:(\d{2,5}) failed`,
 		`(?i)Failed to listen on \S+?:(\d{2,5}) `, `(?i)port (\d{2,5}) (?:is|was)`, `(?i)already running on port (\d{2,5})`, `(?i)in use[^\n]*?:(\d{2,5})\b`, `(?i):(\d{2,5})[^\n]*in use`, `\('[^']*', (\d{2,5})\)`} {
 		if m := checks.Find(re, r.Out); m != nil {
 			port, _ = strconv.Atoi(m[1])
@@ -438,6 +442,9 @@ func refused(t *Target, r *Result) *checks.Diagnosis {
 		return nil
 	}
 	m := checks.Find(`(?i)(?:ECONNREFUSED|refused|dial tcp|connect(?:ion)? to|host)[^\n]*?((?:\d{1,3}\.){3}\d{1,3}|localhost|\[?::1\]?):(\d{2,5})`, r.Out)
+	if m == nil { // Dart
+		m = checks.Find(`Connection refused [^\n]*address = ([\w.:]+), port = (\d{2,5})`, r.Out)
+	}
 	if m == nil { // Laravel: Host: 127.0.0.1, Port: 3306. Ruby: for "127.0.0.1" port 5432
 		m = checks.Find(`(?i)(?:Host: |for ")((?:\d{1,3}\.){3}\d{1,3}|localhost|::1)(?:, Port: |" port )(\d{2,5})`, r.Out)
 	}
