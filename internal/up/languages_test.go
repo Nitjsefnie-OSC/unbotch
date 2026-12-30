@@ -160,3 +160,24 @@ func TestBuiltProgram(t *testing.T) {
 		}
 	}
 }
+
+// .NET apps that share a project build it at the same time when each is started with dotnet run,
+// and stop each other. Two or more are built one after another first.
+func TestDotnetPartsBuildInTurn(t *testing.T) {
+	part := func(kind, build, run string) *plan.UpPart {
+		return &plan.UpPart{Kind: kind, Part: &plan.Part{Build: build, Run: run}}
+	}
+	a, b, c, d := part("dotnet", "", "dotnet run"), part("dotnet", "", "dotnet run --project src/Api/Api.csproj"), part("go", "", "go run ."), part("dotnet", "dotnet build", "dotnet watch")
+	inTurn([]*plan.UpPart{a, b, c, d})
+	for _, x := range []struct{ got, want string }{{a.Build, "dotnet build"}, {a.Run, "dotnet run --no-build"}, {b.Build, "dotnet build src/Api/Api.csproj"},
+		{b.Run, "dotnet run --no-build --project src/Api/Api.csproj"}, {c.Run, "go run ."}, {d.Run, "dotnet watch"}} {
+		if x.got != x.want {
+			t.Errorf("%q, want %q", x.got, x.want)
+		}
+	}
+	one := part("dotnet", "", "dotnet run")
+	inTurn([]*plan.UpPart{one, c})
+	if one.Run != "dotnet run" || one.Build != "" {
+		t.Errorf("one part alone: %q %q", one.Build, one.Run)
+	}
+}

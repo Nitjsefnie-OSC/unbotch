@@ -80,6 +80,24 @@ func builtProgram(dir, run, goos string) string {
 	return run
 }
 
+// inTurn builds .NET parts before they start when there are several. dotnet run builds too, and
+// parts that share a project would write the same files at the same time.
+func inTurn(parts []*plan.UpPart) {
+	var net []*plan.UpPart
+	for _, p := range parts {
+		if m := checks.Find(`^dotnet run( --project \S+)?$`, p.Run); p.Kind == "dotnet" && p.Build == "" && m != nil {
+			net = append(net, p)
+		}
+	}
+	if len(net) < 2 {
+		return
+	}
+	for _, p := range net {
+		p.Build = "dotnet build" + strings.TrimPrefix(strings.TrimPrefix(p.Run, "dotnet run"), " --project")
+		p.Run = "dotnet run --no-build" + strings.TrimPrefix(p.Run, "dotnet run")
+	}
+}
+
 // each changes every command of a part.
 func each(p *plan.UpPart, change func(string) string) {
 	for _, c := range []*string{&p.Install, &p.Build, &p.Test, &p.Run} {

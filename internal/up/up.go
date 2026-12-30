@@ -117,6 +117,7 @@ func UpCommand(args []string, o checks.Options) int {
 		term.Say(term.Red("unbotch up: ") + "nothing to run here. unbotch plan shows what I found")
 		return 2
 	}
+	inTurn(parts)
 	parts, err := upOrder(parts)
 	if err != nil {
 		term.Say(term.Red("unbotch up: ") + err.Error())

@@ -58,6 +58,9 @@ What changed in each release of unbotch. The format follows
   says when a part ends by itself before its port answers.
 - A dev server's proxy to port 9000 was taken for S3 storage, and a test helper's database for the app's.
 - A Rust project with several programs is planned with `--bin`, as cargo run alone would refuse.
+- .NET parts that share a project are built one after another in `unbotch up`: started together, they
+  stopped each other's builds.
+- A .NET stack trace with `openPermissions` in it was read as a refused file, whatever the real error was.
 - A folder that's only a part of a CMake project, or a Flutter app's runner, was planned as a program.
 - A Java class name with "eAcces" and a line number in it was read as a port already in use.
 - A missing pnpm was taken for a typo of npm, and `-y` ran npm in its place, which broke pnpm

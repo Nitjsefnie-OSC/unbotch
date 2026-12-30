@@ -22,10 +22,15 @@ func init() {
 		"dotnet": {
 			{re: rx(`Framework: 'Microsoft\.WindowsDesktop\.App', version '([\d.]+)[^']*'`), say: "the program is made with WPF or Windows Forms, whose runtime isn't here", try: "it runs only on Windows, with the .NET Desktop Runtime ${1}"},
 			{re: rx(`error NU1201: Project (\S+) is not compatible with (\S+) [^\n]*? supports?: (\S+)`), say: "${1} is built for ${3}, and a project that targets ${2} can't use it", try: "make the TargetFramework in one of the two project files fit the other: a project can use one built for the same .NET or an older one, or for netstandard"},
+			{re: rx(`The process cannot access the file '([^']+)' because it is being used by another process`), say: "another program is using ${1}", try: "often it's this same app still running, or a second build at the same time: stop the other one and run it again"},
 			{re: rx(`error CS0006: Metadata file '(?:[^']*[/\\])?([^'/\\]+)' could not be found`), say: "${1}, which another project here makes, hasn't been built", try: "its own build failed or was skipped: look for an earlier error, or build that project first with dotnet build. If two builds ran at once, run it again"},
 		},
 		"python": {
-			{re: rx(`(?s)in _execute_child\b.*FileNotFoundError: \[Errno 2\] No such file or directory: '([\w.-]+)'`), say: "it tried to start ${1}, which isn't installed, or isn't on your PATH", fix: showTool},
+			{re: rx(`The Werkzeug web server is not designed to run in production`), say: "Flask-SocketIO won't use Flask's development server here: it wants a real one when it isn't run from a terminal, or debug is off", try: "install eventlet or gevent-websocket, and it uses that. Only on your own machine: socketio.run(app, allow_unsafe_werkzeug=True)"},
+			{re: rx(`(?s)\b_execute_child\b.*FileNotFoundError: \[Errno 2\] No such file or directory: '([\w.-]+)'`), say: "it tried to start ${1}, which isn't installed, or isn't on your PATH", fix: showTool},
+		},
+		"php": {
+			{re: rx(`SQLSTATE\[HY000\] \[1045\] Access denied for user[^']*'([^']+)'`), say: "MySQL didn't accept the password for ${1}", try: "the user and password come from the project's settings (.env, or phpunit.xml for tests): make them match a user your MySQL has"},
 		},
 		"rust": {
 			{re: rx(`error: the following required arguments were not provided:\n\s*(\S[^\n]*(?:\n  \S[^\n]*)*)`), say: "it wants arguments that weren't given: ${1}", try: "add them after the command. --help lists what it takes. With cargo or npm they go after --"},
@@ -37,6 +42,7 @@ func init() {
 			{re: rx(`The system library \x60([^\x60]+)\x60 required by crate \x60([^\x60]+)\x60 was not found`), say: "the crate ${2} needs the library ${1}, which isn't installed", fix: showLib},
 		},
 		"node": {
+			{re: rx(`"(before|after) (each|all)" hook[^\n]*\n\s+Error: Timeout of (\d+)ms exceeded`), say: "the tests' \"${1} ${2}\" step didn't finish in ${3} ms, so no test ran", try: "it usually waits for something the tests need, like a database or Redis: start that first. If it's only slow, raise mocha's --timeout"},
 			{re: rx(`(?s)node_modules/(@types/[\w.-]+)/[^\n]*\n\s*(?:error )?TS(?:1005|1109|1110|1128|1139|1144)\b|node_modules/(@types/[\w.-]+)/[^\n]*error TS(?:1005|1109|1110|1128|1139|1144)\b`), say: "the project's TypeScript is too old for the ${1}${2} it has, which uses newer syntax", try: "update typescript, or keep ${1}${2} at a version from the time of this TypeScript. \"skipLibCheck\": true doesn't help with syntax"},
 		},
 		"ocaml": {
@@ -51,7 +57,7 @@ func init() {
 	}
 	langSays["elixir"] = append([]says{langSays["any"][len(langSays["any"])-1]}, langSays["elixir"]...)
 	// Before the plainer rules for the same tools.
-	langSays["dotnet"] = append(langSays["dotnet"][len(langSays["dotnet"])-3:], langSays["dotnet"][:len(langSays["dotnet"])-3]...)
+	langSays["dotnet"] = append(langSays["dotnet"][len(langSays["dotnet"])-4:], langSays["dotnet"][:len(langSays["dotnet"])-4]...)
 }
 
 func showTool(t *Target, m []string, d *checks.Diagnosis) {
