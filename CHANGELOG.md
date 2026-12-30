@@ -20,7 +20,18 @@ What changed in each release of unbotch. The format follows
 - A project installed with the wrong package manager is recognised: npm on `workspace:` or
   `catalog:`, a script that only allows pnpm, or yarn 1 on a yarn 4 project. The fix runs the right one.
 - A missing pytest, uvicorn, flask and other Python tools: unbotch runs the one in the project's
-  environment, or offers to install it there.
+  environment, or offers to install it there. uv, Poetry and Pipenv are offered through pipx.
+- Failing tests: for vitest, jest, mocha, Node's own runner, pytest, unittest and go test, unbotch
+  says how many failed, which came first and where. It also knows when a runner found no tests, and
+  which plugin brings a pytest fixture that's missing.
+- TypeScript and mypy errors: the first error in your own code, how many there are, and what the
+  usual ones need, like missing `@types` packages or a tsconfig setting.
+- An import that webpack, Vite, Rollup or esbuild can't resolve: whether the package is missing
+  from package.json or only from node_modules, or which file has the closest name.
+- Apps that check their settings at the start (envalid, zod, t3-env, joi, class-validator,
+  pydantic-settings): unbotch lists the settings that aren't set.
+- A package.json script that runs itself, packages locked to the closed registry.npm.taobao.org,
+  and MongoDB's old driver failing to connect.
 
 ### Fixed
 
@@ -28,6 +39,8 @@ What changed in each release of unbotch. The format follows
   workspaces. The project's packages are now installed with the project's own package manager.
 - For a missing `dotenv`, `run-s`, `biome`, `tauri` and 20 more commands, the advice names the
   package that has the command, not one with the command's name.
+- A JavaScript SyntaxError passed on by Vite was called Python's.
+- A line of a command's output in a README, like `Valid migrations: 4/8`, was planned as a setup step.
 - A database container that answers during its first setup and then stops is no longer called ready:
   `unbotch up` gives its exit code and the end of its log.
 

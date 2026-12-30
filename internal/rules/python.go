@@ -64,6 +64,9 @@ func (t *Target) pipInstall(args ...string) error {
 	return checks.Loud(py, append([]string{"-m", "pip", "install", "-q", "--disable-pip-version-check"}, args...)...)
 }
 
+// jsFrames is Node's version line or its stack: the SyntaxError beside it is JavaScript's.
+var jsFrames = regexp.MustCompile(`(?m)^Node\.js v|^\s+at .*\(?(?:node:|file://|\S+\.[cm]?[jt]sx?:\d+)`)
+
 func pythonRules(t *Target, r *Result) *checks.Diagnosis {
 	if m := checks.Find(`partially initialized module '([\w.]+)'`, r.Out); m != nil {
 		d := &checks.Diagnosis{Cause: "circular import: " + m[1] + " is being imported while it's still loading"}
@@ -143,7 +146,7 @@ func pythonRules(t *Target, r *Result) *checks.Diagnosis {
 		}
 		return d
 	}
-	if m := checks.Find(`(?m)^\s*((?:Syntax|Indentation|Tab)Error): (.+)$`, r.Out); m != nil && !nodeBuiltinMissing.MatchString(r.Out) && !strings.Contains(r.Out, "\nNode.js v") { // JavaScript's SyntaxError reads the same
+	if m := checks.Find(`(?m)^\s*((?:Syntax|Indentation|Tab)Error): (.+)$`, r.Out); m != nil && !nodeBuiltinMissing.MatchString(r.Out) && !jsFrames.MatchString(r.Out) { // JavaScript's SyntaxError reads the same
 		d := &checks.Diagnosis{Cause: "Python can't read this file: " + m[2]}
 		if strings.Contains(m[2], "Missing parentheses in call to 'print'") {
 			d.Advise("this is Python 2 code. Use print(...)")
@@ -158,6 +161,16 @@ func pythonRules(t *Target, r *Result) *checks.Diagnosis {
 	kind, msg := m[1], m[2]
 	if kind == "FileNotFoundError" || kind == "PermissionError" {
 		return nil // the shared file rules do this better
+	}
+	if kind == "ValidationError" {
+		if d := settingsRule(t, r); d != nil {
+			return d
+		}
+	}
+	if kind == "AssertionError" {
+		if d := testsFailed(t, r); d != nil {
+			return d
+		}
 	}
 	d := &checks.Diagnosis{Cause: kind + ": " + msg}
 	explain := map[string]string{
