@@ -211,7 +211,10 @@ func uniqueNames(parts []*Part) {
 // Services by the name plans use, with their usual port.
 var ServicePort = map[string]string{"postgres": "5432", "mysql": "3306", "redis": "6379", "mongodb": "27017",
 	"rabbitmq": "5672", "kafka": "9092", "elasticsearch": "9200", "nats": "4222",
-	"s3": "9000", "mail": "1025", "memcached": "11211", "meilisearch": "7700", "clickhouse": "8123", "qdrant": "6333", "sqlserver": "1433"}
+	"s3": "9000", "mail": "1025", "memcached": "11211", "meilisearch": "7700", "clickhouse": "8123", "qdrant": "6333", "sqlserver": "1433",
+	"cassandra": "9042", "neo4j": "7687", "couchdb": "5984", "mqtt": "1883", "typesense": "8108", "influxdb": "8086", "etcd": "2379",
+	"consul": "8500", "vault": "8200", "localstack": "4566", "temporal": "7233", "arangodb": "8529", "zookeeper": "2181",
+	"weaviate": "8080", "chroma": "8000", "dynamodb": "8000", "surrealdb": "8000", "gotenberg": "3000"}
 
 // needFrom adds a service the part needs, with why.
 func (p *Part) needFrom(service, why string) {
@@ -244,11 +247,10 @@ func envNeeds(root, dir string, p *Part) {
 			}
 			scheme := serviceOfScheme(m[1])
 			if scheme == "" {
-				for _, s := range checks.SortedKeys(ServicePort) {
-					if ServicePort[s] == m[3] {
-						scheme = s
-					}
-				}
+				scheme = serviceAtPort(checks.Atoi(m[3]))
+			}
+			if n := addressesIn(env[k], k); len(n) > 0 && m[1] == "" {
+				scheme = n[0].Service // the setting's name can say more than the port
 			}
 			p.needFrom(scheme, filepath.ToSlash(filepath.Join(dir, f))+" "+k)
 		}

@@ -189,7 +189,17 @@ build, test, run, ready.
   data in a named volume labelled made-by=unbotch (Memcached and Mailpit keep
   none, so they get none), Mailpit's inbox on 8025 and RabbitMQ's management page
   on 15672 when those ports are free, login details from .env passed by name
-  (never in a command line), and reused next time.
+  (never in a command line), and reused next time. It also starts SQL Server (only when the
+  app logs in as sa with a password its image accepts; the question names Microsoft's licence),
+  Cassandra, Neo4j, CouchDB, ArangoDB, SurrealDB, DynamoDB, InfluxDB, Typesense, Weaviate,
+  Chroma, MQTT (Mosquitto, no login), Temporal, LocalStack, Vault, Consul, etcd, ZooKeeper and
+  Gotenberg. A project with OpenSearch's client gets OpenSearch, and one whose migrations
+  create the postgis or timescaledb extension gets a PostgreSQL that has it.
+- **Extras.** A client for MQTT, Typesense, Weaviate, InfluxDB, etcd or ZooKeeper is listed as
+  optional until an address in the settings or the code names a server: many apps have one only
+  for notifications, search or metrics. Weaviate, Chroma, DynamoDB, SurrealDB and Gotenberg use
+  ports many programs do (3000, 8000, 8080), so it takes the setting's name, like
+  WEAVIATE_URL, to tell.
 - **Existing containers.** Compose runs with `--no-recreate`: a container that
   exists is started as it is, never replaced. Before asking, unbotch looks at
   them. One that publishes another port than the app expects isn't started or

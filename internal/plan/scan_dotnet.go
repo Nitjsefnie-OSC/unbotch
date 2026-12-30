@@ -25,7 +25,8 @@ var (
 var nugetServices = []struct{ pkg, svc string }{{"Npgsql", "postgres"}, {"MySqlConnector", "mysql"}, {"Pomelo.EntityFrameworkCore.MySql", "mysql"}, {"MySql.Data", "mysql"},
 	{"Microsoft.EntityFrameworkCore.SqlServer", "sqlserver"}, {"Microsoft.Data.SqlClient", "sqlserver"}, {"MongoDB.Driver", "mongodb"}, {"StackExchange.Redis", "redis"},
 	{"Microsoft.Extensions.Caching.StackExchangeRedis", "redis"}, {"RabbitMQ.Client", "rabbitmq"}, {"MassTransit.RabbitMQ", "rabbitmq"}, {"Confluent.Kafka", "kafka"},
-	{"Elastic.Clients.Elasticsearch", "elasticsearch"}, {"NATS.Net", "nats"}, {"MeiliSearch", "meilisearch"}, {"Qdrant.Client", "qdrant"}}
+	{"Elastic.Clients.Elasticsearch", "elasticsearch"}, {"NATS.Net", "nats"}, {"MeiliSearch", "meilisearch"}, {"Qdrant.Client", "qdrant"},
+	{"CassandraCSharpDriver", "cassandra"}, {"Neo4j.Driver", "neo4j"}, {"MQTTnet", "mqtt"}, {"InfluxDB.Client", "influxdb"}, {"Temporalio", "temporal"}}
 
 func scanDotnet(root, dir string) ([]*Part, bool) {
 	var files []string

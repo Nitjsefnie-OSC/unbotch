@@ -74,7 +74,67 @@ var serviceKinds = []struct {
 	{"meilisearch", nil, []string{"meilisearch"}},
 	{"clickhouse", []string{"clickhouse"}, []string{"clickhouse-server", "clickhouse"}},
 	{"qdrant", nil, []string{"qdrant"}},
-	{"sqlserver", []string{"sqlserver", "mssql"}, []string{"mssql/server", "azure-sql-edge"}},
+	{"sqlserver", []string{"sqlserver", "mssql"}, []string{"server", "azure-sql-edge"}}, // mcr.microsoft.com/mssql/server
+	{"cassandra", []string{"cassandra"}, []string{"cassandra", "scylla"}},
+	{"neo4j", []string{"neo4j", "bolt", "neo4j+s", "bolt+s"}, []string{"neo4j"}},
+	{"couchdb", []string{"couchdb"}, []string{"couchdb"}},
+	{"mqtt", []string{"mqtt", "mqtts"}, []string{"eclipse-mosquitto", "mosquitto", "emqx"}},
+	{"typesense", nil, []string{"typesense"}},
+	{"influxdb", []string{"influxdb"}, []string{"influxdb"}},
+	{"etcd", []string{"etcd"}, []string{"etcd"}},
+	{"consul", []string{"consul"}, []string{"consul"}},
+	{"vault", nil, []string{"vault"}},
+	{"localstack", nil, []string{"localstack", "localstack-pro"}},
+	{"temporal", nil, []string{"temporal", "auto-setup"}},
+	{"arangodb", nil, []string{"arangodb"}},
+	{"zookeeper", []string{"zookeeper"}, []string{"zookeeper", "cp-zookeeper"}},
+	{"weaviate", nil, []string{"weaviate"}},
+	{"chroma", nil, []string{"chroma"}},
+	{"dynamodb", nil, []string{"dynamodb-local"}},
+	{"surrealdb", nil, []string{"surrealdb"}},
+	{"gotenberg", nil, []string{"gotenberg"}},
+}
+
+// sharedPort are services whose usual port many programs of a project's own use too (3000, 8000,
+// 8080): the port alone says nothing about them.
+var sharedPort = map[string]bool{"weaviate": true, "chroma": true, "dynamodb": true, "surrealdb": true, "gotenberg": true}
+
+// namedServices are services an http or ws address belongs to when its setting's name says so,
+// like WEAVIATE_URL.
+var namedServices = []struct {
+	name *regexp.Regexp
+	svc  string
+}{
+	{regexp.MustCompile(`(?i)LOCALSTACK`), "localstack"},
+	{regexp.MustCompile(`(?i)DYNAMO`), "dynamodb"},
+	{regexp.MustCompile(`(?i)S3|MINIO|BUCKET`), "s3"},
+	{regexp.MustCompile(`(?i)WEAVIATE`), "weaviate"},
+	{regexp.MustCompile(`(?i)CHROMA(?:DB)?_`), "chroma"},
+	{regexp.MustCompile(`(?i)SURREAL`), "surrealdb"},
+	{regexp.MustCompile(`(?i)GOTENBERG`), "gotenberg"},
+	{regexp.MustCompile(`(?i)TYPESENSE`), "typesense"},
+	{regexp.MustCompile(`(?i)INFLUX`), "influxdb"},
+	{regexp.MustCompile(`(?i)COUCH(?:DB)?_`), "couchdb"},
+	{regexp.MustCompile(`(?i)ARANGO`), "arangodb"},
+}
+
+// namedService is the service a setting's name says an http address is for, or "".
+func namedService(key, scheme string, host string, port int) string {
+	if scheme != "http" && scheme != "https" && scheme != "ws" && scheme != "wss" {
+		return ""
+	}
+	if port == 4566 && localHost(host) {
+		return "localstack" // it answers for S3, DynamoDB and the rest of AWS
+	}
+	for _, n := range namedServices {
+		if n.name.MatchString(key) {
+			if n.svc != "s3" && port == 0 && !localHost(host) {
+				return "" // a hosted one: nothing to check or start
+			}
+			return n.svc
+		}
+	}
+	return ""
 }
 
 func serviceOfScheme(scheme string) string {
@@ -108,7 +168,7 @@ func ServiceOfImage(image string) string { return serviceOfImage(image) }
 // serviceAtPort names the service a port usually belongs to, or "".
 func serviceAtPort(port int) string {
 	for _, s := range checks.SortedKeys(ServicePort) {
-		if ServicePort[s] == strconv.Itoa(port) {
+		if ServicePort[s] == strconv.Itoa(port) && !sharedPort[s] {
 			return s
 		}
 	}
@@ -150,8 +210,8 @@ func addressesIn(s, keyHint string) []Need {
 		}
 		svc := serviceOfScheme(scheme)
 		byPort := false
-		if svc == "" && regexp.MustCompile(`(?i)S3|MINIO|BUCKET`).MatchString(keyHint) && (scheme == "http" || scheme == "https") {
-			svc = "s3"
+		if svc == "" {
+			svc = namedService(keyHint, scheme, host, port)
 		}
 		if svc == "" {
 			if port == 0 {
@@ -194,8 +254,12 @@ func addressesIn(s, keyHint string) []Need {
 // speaksHTTP: an http address on a service's usual port is that service only when it speaks HTTP.
 // Port 9000 is many programs' own, so it takes a setting's name to say S3.
 func speaksHTTP(svc, scheme string) bool {
-	return (scheme != "http" && scheme != "https") || svc == "elasticsearch" || svc == "meilisearch" || svc == "clickhouse" || svc == "qdrant"
+	return (scheme != "http" && scheme != "https") || httpServices[svc]
 }
+
+// httpServices speak HTTP on a port of their own.
+var httpServices = map[string]bool{"elasticsearch": true, "meilisearch": true, "clickhouse": true, "qdrant": true, "couchdb": true,
+	"typesense": true, "influxdb": true, "etcd": true, "consul": true, "vault": true, "localstack": true, "arangodb": true}
 
 // envEntry is one line of a .env file.
 type envEntry struct {
@@ -774,7 +838,11 @@ func NeedsOf(p *UpPart, all []*UpPart) []Need {
 var ServiceNames = map[string]string{"postgres": "PostgreSQL", "mysql": "MySQL", "redis": "Redis", "mongodb": "MongoDB",
 	"rabbitmq": "RabbitMQ", "kafka": "Kafka", "elasticsearch": "Elasticsearch", "nats": "NATS",
 	"s3": "MinIO/S3 storage", "mail": "Mailpit/MailHog (mail)", "memcached": "Memcached", "meilisearch": "Meilisearch",
-	"clickhouse": "ClickHouse", "qdrant": "Qdrant", "sqlserver": "SQL Server"}
+	"clickhouse": "ClickHouse", "qdrant": "Qdrant", "sqlserver": "SQL Server",
+	"cassandra": "Cassandra", "neo4j": "Neo4j", "couchdb": "CouchDB", "mqtt": "an MQTT broker (Mosquitto)", "typesense": "Typesense",
+	"influxdb": "InfluxDB", "etcd": "etcd", "consul": "Consul", "vault": "Vault", "localstack": "LocalStack (AWS)", "temporal": "Temporal",
+	"arangodb": "ArangoDB", "zookeeper": "ZooKeeper", "weaviate": "Weaviate", "chroma": "Chroma", "dynamodb": "DynamoDB",
+	"surrealdb": "SurrealDB", "gotenberg": "Gotenberg"}
 
 // PortFor is the port of c that serves kind: its usual one, or its only one.
 func (c ComposeSvc) PortFor(kind string) (ComposePort, bool) {

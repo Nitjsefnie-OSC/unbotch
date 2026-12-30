@@ -48,12 +48,12 @@ func Diagnose(t *Target, r *Result) *checks.Diagnosis {
 
 // firstMatch is what the first rule that knows the error in r says, or nil.
 func firstMatch(t *Target, r *Result) *checks.Diagnosis {
-	rules := []rule{notFound, watchLimit, npmScriptRule, nodeTooOld, portRule, envFileRule, envRule, mongooseUndefinedRule, composeNameRule, patternRules, ipv6Local, refused, dbRules, netRules, dockerRules, infraRules}
+	rules := []rule{notFound, watchLimit, wrongManager, npmScriptRule, nodeTooOld, portRule, envFileRule, envRule, mongooseUndefinedRule, composeNameRule, patternRules, ipv6Local, refused, dbRules, netRules, dockerRules, infraRules}
 	switch t.Lang {
 	case "python":
 		rules = append(rules, pythonSetup, pythonMore, pythonRules)
 	case "node":
-		rules = append(rules, nodeMore, installRule, installOutput, resolveRules, nodeRules)
+		rules = append(rules, nodeMore, installRule, installOutput, resolveRules, tsImport, nodeRules)
 	case "go":
 		rules = append(rules, goMore, goRules)
 	case "java":
@@ -69,10 +69,28 @@ func firstMatch(t *Target, r *Result) *checks.Diagnosis {
 	case "dotnet":
 		rules = append(rules, dotnetRules)
 	default: // unknown command: let each language have a look
-		rules = append(rules, dotnetRules, rubyRules, phpRules, pythonSetup, pythonMore, pythonRules, nodeMore, installOutput, resolveRules, nodeRules, goMore, goRules, springRules, javaMore, javaRules, rustSetup, rustRules, cRules)
+		rules = append(rules, dotnetRules, rubyRules, phpRules, pythonSetup, pythonMore, pythonRules, nodeMore, installOutput, resolveRules, tsImport, nodeRules, goMore, goRules, springRules, javaMore, javaRules, rustSetup, rustRules, cRules)
 	}
 	rules = append(rules, missingFile, system)
 	for _, f := range rules {
+		d := f(t, r)
+		if d == nil {
+			continue
+		}
+		if d.Echo { // it only repeats the program's own error: a rule for its tool says more
+			if more := saysMore(t, r); more != nil {
+				return more
+			}
+		}
+		return d
+	}
+	return saysMore(t, r)
+}
+
+// saysMore are the rules for what test runners, type checkers, bundlers and settings checkers
+// report. They come last: when a test fails because a package is missing, that's the cause.
+func saysMore(t *Target, r *Result) *checks.Diagnosis {
+	for _, f := range []rule{settingsRule, ownScriptLoop, bundlerCantResolve, tsErrors, testsFailed} {
 		if d := f(t, r); d != nil {
 			return d
 		}
@@ -165,6 +183,12 @@ func notFound(t *Target, r *Result) *checks.Diagnosis {
 		d.Advise("install it with: winget install ezwinports.make   (Makefiles written for Linux may still need Git Bash)")
 	} else if n == "mvn" || n == "gradle" || n == "java" || n == "go" || n == "node" || n == "gcc" || n == "g++" || n == "rustc" {
 		d.Advise("install %s, then open a new terminal so PATH is refreshed", n)
+	} else if checks.Contains(managers, n) {
+		offerManager(d, n)
+	} else if missingPyTool(t, d, n) {
+		return d
+	} else if g := PyManagerInstall(n); g.Ready() {
+		d.Fixes = []checks.Fix{{Desc: "install " + n + ": " + g.String(), Does: "installs " + n + " for every project on this computer", Apply: func() error { return g.Run(n) }}}
 	} else if how := ToolInstall(n, runtime.GOOS); how != "" {
 		for _, l := range []struct{ file, tool string }{{"uv.lock", "uv"}, {"poetry.lock", "poetry"}, {"Pipfile", "pipenv"}} {
 			if l.tool == n && checks.Exists(l.file) {
@@ -183,6 +207,9 @@ func notFound(t *Target, r *Result) *checks.Diagnosis {
 
 // closestTool is the common tool n is a typo for: one letter off, or two letters swapped.
 func closestTool(n string) string {
+	if checks.Contains(commonTools, n) {
+		return "" // it's spelled right: pnpm isn't a typo of npm
+	}
 	if c := checks.Closest(n, commonTools); c != "" {
 		return c
 	}
@@ -335,6 +362,13 @@ func envRule(t *Target, r *Result) *checks.Diagnosis {
 	if name == "" || t.HasEnv(name) {
 		return nil
 	}
+	return missingEnv(t, name)
+}
+
+// missingEnv says a setting isn't set, and where its value could come from: a .env nothing
+// loaded, a sample, or the command line.
+func missingEnv(t *Target, name string) *checks.Diagnosis {
+	env := checks.ParseEnvFile(".env")
 	d := &checks.Diagnosis{Cause: "the environment variable " + name + " isn't set"}
 	if f, n, _ := checks.Grep(regexp.MustCompile(`["'.]` + name + `\b`)); f != "" {
 		d.File, d.Line = f, n

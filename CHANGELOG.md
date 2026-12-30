@@ -7,10 +7,51 @@ What changed in each release of unbotch. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `unbotch up` can start 19 more services in a container of its own: SQL Server, Cassandra, Neo4j,
+  CouchDB, ArangoDB, SurrealDB, DynamoDB, InfluxDB, Typesense, Weaviate, Chroma, MQTT, Temporal,
+  LocalStack, Vault, Consul, etcd, ZooKeeper and Gotenberg. Each takes the login or token in the app's
+  settings. `unbotch plan` finds them by their clients and addresses.
+- A project with OpenSearch's client gets OpenSearch, which Elasticsearch's image can't stand in
+  for. One whose migrations create PostGIS or TimescaleDB gets a PostgreSQL that has it.
+- When a project needs pnpm, yarn or bun and it isn't installed, `unbotch up` and a failed command
+  offer to install it, in the version the project asks for. They ask first, always.
+- A project installed with the wrong package manager is recognised: npm on `workspace:` or
+  `catalog:`, a script that only allows pnpm, or yarn 1 on a yarn 4 project. The fix runs the right one.
+- A missing pytest, uvicorn, flask and other Python tools: unbotch runs the one in the project's
+  environment, or offers to install it there. uv, Poetry and Pipenv are offered through pipx.
+- Failing tests: for vitest, jest, mocha, Node's own runner, pytest, unittest and go test, unbotch
+  says how many failed, which came first and where. It also knows when a runner found no tests, and
+  which plugin brings a pytest fixture that's missing.
+- TypeScript and mypy errors: the first error in your own code, how many there are, and what the
+  usual ones need, like missing `@types` packages or a tsconfig setting.
+- An import that webpack, Vite, Rollup or esbuild can't resolve: whether the package is missing
+  from package.json or only from node_modules, or which file has the closest name.
+- Apps that check their settings at the start (envalid, zod, t3-env, joi, class-validator,
+  pydantic-settings): unbotch lists the settings that aren't set.
+- A package.json script that runs itself, packages locked to the closed registry.npm.taobao.org,
+  and MongoDB's old driver failing to connect.
+
 ### Fixed
 
+- A missing pnpm was taken for a typo of npm, and `-y` ran npm in its place, which broke pnpm
+  workspaces. The project's packages are now installed with the project's own package manager.
+- For a missing `dotenv`, `run-s`, `biome`, `tauri` and 20 more commands, the advice names the
+  package that has the command, not one with the command's name.
+- A JavaScript SyntaxError passed on by Vite was called Python's.
+- A line of a command's output in a README, like `Valid migrations: 4/8`, was planned as a setup step.
 - A database container that answers during its first setup and then stops is no longer called ready:
   `unbotch up` gives its exit code and the end of its log.
+
+### Docs and website
+
+- The website has search on every page (press `/` or Ctrl+K). It finds error pages, docs and
+  releases, and you can paste a whole error into it.
+- [Release notes](https://pritam-ago.github.io/unbotch/releases/) are on the website, with every
+  change in each release.
+- The home page shows what each main command prints. In the docs, the list at the side marks the
+  part you're reading. Links to GitHub open in a new tab.
 
 ## [0.9.0] - 2026-12-30
 

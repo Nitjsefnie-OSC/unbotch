@@ -2,11 +2,8 @@ package up
 
 import (
 	"bytes"
-	"fmt"
 	"os"
-	"path/filepath"
 	"regexp"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -22,69 +19,6 @@ var nodeVersionNow = rules.NodeVersion
 
 // progressEvery is how often a long step says it's still running.
 var progressEvery = 30 * time.Second
-
-// nodeAtLeast says whether version v ("22.11.0", "v16.20.2") is at least major.minor.
-func nodeAtLeast(v string, major, minor int) bool {
-	f := strings.Split(strings.TrimPrefix(v, "v"), ".")
-	ma, _ := strconv.Atoi(f[0])
-	mi := 0
-	if len(f) > 1 {
-		mi, _ = strconv.Atoi(f[1])
-	}
-	return ma > major || ma == major && mi >= minor
-}
-
-// pnpmNode is the oldest Node each pnpm major runs on.
-var pnpmNode = map[int][2]int{10: {18, 12}, 9: {18, 12}, 8: {16, 14}, 7: {14, 6}, 6: {12, 17}}
-
-// managerInstall is how to install tool (pnpm or yarn) so it works on Node node (the version
-// here, "" if unknown). field is package.json's packageManager, like "pnpm@9.15.0+sha512...":
-// that version, when it's the same tool.
-func managerInstall(tool, node, field string) string {
-	want := ""
-	if name, v, ok := strings.Cut(field, "@"); ok && name == tool {
-		want = strings.SplitN(v, "+", 2)[0]
-	}
-	switch tool {
-	case "pnpm":
-		if want != "" {
-			major, _ := strconv.Atoi(strings.SplitN(want, ".", 2)[0])
-			if need, ok := pnpmNode[major]; ok && node != "" && !nodeAtLeast(node, need[0], need[1]) {
-				return fmt.Sprintf("pnpm %s needs Node %d.%d or newer, and this is Node %s (package.json's packageManager asks for that pnpm): use a newer Node for this project (nvm, fnm or volta), then npm install -g pnpm@%s",
-					want, need[0], need[1], strings.TrimPrefix(node, "v"), want)
-			}
-			return "npm install -g pnpm@" + want + " (the version packageManager in package.json asks for)"
-		}
-		switch {
-		case node == "" || nodeAtLeast(node, 18, 12):
-			return "npm install -g pnpm"
-		case nodeAtLeast(node, 16, 14):
-			return "npm install -g pnpm@8 (the last pnpm for Node " + strings.TrimPrefix(node, "v") + ")"
-		case nodeAtLeast(node, 14, 6):
-			return "npm install -g pnpm@7 (the last pnpm for Node " + strings.TrimPrefix(node, "v") + ")"
-		}
-		return "npm install -g pnpm@6 (the last pnpm for Node " + strings.TrimPrefix(node, "v") + ")"
-	case "yarn":
-		if want != "" && !strings.HasPrefix(want, "1.") {
-			if node != "" && !nodeAtLeast(node, 16, 10) {
-				return fmt.Sprintf("yarn %s (packageManager in package.json) comes through corepack, which needs Node 16.10 or newer, and this is Node %s", want, strings.TrimPrefix(node, "v"))
-			}
-			return "corepack enable (it comes with Node; it then runs yarn " + want + ", as packageManager in package.json asks)"
-		}
-		return "npm install -g yarn"
-	}
-	return ""
-}
-
-// packageManagerField is packageManager from the package.json in dir, or in root.
-func packageManagerField(root, dir string) string {
-	for _, d := range []string{dir, root} {
-		if pkg := plan.ReadJSONPkg(filepath.Join(d, "package.json")); pkg != nil && pkg.PackageManager != "" {
-			return pkg.PackageManager
-		}
-	}
-	return ""
-}
 
 // stepBuf keeps a step's output as it comes, for its last line while it runs.
 type stepBuf struct {

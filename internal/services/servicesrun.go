@@ -688,7 +688,11 @@ func loginCommands(kind string, login []string) (env []string, cmds [][]string) 
 // app's port answering (port 0: its running state). A one-shot service that exits with 0 has
 // done its job. Then it tries the app's login details.
 func (s svcStart) waitReady(label, id, kind string, port, inPort int, login []string) {
-	deadline := time.Now().Add(serviceWait)
+	wait := serviceWait
+	if s.kind == "container" && containerImages[kind].slow && os.Getenv("UNBOTCH_SERVICE_WAIT") == "" {
+		wait *= 2
+	}
+	deadline := time.Now().Add(wait)
 	said := false
 	noTool := "" // the tools to ask it with that its image doesn't have
 	for {
@@ -704,6 +708,8 @@ func (s svcStart) waitReady(label, id, kind string, port, inPort int, login []st
 			return
 		case health == "healthy":
 			ok = true
+		case health == "starting" && port > 0 && readyPage[kind] != "": // some images look at themselves only once in a while
+			ok = pageAnswers(kind, port)
 		case health == "starting" || health == "unhealthy":
 		case state == "running" && readyCommands(kind, inPort) != nil && noTool == "":
 			var known bool
@@ -716,24 +722,24 @@ func (s svcStart) waitReady(label, id, kind string, port, inPort int, login []st
 			return
 		case state == "running" && port < 0:
 		case state == "running":
-			ok = port == 0 || checks.Listening("127.0.0.1:"+strconv.Itoa(port))
+			ok = port == 0 || checks.Listening("127.0.0.1:"+strconv.Itoa(port)) && (readyPage[kind] == "" || pageAnswers(kind, port))
 		}
 		if ok {
 			break
 		}
 		if time.Now().After(deadline) {
 			if port < 0 {
-				term.Say(term.Yellow("services: ") + fmt.Sprintf("%s is still running after %s; if it's a one-time job, it hasn't finished", label, serviceWait))
+				term.Say(term.Yellow("services: ") + fmt.Sprintf("%s is still running after %s; if it's a one-time job, it hasn't finished", label, wait))
 				return
 			}
 			if noTool != "" {
-				term.Say(term.Yellow("services: ") + fmt.Sprintf("%s doesn't answer on port %d after %s, and its image has no %s to ask it more; the app may fail to connect", label, port, serviceWait, noTool))
+				term.Say(term.Yellow("services: ") + fmt.Sprintf("%s doesn't answer on port %d after %s, and its image has no %s to ask it more; the app may fail to connect", label, port, wait, noTool))
 				return
 			}
-			term.Say(term.Yellow("services: ") + fmt.Sprintf("%s still isn't ready after %s; the app may fail to connect", label, serviceWait))
+			term.Say(term.Yellow("services: ") + fmt.Sprintf("%s still isn't ready after %s; the app may fail to connect", label, wait))
 			return
 		}
-		if !said && time.Until(deadline) < serviceWait-5*time.Second {
+		if !said && time.Until(deadline) < wait-5*time.Second {
 			said = true
 			term.Say(term.Dim("services: waiting for " + label + " to accept commands..."))
 		}

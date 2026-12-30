@@ -46,6 +46,8 @@ type svcStart struct {
 	hostname                          bool     // run it with the container's name as its host name
 	ui                                int      // a web page it serves on this port, published when free
 	uiName                            string
+	also                              int      // a second port clients use, published when free
+	ask                               string   // what the question adds, like a licence
 	buckets                           []string // S3 buckets the app names, made once it is ready
 }
 
@@ -61,6 +63,9 @@ type containerImage struct {
 	hostname       bool // a fixed host name: RabbitMQ keeps its data under the node's name
 	ui             int
 	uiName         string // what the web page is, for people
+	also           int    // a second port clients use, published when free
+	slow           bool   // it can take minutes to start
+	note           string // what to know before saying yes
 }
 
 // containerImages are the services unbotch may start in a new container.
@@ -81,8 +86,34 @@ var containerImages = map[string]containerImage{
 	"s3": {image: "versity/versitygw:v1.12.0", dataDir: "/data", port: 9000, cmd: []string{"--port", ":9000", "posix", "/data"}},
 	"elasticsearch": {image: "elasticsearch:8.19.9", dataDir: "/usr/share/elasticsearch/data", port: 9200, env: func(int) []string {
 		return []string{"discovery.type=single-node", "xpack.security.enabled=false", "ES_JAVA_OPTS=-Xms512m -Xmx512m"}
-	}},
+	}, slow: true},
+	"sqlserver": {image: "mcr.microsoft.com/mssql/server:2022-CU21-ubuntu-22.04", dataDir: "/var/opt/mssql", port: 1433, env: fixed("ACCEPT_EULA=Y"), slow: true,
+		note: "Starting it accepts Microsoft's licence for SQL Server, https://go.microsoft.com/fwlink/?LinkId=746388"},
+	"cassandra": {image: "cassandra:5.0", dataDir: "/var/lib/cassandra", port: 9042, env: fixed("MAX_HEAP_SIZE=512M", "HEAP_NEWSIZE=128M"), slow: true},
+	"neo4j":     {image: "neo4j:5-community", dataDir: "/data", port: 7687, ui: 7474, uiName: "Neo4j's browser", slow: true},
+	"couchdb":   {image: "couchdb:3.5", dataDir: "/opt/couchdb/data", port: 5984},
+	"mqtt":      {image: "eclipse-mosquitto:2", port: 1883, cmd: []string{"mosquitto", "-c", "/mosquitto-no-auth.conf"}},
+	"typesense": {image: "typesense/typesense:29.0", dataDir: "/data", port: 8108, cmd: []string{"--data-dir", "/data"}},
+	"influxdb":  {image: "influxdb:2.7", dataDir: "/var/lib/influxdb2", port: 8086, env: fixed("DOCKER_INFLUXDB_INIT_MODE=setup")},
+	"etcd": {image: "gcr.io/etcd-development/etcd:v3.6.5", dataDir: "/etcd-data", port: 2379,
+		cmd: []string{"etcd", "--data-dir", "/etcd-data", "--listen-client-urls", "http://0.0.0.0:2379", "--advertise-client-urls", "http://127.0.0.1:2379"}},
+	"consul":     {image: "hashicorp/consul:1.21", port: 8500, cmd: []string{"agent", "-dev", "-client", "0.0.0.0"}},
+	"vault":      {image: "hashicorp/vault:1.20", port: 8200, env: fixed("SKIP_SETCAP=1"), cmd: []string{"server", "-dev", "-dev-listen-address=0.0.0.0:8200"}},
+	"localstack": {image: "localstack/localstack:4.9", port: 4566, slow: true},
+	"temporal": {image: "temporalio/temporal:1.5.0", port: 7233, cmd: []string{"server", "start-dev", "--ip", "0.0.0.0"},
+		ui: 8233, uiName: "Temporal's web page"},
+	"arangodb":  {image: "arangodb:3.12", dataDir: "/var/lib/arangodb3", port: 8529},
+	"zookeeper": {image: "zookeeper:3.9", dataDir: "/data", port: 2181},
+	"weaviate": {image: "semitechnologies/weaviate:1.33.4", dataDir: "/var/lib/weaviate", port: 8080, also: 50051,
+		env: fixed("AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED=true", "PERSISTENCE_DATA_PATH=/var/lib/weaviate", "CLUSTER_HOSTNAME=node1")},
+	"chroma":    {image: "chromadb/chroma:1.3.0", dataDir: "/data", port: 8000},
+	"dynamodb":  {image: "amazon/dynamodb-local:3.1.0", port: 8000, cmd: []string{"-jar", "DynamoDBLocal.jar", "-inMemory", "-sharedDb"}},
+	"surrealdb": {image: "surrealdb/surrealdb:v2.3", port: 8000, cmd: []string{"start"}},
+	"gotenberg": {image: "gotenberg/gotenberg:8", port: 3000},
 }
+
+// fixed are settings that don't depend on the port.
+func fixed(env ...string) func(int) []string { return func(int) []string { return env } }
 
 // kafkaInside is a second listener for tools inside the container: the first one tells clients
 // to come back on the host's port, which inside the container nothing listens on.
@@ -166,9 +197,7 @@ func planStarts(root, project string, dirs []string, missing []plan.Need, winSer
 		if !ok {
 			continue
 		}
-		if n.Service == "postgres" && usesPgvector(root, dirs) {
-			img.image = pgvectorImage // the official image has no vector extension
-		}
+		img = imageFor(n.Service, img, root, dirs)
 		covered[n.Service] = true
 		name := "unbotch-" + slug(project) + "-" + n.Service
 		s := svcStart{kind: "container", needs: []plan.Need{n}, container: name, image: img.image,
@@ -177,6 +206,10 @@ func planStarts(root, project string, dirs []string, missing []plan.Need, winSer
 			s.volume = name + "-data"
 		}
 		s.secretEnv, s.cmd = containerLogin(root, n)
+		if n.Service == "sqlserver" && len(s.secretEnv) == 0 {
+			covered[n.Service] = false
+			continue // its image takes only sa, with a strong password, and the app logs in as someone else
+		}
 		if n.Service == "s3" {
 			s.buckets = s3Buckets(root, n)
 		}
@@ -189,7 +222,7 @@ func planStarts(root, project string, dirs []string, missing []plan.Need, winSer
 		if img.env != nil {
 			s.settings = img.env(n.Port)
 		}
-		s.hostname, s.ui, s.uiName = img.hostname, img.ui, img.uiName
+		s.hostname, s.ui, s.uiName, s.also, s.ask = img.hostname, img.ui, img.uiName, img.also, img.note
 		out = append(out, s)
 	}
 	return out
@@ -340,6 +373,7 @@ func containerLogin(root string, n plan.Need) (env []string, cmd []string) {
 			env = append(env, k+"="+v)
 		}
 	}
+	beside := func(name string) string { return besideNeed(root, n, regexp.MustCompile("(?i)"+name+"$")) }
 	switch n.Service {
 	case "mongodb":
 		if user != "" && pass != "" {
@@ -391,6 +425,47 @@ func containerLogin(root string, n plan.Need) (env []string, cmd []string) {
 		if pass == "" {
 			add("CLICKHOUSE_SKIP_USER_SETUP", "1") // else the image lets a user without a password in only from inside
 		}
+	case "sqlserver":
+		if strings.EqualFold(user, "sa") && strongPassword(pass) {
+			add("MSSQL_SA_PASSWORD", pass)
+		}
+	case "neo4j": // its first user is always neo4j, and it refuses the default password
+		if pass == "" {
+			user, pass = beside("NEO4J_USER(?:NAME)?"), beside("NEO4J_PASS(?:WORD)?")
+		}
+		if (user == "" || user == "neo4j") && len(pass) >= 8 && pass != "password" {
+			add("NEO4J_AUTH", "neo4j/"+pass)
+		} else {
+			add("NEO4J_AUTH", "none")
+		}
+	case "couchdb": // it doesn't start without an admin
+		if pass == "" {
+			user, pass = beside("COUCH(?:DB)?_USER(?:NAME)?"), beside("COUCH(?:DB)?_PASS(?:WORD)?")
+		}
+		add("COUCHDB_USER", orElse(user, "admin"))
+		add("COUCHDB_PASSWORD", orElse(pass, "password"))
+	case "typesense":
+		add("TYPESENSE_API_KEY", orElse(beside("TYPESENSE_(?:ADMIN_)?(?:API_)?KEY"), "xyz")) // xyz is its docs' own
+	case "influxdb":
+		add("DOCKER_INFLUXDB_INIT_USERNAME", orElse(beside("INFLUX(?:DB)?_USER(?:NAME)?"), "admin"))
+		add("DOCKER_INFLUXDB_INIT_PASSWORD", longEnough(beside("INFLUX(?:DB)?_PASS(?:WORD)?")))
+		add("DOCKER_INFLUXDB_INIT_ORG", orElse(beside("INFLUX(?:DB)?_ORG(?:ANIZATION)?"), "local"))
+		add("DOCKER_INFLUXDB_INIT_BUCKET", orElse(beside("INFLUX(?:DB)?_BUCKET"), "local"))
+		add("DOCKER_INFLUXDB_INIT_ADMIN_TOKEN", beside(`INFLUX(?:DB)?_(?:ADMIN_|API_)?TOKEN`))
+	case "vault":
+		add("VAULT_DEV_ROOT_TOKEN_ID", orElse(beside("VAULT_(?:DEV_ROOT_)?TOKEN(?:_ID)?"), "root"))
+	case "arangodb":
+		if pass == "" {
+			pass = beside("ARANGO(?:DB)?_(?:ROOT_)?PASS(?:WORD)?")
+		}
+		if pass != "" {
+			add("ARANGO_ROOT_PASSWORD", pass)
+		} else {
+			add("ARANGO_NO_AUTH", "1")
+		}
+	case "surrealdb":
+		add("SURREAL_USER", orElse(beside("SURREAL(?:DB)?_USER(?:NAME)?"), "root"))
+		add("SURREAL_PASS", orElse(beside("SURREAL(?:DB)?_PASS(?:WORD)?"), "root"))
 	case "rabbitmq": // without these, the image's own guest login, which the app most likely uses
 		if user != "" && pass != "" && !(user == "guest" && pass == "guest") {
 			add("RABBITMQ_DEFAULT_USER", user)
@@ -401,6 +476,32 @@ func containerLogin(root string, n plan.Need) (env []string, cmd []string) {
 		}
 	}
 	return env, cmd
+}
+
+func orElse(s, other string) string {
+	if s == "" {
+		return other
+	}
+	return s
+}
+
+// longEnough is s, or a password InfluxDB accepts: it wants 8 characters or more.
+func longEnough(s string) string {
+	if len(s) < 8 {
+		return "local-only"
+	}
+	return s
+}
+
+// strongPassword is SQL Server's own rule: 8 characters or more, of three kinds.
+func strongPassword(s string) bool {
+	kinds := 0
+	for _, re := range []string{`[a-z]`, `[A-Z]`, `[0-9]`, `[^A-Za-z0-9]`} {
+		if regexp.MustCompile(re).MatchString(s) {
+			kinds++
+		}
+	}
+	return len(s) >= 8 && kinds >= 3
 }
 
 // clickhouseNative is ClickHouse's other port, for clients that speak its own protocol.
@@ -479,6 +580,10 @@ func (s svcStart) question() string {
 		}
 		return q + "?"
 	case "container":
+		if s.ask != "" {
+			return fmt.Sprintf("Start %s in a new Docker container, %s, on 127.0.0.1:%d, with its data kept in the volume %s? %s.",
+				s.labels(), s.container, s.port, s.volume, s.ask)
+		}
 		if s.volume == "" {
 			return fmt.Sprintf("Start %s in a new Docker container, %s, on 127.0.0.1:%d (it keeps no data)?", s.labels(), s.container, s.port)
 		}
@@ -511,6 +616,9 @@ func (s svcStart) runArgs() []string {
 	a := []string{"run", "-d", "--name", s.container, "-p", fmt.Sprintf("127.0.0.1:%d:%d", s.port, s.target)}
 	if s.ui > 0 && checks.BindErr(s.ui) == nil {
 		a = append(a, "-p", fmt.Sprintf("127.0.0.1:%d:%d", s.ui, s.ui))
+	}
+	if s.also > 0 && checks.BindErr(s.also) == nil {
+		a = append(a, "-p", fmt.Sprintf("127.0.0.1:%d:%d", s.also, s.also))
 	}
 	if s.volume != "" {
 		a = append(a, "-v", s.volume+":"+s.dataDir)
