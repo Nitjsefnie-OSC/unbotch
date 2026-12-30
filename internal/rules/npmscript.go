@@ -91,3 +91,19 @@ func toolMissing(tool, script string) *checks.Diagnosis {
 	}
 	return d
 }
+
+// ownScriptLoop: a script in package.json that runs itself, "test": "npm test", goes on until
+// the system stops it.
+func ownScriptLoop(t *Target, r *Result) *checks.Diagnosis {
+	times := map[string]int{}
+	for _, m := range npmScriptLine.FindAllStringSubmatch(strings.ReplaceAll(r.Out, "\r\n", "\n"), -1) {
+		if regexp.MustCompile(`^(?:npm|yarn|pnpm|bun)(?: run)? ` + regexp.QuoteMeta(m[1]) + `$`).MatchString(strings.TrimSpace(m[2])) {
+			if times[m[1]]++; times[m[1]] > 2 {
+				d := &checks.Diagnosis{Cause: fmt.Sprintf("the %s script runs itself, so it never ends: it's set to %q", m[1], strings.TrimSpace(m[2]))}
+				d.Advise("in package.json, make it run the real command, or remove it")
+				return d
+			}
+		}
+	}
+	return nil
+}

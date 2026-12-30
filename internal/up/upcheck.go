@@ -120,6 +120,13 @@ func checkPart(p *plan.UpPart, all []*plan.UpPart, taken map[int]string) string 
 				}
 				continue
 			}
+			if get := rules.PyManagerInstall(f[0]); get.Ready() && askGet(p, all, f[0], fmt.Sprintf("%s isn't installed. Install it with %s?", f[0], get)) {
+				if err := get.Run(f[0]); err != nil {
+					return "couldn't install " + f[0] + ": " + err.Error()
+				}
+				plan.UpSay(p, "check", "installed "+f[0])
+				continue
+			}
 			if how := rules.ToolInstall(f[0], runtime.GOOS); how != "" {
 				return f[0] + " isn't installed, or isn't on your PATH. To install it: " + how
 			}

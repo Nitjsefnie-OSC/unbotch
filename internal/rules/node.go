@@ -1,6 +1,7 @@
 package rules
 
 import (
+	"bytes"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -117,6 +118,11 @@ func nodeRules(t *Target, r *Result) *checks.Diagnosis {
 		d.Advise("check the spelling, and whether the import should have { } around the name")
 		return d
 	}
+	if m := checks.Find(`(?m)^\s+SyntaxError: (.+)\n\s+at .*node:internal/modules`, r.Out); m != nil { // a bundler passing on Node's error
+		d := &checks.Diagnosis{Cause: "Node can't read a JavaScript file: " + m[1]}
+		d.Advise("a file the build loads has a mistake in it, or this Node is too old for the syntax a package uses (this is Node %s)", nodeVersionNow())
+		return d
+	}
 	if m := checks.Find(`(?m)^(?:Uncaught )?((?:\w*Error)(?: \[\w+\])?): (.+)$`, r.Out); m != nil {
 		if strings.Contains(m[2], "ENOENT") || strings.Contains(m[2], "EACCES") {
 			return nil
@@ -139,6 +145,16 @@ func nodeMore(t *Target, r *Result) *checks.Diagnosis {
 		}
 		d.Advise("while you're writing code, use next dev instead: it needs no build")
 		return d
+	}
+	if strings.Contains(r.Out, "certificate has expired") {
+		for _, f := range []string{"yarn.lock", "package-lock.json", "pnpm-lock.yaml", ".npmrc", ".yarnrc"} {
+			if b, _ := os.ReadFile(f); bytes.Contains(b, []byte("registry.npm.taobao.org")) {
+				d := &checks.Diagnosis{Cause: "the project downloads its packages from a registry that has closed: registry.npm.taobao.org closed, and its certificate has expired"}
+				d.Check("%s names it", f)
+				d.Advise("replace https://registry.npm.taobao.org with https://registry.npmmirror.com, its new address, or https://registry.npmjs.org, in %s, then install again", f)
+				return d
+			}
+		}
 	}
 	if strings.Contains(r.Out, "ERR_OSSL_EVP_UNSUPPORTED") || strings.Contains(r.Out, "0308010C:digital envelope routines") {
 		d := &checks.Diagnosis{Cause: "an old webpack (often inside react-scripts 4) uses a hash that Node 17 and newer turned off"}

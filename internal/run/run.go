@@ -86,12 +86,35 @@ func run(t *rules.Target) *rules.Result {
 	}
 	// These tools print errors on stdout, so we need a copy of it. Everything else
 	// keeps the real terminal for stdout: prompts and progress bars work normally.
-	tee := t.AllOut
-	switch checks.ToolName(t.Cmd[0]) {
-	case "npm", "npx", "yarn", "pnpm", "bun", "mvn", "mvnw", "gradle", "gradlew", "make":
-		tee = true
-	}
+	tee := t.AllOut || errorsOnStdout(t.Cmd)
 	return execProgram(t, t.Cmd, tee)
+}
+
+// errorsOnStdout says whether a command prints what went wrong on stdout: package managers and
+// build tools, test runners and type checkers.
+func errorsOnStdout(cmd []string) bool {
+	arg := func(i int) string {
+		if i < len(cmd) {
+			return cmd[i]
+		}
+		return ""
+	}
+	switch checks.ToolName(cmd[0]) {
+	case "npm", "npx", "yarn", "pnpm", "bun", "bunx", "corepack", "mvn", "mvnw", "gradle", "gradlew", "make", "tsc", "vitest", "jest", "mocha", "ava", "webpack", "vite", "next", "eslint", "turbo", "nx",
+		"pytest", "mypy", "pyright", "ruff", "tox", "nox", "phpunit", "pest", "rspec":
+		return true
+	case "uv", "poetry", "pipenv":
+		return arg(1) == "run" && len(cmd) > 2 && errorsOnStdout(cmd[2:])
+	case "python", "python3", "py":
+		return arg(1) == "-m" && len(cmd) > 2 && errorsOnStdout(cmd[2:])
+	case "go", "cargo":
+		return arg(1) == "test"
+	case "dotnet":
+		return arg(1) == "test" || arg(1) == "build" // dotnet run's program keeps the terminal
+	case "node":
+		return arg(1) == "--test"
+	}
+	return false
 }
 
 func execProgram(t *rules.Target, cmd []string, tee bool) *rules.Result {

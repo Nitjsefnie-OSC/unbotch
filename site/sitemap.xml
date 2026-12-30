@@ -19,6 +19,7 @@
   <url><loc>https://pritam-ago.github.io/unbotch/errors/attempt-to-access-a-socket-in-a-way-forbidden-by-its-access-permissions/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/vite-port-5173-is-already-in-use/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/error-cannot-find-module/</loc></url>
+  <url><loc>https://pritam-ago.github.io/unbotch/errors/module-not-found-cant-resolve/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/npm-err-code-eresolve/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/npm-err-code-enoent/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/npm-err-missing-script-start/</loc></url>
@@ -81,6 +82,7 @@
   <url><loc>https://pritam-ago.github.io/unbotch/errors/cannot-be-loaded-because-running-scripts-is-disabled-on-this-system/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/git-permission-denied-publickey/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/typescript-error-ts2307-cannot-find-module/</loc></url>
+  <url><loc>https://pritam-ago.github.io/unbotch/errors/ts2304-cannot-find-name/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/typescript-error-ts2688-cannot-find-type-definition-file-for/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/pnpm-no-projects-matched-the-filters/</loc></url>
   <url><loc>https://pritam-ago.github.io/unbotch/errors/monorepo-cannot-find-module-repo/</loc></url>

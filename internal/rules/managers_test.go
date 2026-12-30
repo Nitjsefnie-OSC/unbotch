@@ -142,3 +142,12 @@ func TestPythonToolInVenv(t *testing.T) {
 		t.Errorf("runs %v", tgt.Cmd)
 	}
 }
+
+// Pasted into unbotch explain, with no command and no project around it.
+func TestExplainWrongManager(t *testing.T) {
+	testkit.InDir(t, testkit.Setup(t, map[string]string{"a.txt": ""}))
+	d := Diagnose(&Target{}, &Result{Exit: 1, Out: "npm error code EUNSUPPORTEDPROTOCOL\nnpm error Unsupported URL Type \"workspace:\": workspace:*\n"})
+	if !strings.Contains(d.Cause, "made for pnpm, yarn or bun") {
+		t.Errorf("%+v", d)
+	}
+}

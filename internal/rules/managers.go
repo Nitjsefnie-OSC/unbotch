@@ -166,16 +166,19 @@ func installPackages(what string) checks.Fix {
 var (
 	yarnVersion = regexp.MustCompile(`"packageManager": "yarn@([\w.-]+)[^"]*"\. However the current global version of Yarn is ([\w.-]+?)\.?\s`)
 	npmProtocol = regexp.MustCompile(`Unsupported URL Type "(workspace|catalog):"`)
+	mustUse     = regexp.MustCompile(`(?i)must (?:be installed with|use) (pnpm|yarn|bun)\b`)
 	useManager  = regexp.MustCompile(`Use "(pnpm|yarn|bun|npm) install" for installation in this project`)
 )
 
 // wrongManager explains a project installed with another package manager than the one it's
 // made for.
 func wrongManager(t *Target, r *Result) *checks.Diagnosis {
-	if len(t.Cmd) == 0 {
-		return nil
+	used := ""
+	if len(t.Cmd) > 0 {
+		used = checks.ToolName(t.Cmd[0])
+	} else if checks.Find(`(?m)^npm (?:error|ERR!)`, r.Out) != nil { // explaining pasted output
+		used = "npm"
 	}
-	used := checks.ToolName(t.Cmd[0])
 	if m := yarnVersion.FindStringSubmatch(r.Out); m != nil {
 		d := &checks.Diagnosis{Cause: fmt.Sprintf("the project wants yarn %s, and the yarn here is %s", m[1], m[2])}
 		d.Check("packageManager in package.json says yarn@%s", m[1])
@@ -194,20 +197,26 @@ func wrongManager(t *Target, r *Result) *checks.Diagnosis {
 		said = "it uses " + m[1] + ":, which npm can't read"
 	} else if m := useManager.FindStringSubmatch(r.Out); m != nil {
 		pm, said = m[1], "its preinstall script only allows "+m[1]
+	} else if m := mustUse.FindStringSubmatch(r.Out); m != nil {
+		pm, said = m[1], "its own install script says so"
 	} else if strings.Contains(r.Out, "(reading 'edgesOut')") && checks.Contains(managers, pm) {
 		said = "npm stops with this error on packages another tool laid out"
+	}
+	if pm == "npm" && npmProtocol.MatchString(r.Out) {
+		d := &checks.Diagnosis{Cause: "npm can't install this project: it's made for pnpm, yarn or bun"}
+		d.Check("%s", said)
+		d.Advise("look in the README for the one it uses, or run it from the workspace's root folder")
+		return d
 	}
 	if said == "" || used == pm || !checks.Contains([]string{"npm", "pnpm", "yarn", "bun"}, used) {
 		return nil
 	}
 	d := &checks.Diagnosis{Cause: fmt.Sprintf("%s can't install this project: it's made for %s", used, pm)}
-	if pm == "npm" && npmProtocol.MatchString(r.Out) {
-		d.Cause = "npm can't install this project: it's made for pnpm, yarn or bun"
-		d.Check("%s", said)
-		d.Advise("look in the README for the one it uses, or run it from the workspace's root folder")
+	d.Check("%s", said)
+	if len(t.Cmd) == 0 {
+		d.Advise("install it with: %s install", pm)
 		return d
 	}
-	d.Check("%s", said)
 	if !checks.Has(pm) {
 		offerManager(d, pm)
 		for i := range d.Fixes { // then the same install, with the right one
@@ -253,4 +262,15 @@ func missingPyTool(t *Target, d *checks.Diagnosis, name string) bool {
 	d.Fixes = []checks.Fix{{Desc: "pip install " + pkg + " into the project's virtual environment", Does: checks.Installs,
 		Apply: func() error { return t.pipInstall(pkg) }}}
 	return true
+}
+
+// PyManagerInstall is how to install uv, Poetry or Pipenv with what's here: pipx, or uv itself.
+func PyManagerInstall(tool string) GetTool {
+	if !checks.Contains([]string{"uv", "poetry", "pipenv"}, tool) {
+		return GetTool{}
+	}
+	if !checks.Has("pipx") && checks.Has("uv") {
+		return GetTool{Steps: [][]string{{"uv", "tool", "install", tool}}}
+	}
+	return GetTool{Steps: [][]string{{"pipx", "install", tool}}}
 }
