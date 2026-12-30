@@ -25,6 +25,36 @@ tty() {
 	( while echo y 2> /dev/null; do sleep 1; done | timeout -k 10 "$2" script -qefc "$3" "$1" > /dev/null 2>&1 )
 }
 
+has() { compgen -G "$1" > /dev/null; }
+have() { command -v "$1" > /dev/null; }
+apt() { sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "$@"; } > /dev/null 2>&1
+
+# tools installs the languages the project uses and the runner lacks. GET_TOOLS=no leaves them out,
+# to see what unbotch says about a missing one.
+tools() {
+	in() { [ -n "$(find . -maxdepth 3 -name "$1" -not -path '*/node_modules/*' -print -quit)" ]; }
+	in mix.exs && ! have mix && apt elixir erlang-dev erlang-xmerl erlang-os-mon erlang-syntax-tools erlang-tools
+	if in pubspec.yaml; then
+		git clone -q --depth 1 -b stable https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter" && export PATH=$PATH:$RUNNER_TEMP/flutter/bin && flutter --version
+	fi
+	if in build.sbt && ! have sbt; then
+		curl -fsSL https://github.com/sbt/sbt/releases/download/v1.11.7/sbt-1.11.7.tgz | sudo tar xz -C /opt && export PATH=$PATH:/opt/sbt/bin
+	fi
+	in project.clj && ! have lein && apt leiningen
+	if in build.zig && ! have zig; then
+		python3 -m pip install -q --break-system-packages ziglang
+		printf '#!/bin/sh\nexec python3 -m ziglang "$@"\n' | sudo tee /usr/local/bin/zig && sudo chmod +x /usr/local/bin/zig
+	fi
+	{ in cpanfile || in Makefile.PL || in "*.psgi"; } && ! have cpanm && apt cpanminus
+	{ in "*.lua" || in "*.rockspec"; } && ! have lua && apt lua5.4 luarocks
+	{ in DESCRIPTION || in app.R || in server.R; } && ! have Rscript && apt r-base-core
+	in Gemfile && ! have bundle && apt ruby-full ruby-bundler
+	in meson.build && ! have meson && apt meson
+	in deno.json && ! have deno && curl -fsSL https://github.com/denoland/deno/releases/latest/download/deno-x86_64-unknown-linux-gnu.zip -o "$RUNNER_TEMP/deno.zip" && sudo unzip -q "$RUNNER_TEMP/deno.zip" -d /usr/local/bin
+}
+[ "${GET_TOOLS:-yes}" = yes ] && tools > /dev/null 2>&1
+end=$(( $(date +%s) + ${MINUTES:-9} * 60 ))
+
 "$U" plan > "$logs/plan.txt" 2>&1
 echo "@@ plan"; cat "$logs/plan.txt"
 ports=$(sed -nE 's/^  port +([0-9][0-9, ]*[0-9]|[0-9]) .*/\1/p' "$logs/plan.txt" | tr ',' ' ')
@@ -80,8 +110,6 @@ done < "$logs/plan.txt"
 # A library, or a kind the plan doesn't read: the usual commands of its language. The first try is
 # without the language's tool, where the runner has none, to see what unbotch says then.
 cd "$dir" || exit 0
-has() { compgen -G "$1" > /dev/null; }
-apt() { sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "$@"; } > /dev/null 2>&1
 if [ "$steps" = 0 ]; then
 	if has package.json; then
 		pm=npm
