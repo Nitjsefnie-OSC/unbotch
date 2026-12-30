@@ -209,7 +209,9 @@ JavaScript, TypeScript, Go, Java, C, C++ and basic Rust.
 
 Services `unbotch up` can start in a container of its own: MongoDB, PostgreSQL, MySQL, Redis,
 RabbitMQ, Kafka, Elasticsearch, NATS, Meilisearch, Memcached, Mailpit (for mail), S3 storage,
-ClickHouse and Qdrant. Anything else, from the project's compose file. Want one of the "not yet"s?
+ClickHouse, Qdrant, SQL Server, Cassandra, Neo4j, CouchDB, ArangoDB, SurrealDB, DynamoDB, InfluxDB,
+OpenSearch, Typesense, Weaviate, Chroma, MQTT, Temporal, LocalStack, Vault, Consul, etcd, ZooKeeper
+and Gotenberg. Anything else, from the project's compose file. Want one of the "not yet"s?
 [Adding a language](docs/adding-a-language.md) lists the pieces, and the [issues labelled by language](https://github.com/pritam-ago/unbotch/issues?q=is%3Aopen+label%3Atracking)
 say what's being worked on.
 

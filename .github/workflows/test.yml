@@ -42,7 +42,19 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - run: go test -v -p 1 -timeout 30m -run 'TestReal' ./...
+      - run: go test -v -p 1 -timeout 30m -run 'TestReal' -skip 'TestRealWider' ./...
+        env:
+          UNBOTCH_TEST_DOCKER: "1"
+  wider-services:
+    # The services added after 0.9, whose images are big: a job of their own, beside the others.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false
+      - run: go test -v -p 1 -timeout 30m -run 'TestRealWider' ./internal/services
         env:
           UNBOTCH_TEST_DOCKER: "1"
   break:

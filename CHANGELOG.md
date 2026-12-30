@@ -7,6 +7,15 @@ What changed in each release of unbotch. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `unbotch up` can start 19 more services in a container of its own: SQL Server, Cassandra, Neo4j,
+  CouchDB, ArangoDB, SurrealDB, DynamoDB, InfluxDB, Typesense, Weaviate, Chroma, MQTT, Temporal,
+  LocalStack, Vault, Consul, etcd, ZooKeeper and Gotenberg. Each takes the login or token in the app's
+  settings. `unbotch plan` finds them by their clients and addresses.
+- A project with OpenSearch's client gets OpenSearch, which Elasticsearch's image can't stand in
+  for. One whose migrations create PostGIS or TimescaleDB gets a PostgreSQL that has it.
+
 ### Fixed
 
 - A database container that answers during its first setup and then stops is no longer called ready:

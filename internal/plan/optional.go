@@ -29,15 +29,23 @@ func (p *Part) needPkg(service, why string) {
 }
 
 // databases are the services an app keeps its data in: it uses one of them.
-var databases = map[string]bool{"postgres": true, "mysql": true, "sqlserver": true, "mongodb": true}
+var databases = map[string]bool{"postgres": true, "mysql": true, "sqlserver": true, "mongodb": true,
+	"cassandra": true, "neo4j": true, "couchdb": true, "arangodb": true, "surrealdb": true}
 
 // sqliteDriver is a package or module that opens SQLite files.
 var sqliteDriver = regexp.MustCompile(`"(?:better-sqlite3|sqlite3|@libsql/client|@louislam/sqlite3)"\s*:|modernc\.org/sqlite|mattn/go-sqlite3|glebarez/(?:go-)?sqlite|gorm\.io/driver/sqlite|(?m)^\s*rusqlite\b`)
 
+// sideServices are ones an app often has a client for as an extra: notifications over MQTT, a
+// search box, metrics. A package alone doesn't make them needed; an address does.
+var sideServices = map[string]bool{"mqtt": true, "typesense": true, "influxdb": true, "etcd": true, "zookeeper": true, "weaviate": true}
+
 // envWords are the words a service's settings have in their names.
 var envWords = map[string]string{"redis": "REDIS", "kafka": "KAFKA", "mongodb": "MONGO", "postgres": "POSTGRES|PG_|DATABASE", "mysql": "MYSQL",
 	"rabbitmq": "RABBIT|AMQP", "elasticsearch": "ELASTIC", "nats": "NATS", "memcached": "MEMCACHE", "meilisearch": "MEILI",
-	"clickhouse": "CLICKHOUSE", "qdrant": "QDRANT"}
+	"clickhouse": "CLICKHOUSE", "qdrant": "QDRANT",
+	"cassandra": "CASSANDRA", "neo4j": "NEO4J", "couchdb": "COUCH", "mqtt": "MQTT", "typesense": "TYPESENSE", "influxdb": "INFLUX",
+	"etcd": "ETCD", "consul": "CONSUL", "vault": "VAULT", "temporal": "TEMPORAL", "arangodb": "ARANGO", "zookeeper": "ZOOKEEPER|ZK_",
+	"weaviate": "WEAVIATE", "surrealdb": "SURREAL", "sqlserver": "MSSQL|SQLSERVER"}
 
 // onlyWhenSet finds code that turns a service on only when its setting is there, like
 // const enabled = !!process.env.REDIS_URL, and gives the place and the setting.
@@ -109,6 +117,8 @@ func settleOptional(root string, p *Part, located map[string]bool) {
 				reason = fmt.Sprintf("it has drivers for %d databases, and nothing says which one it uses", dbs)
 			case many:
 				reason = fmt.Sprintf("it has clients for %d services, and no setting names one", weakAll)
+			case sideServices[n]:
+				reason = "nothing in its settings or code names one"
 			default:
 				if at, key := onlyWhenSet(root, p.Folder, n); at != "" {
 					reason = "used only when " + key + " is set, " + at
