@@ -52,7 +52,7 @@ func RelPath(f string) string {
 	return rel
 }
 
-func Find(re, s string) []string { return regexp.MustCompile(re).FindStringSubmatch(s) }
+func Find(re, s string) []string { return Pat(re).FindStringSubmatch(s) }
 
 var skipDirs = map[string]bool{"node_modules": true, ".git": true, ".venv": true, "venv": true, "env": true,
 	"target": true, "build": true, "dist": true, "__pycache__": true, "vendor": true, ".next": true}
