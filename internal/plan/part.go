@@ -49,5 +49,6 @@ type UpPart struct {
 	Warnings int      // what its check warned about
 	Venv     string   // a Python part's virtual environment, "" when its tool keeps one or it needs none
 	EnvAsked []string // the .env files its check asked about
+	Declined []string // the tools the user said not to install
 	Found    []string // causes its steps already found, like a pinned Node version
 }

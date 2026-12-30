@@ -48,7 +48,7 @@ func Diagnose(t *Target, r *Result) *checks.Diagnosis {
 
 // firstMatch is what the first rule that knows the error in r says, or nil.
 func firstMatch(t *Target, r *Result) *checks.Diagnosis {
-	rules := []rule{notFound, watchLimit, npmScriptRule, nodeTooOld, portRule, envFileRule, envRule, mongooseUndefinedRule, composeNameRule, patternRules, ipv6Local, refused, dbRules, netRules, dockerRules, infraRules}
+	rules := []rule{notFound, watchLimit, wrongManager, npmScriptRule, nodeTooOld, portRule, envFileRule, envRule, mongooseUndefinedRule, composeNameRule, patternRules, ipv6Local, refused, dbRules, netRules, dockerRules, infraRules}
 	switch t.Lang {
 	case "python":
 		rules = append(rules, pythonSetup, pythonMore, pythonRules)
@@ -165,6 +165,10 @@ func notFound(t *Target, r *Result) *checks.Diagnosis {
 		d.Advise("install it with: winget install ezwinports.make   (Makefiles written for Linux may still need Git Bash)")
 	} else if n == "mvn" || n == "gradle" || n == "java" || n == "go" || n == "node" || n == "gcc" || n == "g++" || n == "rustc" {
 		d.Advise("install %s, then open a new terminal so PATH is refreshed", n)
+	} else if checks.Contains(managers, n) {
+		offerManager(d, n)
+	} else if missingPyTool(t, d, n) {
+		return d
 	} else if how := ToolInstall(n, runtime.GOOS); how != "" {
 		for _, l := range []struct{ file, tool string }{{"uv.lock", "uv"}, {"poetry.lock", "poetry"}, {"Pipfile", "pipenv"}} {
 			if l.tool == n && checks.Exists(l.file) {
@@ -183,6 +187,9 @@ func notFound(t *Target, r *Result) *checks.Diagnosis {
 
 // closestTool is the common tool n is a typo for: one letter off, or two letters swapped.
 func closestTool(n string) string {
+	if checks.Contains(commonTools, n) {
+		return "" // it's spelled right: pnpm isn't a typo of npm
+	}
 	if c := checks.Closest(n, commonTools); c != "" {
 		return c
 	}

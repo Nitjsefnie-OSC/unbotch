@@ -30,8 +30,7 @@ func nodeRules(t *Target, r *Result) *checks.Diagnosis {
 		}
 		return d
 	}
-	install := checks.Fix{Desc: "install the project's dependencies (" + checks.NpmTool() + " install)", Does: checks.Installs,
-		Apply: func() error { return checks.Loud(checks.NpmTool(), "install") }}
+	install := installPackages("install the project's dependencies")
 	if m := checks.Find(`(?:sh: \d+: |sh: |^|\n)'?([\w.\-]+)'?(?:: not found|: command not found| is not recognized)`, r.Out); m != nil && !checks.Exists("node_modules") && len(p.Dependencies)+len(p.DevDependencies) > 0 {
 		d := &checks.Diagnosis{Cause: m[1] + " isn't available because the project's packages aren't installed"}
 		d.Check("there's a package.json but no node_modules folder")

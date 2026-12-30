@@ -15,9 +15,19 @@ What changed in each release of unbotch. The format follows
   settings. `unbotch plan` finds them by their clients and addresses.
 - A project with OpenSearch's client gets OpenSearch, which Elasticsearch's image can't stand in
   for. One whose migrations create PostGIS or TimescaleDB gets a PostgreSQL that has it.
+- When a project needs pnpm, yarn or bun and it isn't installed, `unbotch up` and a failed command
+  offer to install it, in the version the project asks for. They ask first, always.
+- A project installed with the wrong package manager is recognised: npm on `workspace:` or
+  `catalog:`, a script that only allows pnpm, or yarn 1 on a yarn 4 project. The fix runs the right one.
+- A missing pytest, uvicorn, flask and other Python tools: unbotch runs the one in the project's
+  environment, or offers to install it there.
 
 ### Fixed
 
+- A missing pnpm was taken for a typo of npm, and `-y` ran npm in its place, which broke pnpm
+  workspaces. The project's packages are now installed with the project's own package manager.
+- For a missing `dotenv`, `run-s`, `biome`, `tauri` and 20 more commands, the advice names the
+  package that has the command, not one with the command's name.
 - A database container that answers during its first setup and then stops is no longer called ready:
   `unbotch up` gives its exit code and the end of its log.
 
