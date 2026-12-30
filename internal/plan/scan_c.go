@@ -185,7 +185,11 @@ func scanC(root, dir string) ([]*Part, bool) {
 		p.needDeps(ac, file, cDeps)
 	} else if mk := readIn(root, dir, "Makefile"); mk != "" {
 		file = "Makefile"
-		cs, _ := filepath.Glob(filepath.Join(root, dir, "*.c*"))
+		var cs []string
+		for _, ext := range []string{"*.c", "*.cc", "*.cpp", "*.cxx"} { // not babel.cfg
+			fs, _ := filepath.Glob(filepath.Join(root, dir, ext))
+			cs = append(cs, fs...)
+		}
 		if len(cs) == 0 {
 			return nil, false
 		}

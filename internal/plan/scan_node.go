@@ -178,6 +178,10 @@ func scanNode(root, dir string) ([]*Part, bool) {
 	}
 	if at, svc := workspaceSchema(root, dir, pkg); svc != "" {
 		p.needFrom(svc, at)
+		if cmd, from := workspaceMigrate(root, dir, at, p.Install); cmd != "" {
+			p.Setup = append(p.Setup, cmd)
+			p.guess("setup", strings.TrimPrefix(p.Why["setup"]+"; ", "; ")+from)
+		}
 	}
 	envNeeds(root, dir, p)
 
@@ -289,9 +293,9 @@ func nodeSetup(root, dir string, pkg *nodePkg, p *Part, run func(string) string)
 	if s := wholeScript(pkg, "setup", map[string]bool{}); s != "" && !movesClone.MatchString(s) {
 		add(run("setup"), `package.json script "setup"`)
 	}
-	migrated := false
+	migrated := bringsDatabase(root, dir) // it applies its migrations itself
 	for _, s := range []string{"migrate", "db:migrate", "migrate:latest", "migration:run", "migrate:deploy"} {
-		if pkg.Scripts[s] != "" {
+		if pkg.Scripts[s] != "" && !migrated {
 			add(run(s), fmt.Sprintf("package.json script %q", s))
 			migrated = true
 			break

@@ -114,8 +114,11 @@ func readmeSetup(root string, pl *Plan) {
 				if !(inCode || strings.HasPrefix(t, "$ ")) || !setupWord.MatchString(cmd) || !commandLike.MatchString(cmd) || printedLine.MatchString(cmd) ||
 					strings.ContainsAny(cmd, "#<>") || notSetup.MatchString(cmd) || strings.HasPrefix(cmd, pl.Name+" ") || strings.HasPrefix(cmd, filepath.Base(root)+" ") || placeholder.MatchString(cmd) ||
 					!setupWord.MatchString(cmd[strings.LastIndex(cmd, "&")+1:]) || // npx prisma migrate deploy && node server.js starts it
-					!scriptExists(root, p.Folder, cmd) || sameSetup(p.Setup, cmd) {
+					!scriptExists(root, p.Folder, cmd) || sameSetup(p.Setup, cmd) || strings.Contains(cmd, "migrat") && bringsDatabase(root, p.Folder) {
 					continue
+				}
+				if in := pyRunner.FindString(p.Run); in != "" && pyTool.MatchString(cmd) {
+					cmd = in + cmd // the project's own environment has it
 				}
 				p.Setup = append(p.Setup, cmd)
 				if from := filepath.ToSlash(filepath.Join(p.Folder, name)); !strings.Contains(p.Why["setup"], from) {

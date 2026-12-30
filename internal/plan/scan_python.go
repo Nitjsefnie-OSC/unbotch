@@ -177,6 +177,10 @@ func scanPython(root, dir string) ([]*Part, bool) {
 			if strings.Contains(readIn(root, dir, f), "__main__") {
 				p.Run = "python " + f
 				p.guess("run", f+" runs as a script")
+				if c := projectCommand(root, dir); c != "" && f == "__main__.py" {
+					p.Run = c
+					p.guess("run", "[project.scripts] in pyproject.toml")
+				}
 				break
 			}
 		}
@@ -212,8 +216,17 @@ func scanPython(root, dir string) ([]*Part, bool) {
 			p.guess("port", why)
 		}
 	}
+	if !django && p.Port > 0 && ExistsIn(root, dir, "alembic.ini") {
+		p.Setup = append(p.Setup, "alembic upgrade head")
+		p.guess("setup", "alembic.ini: its migrations")
+	}
+	parts := []*Part{p}
+	if w := celeryWorker(root, dir, deps, p); w != nil {
+		inProjectEnv(w)
+		parts = append(parts, w)
+	}
 	inProjectEnv(p)
-	return []*Part{p}, false
+	return parts, false
 }
 
 var (

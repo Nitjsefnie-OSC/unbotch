@@ -25,7 +25,11 @@ var (
 
 // settingsNeeds finds the services on this machine that dir's settings files name.
 func settingsNeeds(root, dir string, found func(file string, line int, n Need)) {
-	for _, d := range settingsDirs {
+	dirs := settingsDirs
+	if dir != "." && serverFolder.MatchString(filepath.Base(dir)) && !ownProject(root, filepath.Dir(dir)) {
+		dirs = append([]string{".."}, dirs...) // backend/ beside a config.yml for the whole project
+	}
+	for _, d := range dirs {
 		es, _ := os.ReadDir(filepath.Join(root, dir, d))
 		for _, e := range es {
 			if e.IsDir() || !settingsFile.MatchString(e.Name()) {
@@ -57,6 +61,19 @@ func settingsNeeds(root, dir string, found func(file string, line int, n Need)) 
 			}
 		}
 	}
+}
+
+// serverFolder is what a project calls its server's part.
+var serverFolder = regexp.MustCompile(`(?i)^(?:back-?end|server|api)$`)
+
+// ownProject says whether a folder has a program of its own, so its settings file is that one's.
+func ownProject(root, dir string) bool {
+	for _, f := range []string{"package.json", "go.mod", "pyproject.toml", "requirements.txt", "manage.py", "pom.xml", "build.gradle", "build.gradle.kts", "Cargo.toml", "Gemfile", "composer.json"} {
+		if ExistsIn(root, dir, f) {
+			return true
+		}
+	}
+	return false
 }
 
 // dbSetting is a name or login of a database in a .env file or in a default the code gives,

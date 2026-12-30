@@ -60,8 +60,8 @@ var cases = []tcase{
 	{"java null", "java", map[string]string{"Main.java": "public class Main {\n  static String s;\n  public static void main(String[] a) {\n    System.out.println(s.length());\n  }\n}\n"}, "Main.java", 1, []string{"is null", "Main.java:4"}, nil},
 	{"java bounds", "java", map[string]string{"Main.java": "public class Main {\n  public static void main(String[] a) {\n    int[] x = new int[3];\n    for (int i = 0; i <= x.length; i++) x[i] = i;\n  }\n}\n"}, "Main.java", 1, []string{"past the end", "Main.java:4"}, nil},
 	{"java missing import", "java", map[string]string{"Main.java": "public class Main {\n  public static void main(String[] a) {\n    List<String> x = null;\n  }\n}\n"}, "Main.java", 1, []string{"import java.util.List;", "Main.java:3"}, nil},
-	{"c segfault", "gcc", map[string]string{"a.c": "#include <stdio.h>\nint get(int *p) {\n  return *p;\n}\nint main() {\n  printf(\"%d\\n\", get(0));\n}\n"}, "a.c", 1, []string{"null pointer", "a.c:3"}, nil},
-	{"c use after free crash", "gcc", map[string]string{"a.c": "#include <stdlib.h>\nint main() {\n  char *p = malloc(10);\n  free(p);\n  free(p);\n}\n"}, "a.c", 1, []string{"freed the same memory twice", "a.c:5"}, nil},
+	{"c segfault", "gcc", map[string]string{"a.c": "#include <stdio.h>\nint get(int *p) {\n  return *p;\n}\nint main() {\n  printf(\"%d\\n\", get(0));\n}\n"}, "a.c", 139, []string{"null pointer", "a.c:3"}, nil},
+	{"c use after free crash", "gcc", map[string]string{"a.c": "#include <stdlib.h>\nint main() {\n  char *p = malloc(10);\n  free(p);\n  free(p);\n}\n"}, "a.c", 134, []string{"freed the same memory twice", "a.c:5"}, nil},
 	{"cpp missing include", "g++", map[string]string{"a.cpp": "int main() {\n  std::vector<int> v;\n}\n"}, "a.cpp", 1, []string{"#include <vector>", "a.cpp:2"}, nil},
 	{"rust panic", "rustc", map[string]string{"a.rs": "fn main() {\n    let v: Vec<i32> = vec![];\n    println!(\"{}\", v[3]);\n}\n"}, "a.rs", 101, []string{"panic: index out of bounds", "a.rs:3"}, nil},
 	// Everything else.

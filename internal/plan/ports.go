@@ -95,7 +95,13 @@ func composePorts(root string, pl *Plan) {
 		n := 0
 		for _, p := range pl.Parts {
 			base := filepath.Base(p.Folder)
-			if p.Folder != "." && s.Service == "" && (base == s.Name || strings.HasSuffix(base, "-"+s.Name)) {
+			if p.Folder == "." { // programs side by side in one module: each has a name of its own
+				base = p.Name
+				if base != s.Name {
+					continue
+				}
+			}
+			if s.Service == "" && (base == s.Name || strings.HasSuffix(base, "-"+s.Name)) {
 				match, n = p, n+1
 			}
 		}
@@ -108,7 +114,7 @@ func composePorts(root string, pl *Plan) {
 		if p == nil {
 			continue
 		}
-		if len(s.Ports) > 0 && s.Ports[0].Target > 0 && strings.HasSuffix(p.Why["port"], "'s default") && s.Ports[0].Target != p.Port {
+		if len(s.Ports) > 0 && s.Ports[0].Target > 0 && (p.Port == 0 && p.Run != "" || strings.HasSuffix(p.Why["port"], "'s default")) && s.Ports[0].Target != p.Port {
 			p.Port = s.Ports[0].Target
 			p.guess("port", fmt.Sprintf("%s:%d, its container's port", name, s.Ports[0].Line))
 		}

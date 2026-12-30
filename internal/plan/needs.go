@@ -402,6 +402,10 @@ func FindNeeds(root, dir string, names []string, partPorts []int) []Need {
 		}
 	}
 
+	if bringsDatabase(root, dir) {
+		delete(byService, "postgres")
+	}
+
 	var keys []string
 	for s := range byService {
 		keys = append(keys, s)
@@ -792,7 +796,7 @@ func placeNeeds(root string, pl *Plan) {
 			}
 			p.Needs = append(p.Needs, name)
 			if n.From != "package" {
-				why = append(why, n.From)
+				why = append(why, dbNamed(root, n))
 			}
 		}
 		if old != "" {

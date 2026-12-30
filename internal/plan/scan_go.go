@@ -235,7 +235,7 @@ func scanGo(root, dir string) ([]*Part, bool) {
 		} else if f, l, _ := GrepIn(root, mainDir, 1, []string{".go"}, regexp.MustCompile(`\.Run\(\s*\)`)); f != "" && strings.Contains(mod+readIn(root, mainDir, filepath.Base(f)), "gin-gonic/gin") {
 			p.Port = 8080
 			p.guess("port", fmt.Sprintf("gin's default, from %s:%d", f, l))
-		} else if f, l, sub := grepPort(root, mainDir, 1, configExts, configPort); f != "" {
+		} else if f, l, sub := grepPort(root, mainDir, 1, configExts, configPort); f != "" && goListens(root, dir, modPath, m) {
 			p.Port = checks.Atoi(sub[1])
 			p.guess("port", fmt.Sprintf("%s:%d", f, l))
 		} else if n, why := envPort(root, dir); n > 0 {
@@ -308,6 +308,9 @@ func withoutGenerators(root, dir string, mains []string) []string {
 	for _, m := range mains {
 		if strings.HasPrefix(m, "internal/") || strings.Contains(m, "/internal/") {
 			continue // only this module's own code can use it: a helper
+		}
+		if strings.HasSuffix(m, "storybook") {
+			continue // a page of the design's pieces, for the people who draw them
 		}
 		if f, _, _ := GrepIn(base, m, 0, []string{".go"}, regexp.MustCompile(`^func main\(\)`)); f == "" {
 			continue // package main with nothing to start, like a file of go:generate lines

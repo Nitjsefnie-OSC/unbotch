@@ -27,11 +27,14 @@ func ScanProject(root string) *Plan {
 		}
 	}
 	leaveOutExamples(pl)
+	leaveOutCopies(pl)
 	readmeSetup(root, pl)
+	sharedSetup(pl)
 	rootStartsAll(root, pl)
 	dotnetStartsAll(root, pl)
 	uniqueNames(pl.Parts)
 	composePorts(root, pl)
+	readmePort(root, pl)
 	linkParts(pl)
 	placeNeeds(root, pl)
 	for _, p := range pl.Parts {
@@ -369,7 +372,7 @@ func loneScript(root, dir, ext string) (string, string) {
 	for _, e := range es {
 		n := e.Name()
 		if e.IsDir() || filepath.Ext(n) != ext || strings.HasPrefix(n, "test_") || strings.Contains(n, ".test.") ||
-			strings.Contains(n, ".config.") || n == "setup.py" || n == "conftest.py" || n == "manage.py" || n == "conf.py" {
+			strings.Contains(n, ".config.") || n == "setup.py" || n == "conftest.py" || n == "manage.py" || n == "conf.py" || n == "__init__.py" {
 			continue
 		}
 		found = append(found, n)
