@@ -45,7 +45,14 @@ func scanJava(root, dir string) ([]*Part, bool) {
 	p.guess("build", file)
 	p.guess("test", file)
 	mainFile, _, _ := GrepIn(root, filepath.Join(dir, "src", "main"), 8, []string{".java", ".kt"}, regexp.MustCompile(`static void main\(|^fun main\(`))
+	sources, _, _ := GrepIn(root, filepath.Join(dir, "src", "main"), 8, []string{".java", ".kt"}, regexp.MustCompile(`\S`))
+	if build := siblingBuild(root, dir, tool, pom); build != "" {
+		p.Build = build
+		p.guess("build", "pom.xml: it needs another module of this project")
+	}
 	switch {
+	case strings.Contains(all, "spring-boot") && sources != "" && mainFile == "":
+		return nil, true // code for Spring Boot apps, but no app
 	case strings.Contains(all, "spring-boot") || strings.Contains(all, "org.springframework.boot"):
 		p.Run, p.Port, p.role = tool+" spring-boot:run", 8080, "backend"
 		if pom == "" {
@@ -72,6 +79,7 @@ func scanJava(root, dir string) ([]*Part, bool) {
 	case pom == "" && gradleApp.MatchString(gradle):
 		p.Run = tool + " run"
 		p.guess("run", "the application plugin in "+file)
+		ktorPort(root, p, all)
 	case pom != "" && mainFile != "" && regexp.MustCompile(`<mainClass>|Main-Class`).MatchString(pom):
 		src := readIn(root, ".", mainFile)
 		class := strings.TrimSuffix(filepath.Base(mainFile), filepath.Ext(mainFile))
@@ -93,6 +101,49 @@ func scanJava(root, dir string) ([]*Part, bool) {
 		}
 	}
 	return []*Part{p}, false
+}
+
+// ktorPort finds the port of a Ktor app: in its settings file, or where its code starts it.
+func ktorPort(root string, p *Part, build string) {
+	if !regexp.MustCompile(`io\.ktor|libs\.(?:plugins\.)?ktor`).MatchString(build) {
+		return
+	}
+	for _, f := range []string{"application.yaml", "application.conf"} {
+		f = "src/main/resources/" + f
+		if m := checks.Find(`(?s)deployment\s*[:{].*?\bport\s*[:=]\s*"?(?:\$\w+:)?(\d{2,5})`, readIn(root, p.Folder, f)); m != nil {
+			p.Port, p.role = checks.Atoi(m[1]), "backend"
+			p.guess("port", filepath.ToSlash(filepath.Join(p.Folder, f)))
+			return
+		}
+	}
+	p.portIn(root, []string{".kt"}, `embeddedServer\(.*\bport\s*=\s*(\d{4,5})|^\s*port\s*=\s*(\d{4,5})`, 8080, "Ktor's usual port")
+}
+
+// siblingBuild is the command that builds a Maven module that needs another module of the
+// project, with that one: mvn package in the module's own folder can't find it. "" when it
+// needs none.
+func siblingBuild(root, dir, tool, pom string) string {
+	up := aboveHas(root, dir, "pom.xml")
+	if pom == "" || up == "" || !strings.Contains(readIn(root, up, "pom.xml"), "<modules>") {
+		return ""
+	}
+	parent := regexp.MustCompile(`(?s)<parent>.*?</parent>`)
+	artifact := func(s string) string {
+		if m := checks.Find(`<artifactId>\s*([\w.-]+)\s*</artifactId>`, parent.ReplaceAllString(s, "")); m != nil {
+			return m[1]
+		}
+		return ""
+	}
+	self := artifact(pom)
+	for _, m := range regexp.MustCompile(`<module>\s*([\w./-]+)\s*</module>`).FindAllStringSubmatch(readIn(root, up, "pom.xml"), -1) {
+		other := artifact(readIn(root, filepath.Join(up, m[1]), "pom.xml"))
+		if self == "" || other == "" || other == self || !regexp.MustCompile(`(?s)<dependency>(?:[^<]|<(?:/?groupId|artifactId)>)*<artifactId>\s*`+regexp.QuoteMeta(other)+`\s*</artifactId>`).MatchString(pom) {
+			continue
+		}
+		rel, _ := filepath.Rel(filepath.Join(root, dir), filepath.Join(root, up, "pom.xml"))
+		return tool + " -f " + filepath.ToSlash(rel) + " -pl :" + self + " -am install -DskipTests"
+	}
+	return ""
 }
 
 // gradleApp is Gradle's application plugin, by name or its block.

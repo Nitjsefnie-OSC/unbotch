@@ -262,6 +262,9 @@ func (r *running) start(runs map[string]*running, o checks.Options, lab *labels,
 	r.code = exitCode(c.Wait())
 	if !isClosed(quit) {
 		msg := fmt.Sprintf("exit %d", r.code)
+		if r.code == 0 && r.Port > 0 && !isClosed(r.ready) {
+			msg += term.Yellow(fmt.Sprintf(": it ended by itself, before port %d answered", r.Port))
+		}
 		if r.code != 0 && r.othersGoOn(runs) {
 			msg = term.Red(msg + ". The other parts keep running")
 		} else if r.code != 0 {

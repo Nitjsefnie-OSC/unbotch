@@ -199,12 +199,22 @@ JavaScript, TypeScript, Go, Java, C, C++ and basic Rust.
 | JavaScript, TypeScript | Yes, most rules | Next.js, Vite, Create React App, Express, NestJS, Fastify, Koa, Angular, Vue, Nuxt, Svelte, Gatsby; npm, yarn, pnpm, Bun | Yes |
 | Go | Yes, most rules | Main packages and the services they use | Yes |
 | Python | Yes | Django, FastAPI, Flask; pip, uv, Poetry, Pipenv | Yes |
-| Java, Kotlin | Some | Maven, Gradle, Spring Boot | Yes |
+| Java, Kotlin | Some | Maven, Gradle, Spring Boot, Ktor | Yes |
 | C, C++ | Crashes and builds | CMake, a Makefile run target | Not yet |
 | Rust | Compile errors, a missing linker or OpenSSL, an old Rust | Cargo | Yes |
 | Ruby | Bundler, Rails start-up, common crashes | Rails, Sinatra, Rack, Jekyll | Yes |
 | PHP | Composer, Laravel start-up, missing extensions | Laravel, `public/index.php`, `index.php` | Yes |
 | C#, F# (.NET) | Compile errors, NuGet, a missing SDK or runtime, start-up crashes | ASP.NET Core, Blazor, Aspire, console apps | Yes |
+| Elixir | Mix and Hex, start-up settings, common crashes | Phoenix, umbrella projects, Mix apps | Yes |
+| Dart, Flutter | pub, compile errors, common crashes | Flutter, Dart Frog, Shelf, Jaspr | Yes |
+| Scala | sbt, compile errors, common crashes, Java's too | Play, http4s, sbt and Scala CLI apps | Yes |
+| Swift | Package.swift, compile errors, common crashes | Vapor, Hummingbird, command-line tools | Yes |
+| Clojure | Compile errors, a missing library, Java's crashes | Leiningen, deps.edn aliases, Ring | Yes |
+| Haskell | Compile errors, common crashes | Stack, Cabal, Yesod | Yes |
+| Zig | Compile errors, panics | build.zig's run and test steps | Yes |
+| Perl | Missing modules, common crashes | Mojolicious, Dancer, PSGI apps | Yes |
+| Lua | Missing modules, common crashes | LÖVE, Lapis | Yes |
+| R | Missing packages, common errors | Shiny, Plumber, renv | Yes |
 | Deno | Not yet | Not yet | Not yet |
 
 Services `unbotch up` can start in a container of its own: MongoDB, PostgreSQL, MySQL, Redis,
@@ -242,7 +252,7 @@ answer needs, not that a person judged it.
   you can do. A command it suggests that could replace one carries a warning
   saying what would be lost. When it ends, it stops what it started and nothing
   else.
-- Run parts that aren't Node, Go, Python, Java, Rust, Ruby, PHP or .NET with `unbotch up`.
+- Run C, C++ or Deno parts with `unbotch up`, or a language that isn't in the table above.
 - Always read a project right: on 30 public projects it had never seen, its plan
   was fully right for 13. With 30 projects, the true rate could be anywhere from
   27% to 61%. On 36 harder ones (larger, or in Ruby, PHP and

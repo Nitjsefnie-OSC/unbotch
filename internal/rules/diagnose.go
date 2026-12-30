@@ -53,25 +53,29 @@ func firstMatch(t *Target, r *Result) *checks.Diagnosis {
 	case "python":
 		rules = append(rules, pythonSetup, pythonMore, pythonRules)
 	case "node":
-		rules = append(rules, nodeMore, installRule, installOutput, resolveRules, tsImport, nodeRules)
+		rules = append(rules, nodeMore, moreLangs("node"), installRule, installOutput, resolveRules, tsImport, nodeRules)
 	case "go":
 		rules = append(rules, goMore, goRules)
 	case "java":
-		rules = append(rules, springRules, javaMore, javaRules)
+		rules = append(rules, springRules, moreLangs("java", "kotlin", "scala"), javaMore, javaRules)
+	case "elixir", "dart", "swift", "zig", "haskell", "perl", "lua", "r":
+		rules = append(rules, moreLangs(t.Lang))
+	case "kotlin", "scala", "clojure": // on the JVM: Java's own errors too
+		rules = append(rules, moreLangs(t.Lang), javaMore, javaRules)
 	case "c":
-		rules = append(rules, cRules)
+		rules = append(rules, cBuild, cRules)
 	case "rust":
 		rules = append(rules, rustSetup, rustRules)
 	case "ruby":
 		rules = append(rules, rubyRules)
 	case "php":
-		rules = append(rules, phpRules)
+		rules = append(rules, moreLangs("php"), phpRules)
 	case "dotnet":
-		rules = append(rules, dotnetRules)
+		rules = append(rules, moreLangs("dotnet"), dotnetRules)
 	default: // unknown command: let each language have a look
-		rules = append(rules, dotnetRules, rubyRules, phpRules, pythonSetup, pythonMore, pythonRules, nodeMore, installOutput, resolveRules, tsImport, nodeRules, goMore, goRules, springRules, javaMore, javaRules, rustSetup, rustRules, cRules)
+		rules = append(rules, moreLangs(moreLangOrder...), dotnetRules, rubyRules, phpRules, pythonSetup, pythonMore, pythonRules, nodeMore, installOutput, resolveRules, tsImport, nodeRules, goMore, goRules, springRules, javaMore, javaRules, rustSetup, rustRules, cBuild, cRules)
 	}
-	rules = append(rules, missingFile, system)
+	rules = append(rules, missingFile, moreLangs("any"), system)
 	for _, f := range rules {
 		d := f(t, r)
 		if d == nil {
@@ -122,7 +126,7 @@ func Where(t *Target, r *Result) (string, int) {
 		"python": {{`File "([^"]+)", line (\d+)`, true}},
 		"node":   {{`(?m)^(?:file://)?(/[^\s:]+|[A-Za-z]:[\\/][^\s:]+|/[A-Za-z]:/[^\s:]+):(\d+)$`, false}, {`\(?(?:file://)?((?:/|[A-Za-z]:[\\/])[^():\n]+):(\d+):\d+\)?`, false}},
 		"go":     {{`(?m)^\s*((?:[A-Za-z]:)?[^\s:]+\.go):(\d+)`, false}},
-		"java":   {{`(?m)^((?:[A-Za-z]:)?[^\s:]+\.java):(\d+): error`, false}, {`\(([\w$]+\.java):(\d+)\)`, false}},
+		"java":   {{`(?m)^((?:[A-Za-z]:)?[^\s:]+\.java):(\d+): error`, false}, {`\(([\w$]+\.(?:java|kt|scala|clj)):(\d+)\)`, false}},
 		"c":      {{`(?m)^((?:[A-Za-z]:)?[^\s:]+\.\w+):(\d+):\d+: (?:fatal )?error`, false}},
 		"rust":   {{`--> ([^\s:]+):(\d+)`, false}, {`panicked at ([^\s:]+):(\d+)`, false}},
 	}
@@ -235,11 +239,11 @@ var ReadsPort = regexp.MustCompile(`process\.env\.PORT\b|process\.env\[["']PORT[
 	`\b(?i:(?:get|lookup|must|read|load|default)\w*env|env)\w*\(\s*["']PORT["']|\benv(?:config)?:"PORT[",]`)
 
 func portRule(t *Target, r *Result) *checks.Diagnosis {
-	if !regexp.MustCompile(`(?i)EADDRINUSE|address already in use|already running on port \d+|port \d+ (is|was) (already )?in use|only one usage of each socket|forbidden by its access permissions|WinError 100(48|13)|EACCES.*:\d+|listen tcp.*(bind|permission)|BindException|port is already allocated|A server is already running on port`).MatchString(r.Out) {
+	if !regexp.MustCompile(`(?i)EADDRINUSE|address already in use|already running on port \d+|port \d+ (is|was) (already )?in use|only one usage of each socket|forbidden by its access permissions|WinError 100(48|13)|\bEACCES\b.*:\d+|listen tcp.*(bind|permission)|BindException|port is already allocated|Failed to create server socket \(|A server is already running on port`).MatchString(r.Out) {
 		return nil
 	}
 	port := 0
-	for _, re := range []string{`(?i)EADDRINUSE[^\n]*?:(\d{2,5})\b`, `EACCES[^\n]*?:(\d{2,5})\b`, `listen tcp[^\n]*?:(\d{2,5}): bind`, `Bind for [^\s]*?:(\d{2,5}) failed`,
+	for _, re := range []string{`Failed to create server socket [^\n]*port = (\d{2,5})`, `(?i)EADDRINUSE[^\n]*?:(\d{2,5})\b`, `EACCES[^\n]*?:(\d{2,5})\b`, `listen tcp[^\n]*?:(\d{2,5}): bind`, `Bind for [^\s]*?:(\d{2,5}) failed`,
 		`(?i)Failed to listen on \S+?:(\d{2,5}) `, `(?i)port (\d{2,5}) (?:is|was)`, `(?i)already running on port (\d{2,5})`, `(?i)in use[^\n]*?:(\d{2,5})\b`, `(?i):(\d{2,5})[^\n]*in use`, `\('[^']*', (\d{2,5})\)`} {
 		if m := checks.Find(re, r.Out); m != nil {
 			port, _ = strconv.Atoi(m[1])
@@ -438,6 +442,9 @@ func refused(t *Target, r *Result) *checks.Diagnosis {
 		return nil
 	}
 	m := checks.Find(`(?i)(?:ECONNREFUSED|refused|dial tcp|connect(?:ion)? to|host)[^\n]*?((?:\d{1,3}\.){3}\d{1,3}|localhost|\[?::1\]?):(\d{2,5})`, r.Out)
+	if m == nil { // Dart
+		m = checks.Find(`Connection refused [^\n]*address = ([\w.:]+), port = (\d{2,5})`, r.Out)
+	}
 	if m == nil { // Laravel: Host: 127.0.0.1, Port: 3306. Ruby: for "127.0.0.1" port 5432
 		m = checks.Find(`(?i)(?:Host: |for ")((?:\d{1,3}\.){3}\d{1,3}|localhost|::1)(?:, Port: |" port )(\d{2,5})`, r.Out)
 	}
@@ -491,7 +498,10 @@ func missingFile(t *Target, r *Result) *checks.Diagnosis {
 	name := ""
 	for _, re := range []string{`ENOENT: no such file or directory, \w+ '([^']+)'`, `No such file or directory: '([^']+)'`,
 		`open ([^\n:]+): (?:no such file|The system cannot find)`, `(?:FileNotFoundException|NoSuchFileException): ([^\n(]+)`,
-		`cannot find the (?:file|path) specified: '([^']+)'`} {
+		`cannot find the (?:file|path) specified: '([^']+)'`,
+		`\(File\.Error\) could not [a-z ]+"([^"]+)": no such file`, `Cannot open file, path = '([^']+)' \(OS Error: No such file`, // Elixir, Dart
+		`: ([^\s:]+): openFile: does not exist`, `Can't open perl script "([^"]+)": No such file`, `cannot open file '([^']+)': No such file`, // Haskell, Perl, R
+		`(?m)lua\S*: cannot open (\S+)$`, `No such file or directory @ \w+ - ([^\n(]+?) \(Errno::ENOENT\)`} {
 		if m := checks.Find(re, r.Out); m != nil {
 			name = strings.TrimSpace(m[1])
 			break
