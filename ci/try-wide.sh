@@ -68,14 +68,15 @@ if grep -qE '^  run ' "$logs/plan.txt"; then
 	while [ "$(date +%s)" -lt "$stop" ]; do
 		if [ -n "$ports" ]; then
 			missing=""
-			for p in $ports; do nc -z -w 2 127.0.0.1 "$p" 2>/dev/null || missing="$missing $p"; done
+			for p in $ports; do nc -z -w 2 127.0.0.1 "$p" 2>/dev/null || nc -z -w 2 ::1 "$p" 2>/dev/null || missing="$missing $p"; done
 			[ -z "$missing" ] && { result="runs"; break; }
 		fi
+		grep -aq "it says so itself" "$logs/up.log" 2>/dev/null && { result="runs elsewhere"; sleep 10; break; }
 		kill -0 $up 2>/dev/null || { result="ended"; break; }
 		sleep 3
 	done
 	if [ "$result" = runs ]; then # a port that answers can still answer with an error
-		for p in $ports; do echo "@@ http $p $(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "http://127.0.0.1:$p/")"; done
+		for p in $ports; do echo "@@ http $p $(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "http://localhost:$p/")"; done
 		sleep 3
 	fi
 	pkill -INT -f "$U up"; sleep 5; pkill -KILL -f "$U up"; wait $up 2>/dev/null
