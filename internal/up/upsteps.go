@@ -1,6 +1,7 @@
 package up
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -161,7 +162,9 @@ func preparePart(p *plan.UpPart) bool {
 	}
 	if p.Test != "" {
 		start := time.Now()
-		if out, err := stepOutAs(p, "test", p.Test); err != nil {
+		if out, err := stepWithin(p, "test", p.Test, testLimit); errors.Is(err, errTooLong) {
+			plan.UpSay(p, "test", term.Yellow("stopped after "+testLimit.String())+": the app doesn't wait for them. To run them all: "+p.Test)
+		} else if err != nil {
 			if stepFailed(p, "test", out) {
 				plan.UpSay(p, "test", term.Yellow("it runs anyway"))
 			} else {

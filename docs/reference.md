@@ -231,12 +231,14 @@ build, test, run, ready.
   runs a command that removes a container, volume, network or image.
 - **Steps.** Install only when the lock file changed since the last install.
   Setup steps are asked about once each. A build error stops that part; a test
-  failure only warns.
+  failure only warns, and tests that take over a minute are stopped, so that they
+  don't hold the app back.
 - **Running.** Each part runs as its own unbotch, so crashes are diagnosed as
   usual; output is labelled `server | `, and questions name their part. A part
   with `after` waits until the other part's port answers (up to 60 seconds). If
   one part fails, the others keep running (and it says so only when one is).
-  When a part's port hasn't opened after 20 seconds of its program running, it
+  A part that opens another port than the plan's is ready at the address its own
+  output gives. When a part's port hasn't opened after 20 seconds of its program running, it
   says so once, with the part's last error line.
 - **Parts without a port** count as ready once their own program has kept
   running for 3 seconds. For Go, time spent compiling (`go run`) doesn't count.

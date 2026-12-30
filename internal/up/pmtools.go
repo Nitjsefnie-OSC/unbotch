@@ -2,6 +2,7 @@ package up
 
 import (
 	"bytes"
+	"errors"
 	"os"
 	"regexp"
 	"strings"
@@ -56,6 +57,16 @@ func (s *stepBuf) lastLine() string {
 // only shown if it fails; while it runs long, it says so every progressEvery under label, with
 // how long and its latest line.
 func stepOutAs(p *plan.UpPart, label, cmd string) (string, error) {
+	return stepWithin(p, label, cmd, 0)
+}
+
+// testLimit is how long a part's tests may hold it back. They never decide whether it runs.
+var testLimit = time.Minute
+
+var errTooLong = errors.New("it took too long")
+
+// stepWithin is stepOutAs with a limit: past it the command is stopped, with errTooLong. 0 is none.
+func stepWithin(p *plan.UpPart, label, cmd string, limit time.Duration) (string, error) {
 	c := shellCmd(cmd)
 	c.Dir = p.Dir
 	c.Env = append(os.Environ(), p.Env...)
@@ -70,11 +81,22 @@ func stepOutAs(p *plan.UpPart, label, cmd string) (string, error) {
 	tick := time.NewTicker(progressEvery)
 	defer tick.Stop()
 	var err error
+	var over <-chan time.Time
+	if limit > 0 {
+		over = time.After(limit)
+	}
 wait:
 	for {
 		select {
 		case err = <-done:
 			break wait
+		case <-over:
+			checks.StopTree(c.Process.Pid)
+			select {
+			case <-done:
+			case <-time.After(5 * time.Second):
+			}
+			return buf.String(), errTooLong
 		case <-tick.C:
 			if label != "" {
 				msg := "still running (" + time.Since(start).Round(time.Second).String() + ")"
