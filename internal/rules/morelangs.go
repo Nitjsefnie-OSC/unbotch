@@ -36,6 +36,7 @@ var frames = map[string]*regexp.Regexp{
 const perlAt = ` at (?P<f>\S+) line (?P<l>\d+)`
 const luaAt = `(?m)^(?:\S*lua\S*: )?(?P<f>[^\s:]+\.lua):(?P<l>\d+): `
 
+// langSays has a table for each language; realbuilds.go adds to it.
 var langSays = map[string][]says{
 	"elixir": {
 		{re: rx(`Mix requires the Hex package manager|Could not find an SCM for dependency`), say: "Hex, Elixir's package manager, isn't installed for this user", fix: fixHex},
@@ -151,7 +152,7 @@ var langSays = map[string][]says{
 	},
 }
 
-var moreLangOrder = []string{"elixir", "dart", "kotlin", "scala", "swift", "zig", "haskell", "clojure", "perl", "lua", "r"}
+var moreLangOrder = []string{"java", "dotnet", "php", "node", "elixir", "dart", "kotlin", "scala", "swift", "zig", "haskell", "clojure", "perl", "lua", "r"}
 
 // moreLangs gives the rule that reads langs' tables, in order.
 func moreLangs(langs ...string) rule {

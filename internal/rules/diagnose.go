@@ -53,11 +53,11 @@ func firstMatch(t *Target, r *Result) *checks.Diagnosis {
 	case "python":
 		rules = append(rules, pythonSetup, pythonMore, pythonRules)
 	case "node":
-		rules = append(rules, nodeMore, installRule, installOutput, resolveRules, tsImport, nodeRules)
+		rules = append(rules, nodeMore, moreLangs("node"), installRule, installOutput, resolveRules, tsImport, nodeRules)
 	case "go":
 		rules = append(rules, goMore, goRules)
 	case "java":
-		rules = append(rules, springRules, moreLangs("kotlin", "scala"), javaMore, javaRules)
+		rules = append(rules, springRules, moreLangs("java", "kotlin", "scala"), javaMore, javaRules)
 	case "elixir", "dart", "swift", "zig", "haskell", "perl", "lua", "r":
 		rules = append(rules, moreLangs(t.Lang))
 	case "kotlin", "scala", "clojure": // on the JVM: Java's own errors too
@@ -69,13 +69,13 @@ func firstMatch(t *Target, r *Result) *checks.Diagnosis {
 	case "ruby":
 		rules = append(rules, rubyRules)
 	case "php":
-		rules = append(rules, phpRules)
+		rules = append(rules, moreLangs("php"), phpRules)
 	case "dotnet":
-		rules = append(rules, dotnetRules)
+		rules = append(rules, moreLangs("dotnet"), dotnetRules)
 	default: // unknown command: let each language have a look
 		rules = append(rules, moreLangs(moreLangOrder...), dotnetRules, rubyRules, phpRules, pythonSetup, pythonMore, pythonRules, nodeMore, installOutput, resolveRules, tsImport, nodeRules, goMore, goRules, springRules, javaMore, javaRules, rustSetup, rustRules, cRules)
 	}
-	rules = append(rules, missingFile, system)
+	rules = append(rules, missingFile, moreLangs("any"), system)
 	for _, f := range rules {
 		d := f(t, r)
 		if d == nil {
@@ -501,7 +501,7 @@ func missingFile(t *Target, r *Result) *checks.Diagnosis {
 		`cannot find the (?:file|path) specified: '([^']+)'`,
 		`\(File\.Error\) could not [a-z ]+"([^"]+)": no such file`, `Cannot open file, path = '([^']+)' \(OS Error: No such file`, // Elixir, Dart
 		`: ([^\s:]+): openFile: does not exist`, `Can't open perl script "([^"]+)": No such file`, `cannot open file '([^']+)': No such file`, // Haskell, Perl, R
-		`(?m)lua\S*: cannot open (\S+)$`} {
+		`(?m)lua\S*: cannot open (\S+)$`, `No such file or directory @ \w+ - ([^\n(]+?) \(Errno::ENOENT\)`} {
 		if m := checks.Find(re, r.Out); m != nil {
 			name = strings.TrimSpace(m[1])
 			break

@@ -37,7 +37,18 @@ What changed in each release of unbotch. The format follows
 - A package.json script that runs itself, packages locked to the closed registry.npm.taobao.org,
   and MongoDB's old driver failing to connect.
 
+- Errors from 199 public projects that unbotch ran and didn't know: Maven modules that need another module
+  built first (with the command that builds it), Spring Boot libraries, old Gradle, Groovy and Lombok
+  on a new Java, .NET Framework projects off Windows, packages locked to an old PHP, Pest, missing parts
+  of Erlang, a program that opens a window where there's no screen, and more.
+
 ### Fixed
+
+- `unbotch plan` builds a Maven module together with the project's modules it needs, and no longer
+  calls a library for Spring Boot apps an app.
+- A Spring Boot app that failed to start while Maven ended with exit 0 is explained, and `unbotch up`
+  says when a part ends by itself before its port answers.
+- A dev server's proxy to port 9000 was taken for S3 storage, and a test helper's database for the app's.
 
 - A missing pnpm was taken for a typo of npm, and `-y` ran npm in its place, which broke pnpm
   workspaces. The project's packages are now installed with the project's own package manager.
