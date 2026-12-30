@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"regexp"
 	"runtime"
 	"strings"
 
@@ -108,7 +107,7 @@ func pythonSetup(t *Target, r *Result) *checks.Diagnosis {
 	}
 	if strings.Contains(r.Out, "Could not locate a Flask application.") {
 		d := &checks.Diagnosis{Cause: "flask doesn't know which file has your app: it only looks for app.py and wsgi.py here"}
-		f, _, _ := checks.GrepLang(regexp.MustCompile(`=\s*Flask\(|def create_app\(`), "python")
+		f, _, _ := checks.GrepLang(checks.Pat(`=\s*Flask\(|def create_app\(`), "python")
 		if f == "" {
 			d.Advise("name it: flask --app <file without .py> run")
 			return d
@@ -186,7 +185,7 @@ func noRelease(r *Result, pkg, spec, versions string) *checks.Diagnosis {
 
 // serverTarget finds the app uvicorn should have been given, and offers to run that.
 func serverTarget(t *Target, d *checks.Diagnosis, module, attr string) *checks.Diagnosis {
-	f, _, m := checks.GrepLang(regexp.MustCompile(`^(\w+)\s*(?::\s*\w+\s*)?=\s*(?:FastAPI|Starlette|Quart|Litestar)\(`), "python")
+	f, _, m := checks.GrepLang(checks.Pat(`^(\w+)\s*(?::\s*\w+\s*)?=\s*(?:FastAPI|Starlette|Quart|Litestar)\(`), "python")
 	if f == "" {
 		if attr == "" {
 			d.Advise("run it from the project's top folder, and write folders with dots: uvicorn app.main:app")

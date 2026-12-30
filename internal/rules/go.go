@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
 	"time"
 
@@ -43,7 +42,7 @@ func goRules(t *Target, r *Result) *checks.Diagnosis {
 				d.Advise("add this import: %q", goStd[u[1]])
 			} else if n := checks.ClosestIdent(u[1], d.File); n != "" {
 				d.Check("a similar name in this file: %s", n)
-			} else if f, _, _ := checks.Grep(regexp.MustCompile(`^(?:func|type|var|const) ` + u[1] + `\b`)); f != "" {
+			} else if f, _, _ := checks.Grep(checks.Pat(`^(?:func|type|var|const) ` + u[1] + `\b`)); f != "" {
 				d.Check("it's defined in %s", f)
 				if len(t.Cmd) > 2 && strings.HasSuffix(t.Cmd[2], ".go") && filepath.Dir(f) == filepath.Dir(t.Cmd[2]) {
 					dir := "./" + filepath.ToSlash(filepath.Dir(f))

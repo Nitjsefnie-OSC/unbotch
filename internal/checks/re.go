@@ -1,6 +1,7 @@
 package checks
 
 import (
+	"bytes"
 	"regexp"
 	"regexp/syntax"
 	"strings"
@@ -41,19 +42,40 @@ func (r *Re) Regexp() *regexp.Regexp {
 	return r.re
 }
 
-// May says whether s could match: false is certain.
-func (r *Re) May(s string) bool {
+// words are the ones May looks for.
+func (r *Re) words() []string {
 	r.once.Do(func() {
 		if p, err := syntax.Parse(r.src, syntax.Perl); err == nil {
 			r.need = needed(p)
 		}
 	})
-	if r.need == nil {
+	return r.need
+}
+
+// May says whether s could match: false is certain.
+func (r *Re) May(s string) bool {
+	need := r.words()
+	if need == nil {
 		return true
 	}
-	low := lower(s)
-	for _, w := range r.need {
-		if strings.Contains(low, w) {
+	t := lower(s)
+	for _, w := range need {
+		if t.has(w) {
+			return true
+		}
+	}
+	return false
+}
+
+// InFile is May for a file that's read once: it isn't worth remembering.
+func (r *Re) InFile(b []byte) bool {
+	need := r.words()
+	if need == nil {
+		return true
+	}
+	low := bytes.ToLower(b)
+	for _, w := range need {
+		if bytes.Contains(low, []byte(w)) {
 			return true
 		}
 	}
@@ -125,28 +147,69 @@ func (r *Re) ReplaceAllStringFunc(s string, f func(string) string) string {
 	return r.Regexp().ReplaceAllStringFunc(s, f)
 }
 
-// lower is strings.ToLower, remembering the last few long answers: hundreds of patterns are asked
+// lowText is a text in lower case and, for a long one, which three letters in a row it has. A word
+// with three others isn't in it, and that's known without reading the text again: so a thousand more
+// rules cost next to nothing on a long log.
+type lowText struct {
+	src, low string
+	threes   []uint64 // a bit for each three letters, or nil. Two can share a bit: then has reads the text
+}
+
+const (
+	longText   = 4 << 10
+	threesBits = 19 // 64 KB
+)
+
+func threesBit(a, b, c byte) uint32 {
+	return (uint32(a) | uint32(b)<<8 | uint32(c)<<16) * 2654435761 >> (32 - threesBits)
+}
+
+func newLowText(s string) *lowText {
+	t := &lowText{src: s, low: strings.ToLower(s)}
+	if len(t.low) >= longText {
+		t.threes = make([]uint64, 1<<threesBits/64)
+		for i := 2; i < len(t.low); i++ {
+			n := threesBit(t.low[i-2], t.low[i-1], t.low[i])
+			t.threes[n/64] |= 1 << (n % 64)
+		}
+	}
+	return t
+}
+
+// has says whether the text has w, which is in lower case.
+func (t *lowText) has(w string) bool {
+	if t.threes != nil {
+		for i := 2; i < len(w); i++ {
+			if n := threesBit(w[i-2], w[i-1], w[i]); t.threes[n/64]&(1<<(n%64)) == 0 {
+				return false
+			}
+		}
+	}
+	return strings.Contains(t.low, w)
+}
+
+// lower makes a lowText, remembering the last few longer ones: hundreds of patterns are asked
 // about the same output, one after the other.
-func lower(s string) string {
+func lower(s string) *lowText {
 	if len(s) < 64 {
-		return strings.ToLower(s)
+		return &lowText{low: strings.ToLower(s)}
 	}
 	lowMu.Lock()
 	defer lowMu.Unlock()
-	for _, l := range lows {
-		if len(l[0]) == len(s) && l[0] == s { // the same string in memory is equal at once
-			return l[1]
+	for _, t := range lows {
+		if t != nil && len(t.src) == len(s) && t.src == s { // the same string in memory is equal at once
+			return t
 		}
 	}
-	low := strings.ToLower(s)
-	lows[lowNext] = [2]string{s, low}
+	t := newLowText(s)
+	lows[lowNext] = t
 	lowNext = (lowNext + 1) % len(lows)
-	return low
+	return t
 }
 
 var (
 	lowMu   sync.Mutex
-	lows    [4][2]string
+	lows    [4]*lowText
 	lowNext int
 )
 

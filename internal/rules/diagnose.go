@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"regexp"
 	"runtime"
 	"strconv"
 	"strings"
@@ -140,7 +139,7 @@ func Where(t *Target, r *Result) (string, int) {
 	}
 	for _, l := range langs {
 		for _, p := range pats[l] {
-			ms := regexp.MustCompile(p.re).FindAllStringSubmatch(r.Out, -1)
+			ms := checks.Pat(p.re).FindAllStringSubmatch(r.Out, -1)
 			for i := range ms {
 				m := ms[i]
 				if p.last {
@@ -255,7 +254,7 @@ func portRule(t *Target, r *Result) *checks.Diagnosis {
 		}
 	}
 	if port == 0 { // Python and Java don't say which port: read it from the source
-		if _, _, m := checks.GrepLang(regexp.MustCompile(`(?i)(?:port\s*[=:]\s*|ServerSocket\(\s*|bind\(\(\s*["'][^"']*["']\s*,\s*|listen\(\s*)(\d{2,5})\b`), t.Lang); m != nil {
+		if _, _, m := checks.GrepLang(checks.Pat(`(?i)(?:port\s*[=:]\s*|ServerSocket\(\s*|bind\(\(\s*["'][^"']*["']\s*,\s*|listen\(\s*)(\d{2,5})\b`), t.Lang); m != nil {
 			port, _ = strconv.Atoi(m[1])
 		}
 	}
@@ -295,7 +294,7 @@ func portFixes(t *Target, port int, d *checks.Diagnosis) *checks.Diagnosis {
 		return d
 	}
 	// Only offer another port if the program really reads PORT.
-	if f, n, _ := checks.GrepLang(ReadsPort.Regexp(), t.Lang); f != "" {
+	if f, n, _ := checks.GrepLang(ReadsPort, t.Lang); f != "" {
 		if free := checks.FreePort(port); free > 0 {
 			d.Check("your code reads the PORT variable (%s:%d)", f, n)
 			move := checks.Fix{Desc: fmt.Sprintf("run on port %d instead", free), Safe: true,
@@ -378,7 +377,7 @@ func envRule(t *Target, r *Result) *checks.Diagnosis {
 func missingEnv(t *Target, name string) *checks.Diagnosis {
 	env := checks.ParseEnvFile(".env")
 	d := &checks.Diagnosis{Cause: "the environment variable " + name + " isn't set"}
-	if f, n, _ := checks.Grep(regexp.MustCompile(`["'.]` + name + `\b`)); f != "" {
+	if f, n, _ := checks.Grep(checks.Pat(`["'.]` + name + `\b`)); f != "" {
 		d.File, d.Line = f, n
 	}
 	if v, ok := env[name]; ok && v != "" {
@@ -429,7 +428,7 @@ func missingEnv(t *Target, name string) *checks.Diagnosis {
 func (r *Result) usedInCode(name string) bool {
 	used, ok := r.inCode[name]
 	if !ok {
-		f, _, _ := checks.Grep(regexp.MustCompile(`(?:env\.|env\[["']|[Ee]nv\(["']|environ\.get\(["']|environ\[["'])` + name + `\b`))
+		f, _, _ := checks.Grep(checks.Pat(`(?:env\.|env\[["']|[Ee]nv\(["']|environ\.get\(["']|environ\[["'])` + name + `\b`))
 		used = f != ""
 		if r.inCode != nil {
 			r.inCode[name] = used
