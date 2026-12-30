@@ -9,6 +9,10 @@ What changed in each release of unbotch. The format follows
 
 ### Added
 
+- Ten more languages: Elixir, Dart and Flutter, Scala, Swift, Clojure, Haskell, Zig, Perl, Lua and R.
+  unbotch runs their files, explains 85 of their errors and Kotlin's, plans their projects (Phoenix,
+  Flutter, Play, Vapor, Shiny and more) with the port and the services they need, and starts them with
+  `unbotch up`. Ktor apps get their port in a plan too.
 - `unbotch up` can start 19 more services in a container of its own: SQL Server, Cassandra, Neo4j,
   CouchDB, ArangoDB, SurrealDB, DynamoDB, InfluxDB, Typesense, Weaviate, Chroma, MQTT, Temporal,
   LocalStack, Vault, Consul, etcd, ZooKeeper and Gotenberg. Each takes the login or token in the app's
@@ -32,9 +36,33 @@ What changed in each release of unbotch. The format follows
   pydantic-settings): unbotch lists the settings that aren't set.
 - A package.json script that runs itself, packages locked to the closed registry.npm.taobao.org,
   and MongoDB's old driver failing to connect.
+- C and C++ libraries: when CMake, Meson, pkg-config, the linker or the compiler can't find one, unbotch
+  names the package to install for 70 common libraries, with apt, Homebrew or vcpkg. It also explains a
+  CMake that's too old or too new, a part of a CMake project built by itself, an empty git submodule, a
+  build folder that was moved, and a makefile with spaces for a Tab.
+- C and C++ projects in `unbotch up`. A plan reads CMake (programs in subfolders too), Meson, autotools and
+  makefiles, with their tests, the port and databases the code uses, and git submodules that are empty.
+- Errors from 199 public projects that unbotch ran and didn't know: Maven modules that need another module
+  built first (with the command that builds it), Spring Boot libraries, old Gradle, Groovy and Lombok
+  on a new Java, .NET Framework projects off Windows, packages locked to an old PHP, Pest, missing parts
+  of Erlang, a program that opens a window where there's no screen, and more.
+- 20 more: a command line tool run without the command or arguments it wants, cargo with several programs,
+  a crate that needs protoc, libclang or CMake, functions newer than this Node, types too new for the
+  project's TypeScript, a WPF app off Windows, a program Python tried to start, an OCaml library.
 
 ### Fixed
 
+- `unbotch plan` builds a Maven module together with the project's modules it needs, and no longer
+  calls a library for Spring Boot apps an app.
+- A Spring Boot app that failed to start while Maven ended with exit 0 is explained, and `unbotch up`
+  says when a part ends by itself before its port answers.
+- A dev server's proxy to port 9000 was taken for S3 storage, and a test helper's database for the app's.
+- A Rust project with several programs is planned with `--bin`, as cargo run alone would refuse.
+- .NET parts that share a project are built one after another in `unbotch up`: started together, they
+  stopped each other's builds.
+- A .NET stack trace with `openPermissions` in it was read as a refused file, whatever the real error was.
+- A folder that's only a part of a CMake project, or a Flutter app's runner, was planned as a program.
+- A Java class name with "eAcces" and a line number in it was read as a port already in use.
 - A missing pnpm was taken for a typo of npm, and `-y` ran npm in its place, which broke pnpm
   workspaces. The project's packages are now installed with the project's own package manager.
 - For a missing `dotenv`, `run-s`, `biome`, `tauri` and 20 more commands, the advice names the

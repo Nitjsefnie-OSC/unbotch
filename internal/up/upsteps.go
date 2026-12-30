@@ -59,6 +59,16 @@ func lockFile(p *plan.UpPart) string {
 		}
 	case "php":
 		names = []string{"composer.lock", "composer.json"}
+	case "elixir":
+		names = []string{"mix.lock", "mix.exs"}
+	case "dart":
+		names = []string{"pubspec.lock", "pubspec.yaml"}
+	case "clojure":
+		names = []string{"project.clj", "deps.edn"}
+	case "perl":
+		names = []string{"cpanfile.snapshot", "cpanfile", "Makefile.PL"}
+	case "r":
+		names = []string{"renv.lock"}
 	case "python":
 		names = []string{"uv.lock", "poetry.lock", "Pipfile.lock", "Pipfile", "pyproject.toml", "setup.py"}
 		if _, f, ok := strings.Cut(p.Install, "-r "); ok { // pip install -r requirements/dev.txt
@@ -80,6 +90,9 @@ func needsInstall(p *plan.UpPart) (bool, string) {
 	}
 	if p.Kind == "php" && !checks.Exists(filepath.Join(p.Dir, "vendor")) {
 		return true, "vendor is missing"
+	}
+	if p.Kind == "elixir" && !checks.Exists(filepath.Join(p.Dir, "deps")) {
+		return true, "deps is missing"
 	}
 	if p.Venv != "" && !checks.Exists(filepath.Join(p.Venv, "pyvenv.cfg")) {
 		return true, "there's no virtual environment yet"

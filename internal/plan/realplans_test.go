@@ -148,6 +148,36 @@ var realPlans = []struct {
 		nil, []string{"port 5432"}},
 }
 
+// A dev server's proxy on port 9000 is the project's own API, not MinIO (libredesk), and the
+// addresses a test helper uses aren't the app's.
+func TestAddressesThatAreNotNeeds(t *testing.T) {
+	root := testkit.Setup(t, map[string]string{"web/package.json": `{"scripts":{"dev":"vite"}}`, "web/vite.config.js": "export default { server: { proxy: { '/api': { target: 'http://127.0.0.1:9000' } } } }\nconst ws = process.env.WS || 'ws://127.0.0.1:9000'\n",
+		"api/go.mod": "module a\n", "api/internal/testutil/db.go": "const dsn = \"postgres://a:b@localhost:5433/x\"\n"})
+	if ns := FindNeeds(root, "web", nil, []int{5173}); len(ns) > 0 {
+		t.Errorf("web: %+v", ns)
+	}
+	if ns := FindNeeds(root, "api", nil, nil); len(ns) > 0 {
+		t.Errorf("api: %+v", ns)
+	}
+}
+
+func TestMavenModules(t *testing.T) {
+	root := testkit.Setup(t, map[string]string{
+		"pom.xml":                   "<project><groupId>cn.li</groupId><artifactId>all</artifactId><modules><module>core</module><module>api</module></modules><properties><x>spring-boot</x></properties></project>",
+		"mvnw":                      "",
+		"core/pom.xml":              "<project><parent><groupId>cn.li</groupId><artifactId>all</artifactId></parent><artifactId>core</artifactId><dependencies><dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter</artifactId></dependency></dependencies></project>",
+		"core/src/main/java/A.java": "class A {}\n",
+		"api/pom.xml":               "<project><parent><groupId>cn.li</groupId><artifactId>all</artifactId></parent><artifactId>api</artifactId><dependencies><dependency><groupId>cn.li</groupId><artifactId>core</artifactId></dependency></dependencies><build><plugins><plugin><artifactId>spring-boot-maven-plugin</artifactId></plugin></plugins></build></project>",
+		"api/src/main/java/B.java":  "@SpringBootApplication\nclass B { public static void main(String[] a) {} }\n",
+	})
+	got := ScanProject(root).Explain()
+	for _, w := range []string{"../mvnw -f ../pom.xml -pl :api -am install -DskipTests", "../mvnw spring-boot:run", "Libraries, nothing to run: core"} {
+		if !strings.Contains(got, w) {
+			t.Errorf("missing %q:\n%s", w, got)
+		}
+	}
+}
+
 func TestRealPlans(t *testing.T) {
 	for _, c := range realPlans {
 		t.Run(c.name, func(t *testing.T) {

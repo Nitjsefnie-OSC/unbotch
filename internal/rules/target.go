@@ -127,7 +127,8 @@ func Finish(c *exec.Cmd, err error, buf *checks.Tail, building bool) *Result {
 var runners = map[string]bool{"node": true, "nodejs": true, "py": true, "java": true, "javaw": true, "deno": true,
 	"bun": true, "ruby": true, "php": true, "dotnet": true, "perl": true, "npm": true, "npx": true, "yarn": true,
 	"pnpm": true, "tsx": true, "nodemon": true, "flask": true, "uvicorn": true, "gunicorn": true, "cargo": true,
-	"mvn": true, "gradle": true, "make": true}
+	"mix": true, "elixir": true, "iex": true, "dart": true, "flutter": true, "sbt": true, "scala": true, "scala-cli": true, "swift": true, "zig": true, "stack": true, "cabal": true, "runghc": true,
+	"lein": true, "clojure": true, "clj": true, "morbo": true, "plackup": true, "lapis": true, "Rscript": true, "rscript": true, "mvn": true, "gradle": true, "make": true}
 
 // progNames gives the names the program's process can have, or nil when that proves nothing.
 func (t *Target) progNames() []string {

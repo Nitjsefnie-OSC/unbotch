@@ -9,6 +9,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
 	"sync"
 	"syscall"
@@ -238,6 +239,7 @@ func (r *running) start(runs map[string]*running, o checks.Options, lab *labels,
 		r.fail(0)
 		return
 	}
+	r.Run = builtProgram(r.Dir, r.Run, runtime.GOOS)
 	plan.UpSay(r.UpPart, "run", r.Run)
 	c := childUnbotch(r.UpPart, o)
 	c.Env = append(c.Env, "UNBOTCH_ASK=parent")
@@ -262,6 +264,9 @@ func (r *running) start(runs map[string]*running, o checks.Options, lab *labels,
 	r.code = exitCode(c.Wait())
 	if !isClosed(quit) {
 		msg := fmt.Sprintf("exit %d", r.code)
+		if r.code == 0 && r.Port > 0 && !isClosed(r.ready) {
+			msg += term.Yellow(fmt.Sprintf(": it ended by itself, before port %d answered", r.Port))
+		}
 		if r.code != 0 && r.othersGoOn(runs) {
 			msg = term.Red(msg + ". The other parts keep running")
 		} else if r.code != 0 {

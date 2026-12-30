@@ -105,7 +105,9 @@ func Python() string {
 
 func LangOfExt(f string) string {
 	return map[string]string{".py": "python", ".js": "node", ".mjs": "node", ".cjs": "node", ".ts": "node",
-		".go": "go", ".java": "java", ".c": "c", ".cpp": "c", ".cc": "c", ".cxx": "c", ".rs": "rust", ".rb": "ruby", ".php": "php", ".cs": "dotnet"}[strings.ToLower(filepath.Ext(f))]
+		".go": "go", ".java": "java", ".c": "c", ".cpp": "c", ".cc": "c", ".cxx": "c", ".rs": "rust", ".rb": "ruby", ".php": "php", ".cs": "dotnet",
+		".ex": "elixir", ".exs": "elixir", ".dart": "dart", ".kt": "kotlin", ".scala": "scala", ".sc": "scala", ".swift": "swift", ".zig": "zig", ".hs": "haskell",
+		".clj": "clojure", ".cljc": "clojure", ".pl": "perl", ".pm": "perl", ".psgi": "perl", ".lua": "lua", ".r": "r"}[strings.ToLower(filepath.Ext(f))]
 }
 
 func LangOfCmd(a []string) string {
@@ -129,6 +131,28 @@ func LangOfCmd(a []string) string {
 		return "dotnet"
 	case n == "php", n == "composer", n == "artisan", n == "phpunit":
 		return "php"
+	case n == "mix", n == "elixir", n == "iex":
+		return "elixir"
+	case n == "dart", n == "flutter", n == "dart_frog":
+		return "dart"
+	case n == "kotlin", n == "kotlinc", n == "amper":
+		return "kotlin"
+	case n == "sbt", n == "scala", n == "scala-cli", n == "scalac", n == "mill":
+		return "scala"
+	case n == "swift", n == "swiftc", n == "vapor":
+		return "swift"
+	case n == "zig":
+		return "zig"
+	case n == "ghc", n == "runghc", n == "runhaskell", n == "stack", n == "cabal":
+		return "haskell"
+	case n == "lein", n == "clojure", n == "clj":
+		return "clojure"
+	case n == "perl", n == "cpanm", n == "prove", n == "morbo", n == "hypnotoad", n == "plackup", n == "carton":
+		return "perl"
+	case n == "lua", n == "luajit", n == "luarocks", n == "lapis", regexp.MustCompile(`^lua5\.\d$`).MatchString(n):
+		return "lua"
+	case n == "rscript", n == "r":
+		return "r"
 	}
 	return ""
 }

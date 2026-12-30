@@ -11,7 +11,7 @@ import (
 	"github.com/pritam-ago/unbotch/internal/checks"
 )
 
-// ToolInstall is how to install a Python project tool, as its own documentation says. "" when
+// ToolInstall is how to install a language's tool, as its own documentation says. "" when
 // this isn't one.
 func ToolInstall(tool, goos string) string {
 	switch tool {
@@ -33,6 +33,40 @@ func ToolInstall(tool, goos string) string {
 			return "brew install composer"
 		}
 		return "follow https://getcomposer.org/download"
+	case "mix", "elixir", "iex":
+		return "follow https://elixir-lang.org/install.html"
+	case "dart":
+		return "follow https://dart.dev/get-dart"
+	case "flutter":
+		return "follow https://docs.flutter.dev/get-started/install"
+	case "dart_frog":
+		return "dart pub global activate dart_frog_cli"
+	case "jaspr":
+		return "dart pub global activate jaspr_cli"
+	case "sbt", "scala":
+		return "follow https://www.scala-lang.org/download"
+	case "swift":
+		return "follow https://www.swift.org/install"
+	case "zig":
+		return "follow https://ziglang.org/learn/getting-started"
+	case "stack", "cabal", "ghc", "runghc":
+		return "follow https://www.haskell.org/ghcup"
+	case "lein":
+		return "follow https://leiningen.org"
+	case "clojure", "clj":
+		return "follow https://clojure.org/guides/install_clojure"
+	case "cpanm":
+		return "cpan App::cpanminus"
+	case "morbo", "hypnotoad":
+		return "cpanm Mojolicious"
+	case "plackup":
+		return "cpanm Plack"
+	case "lapis":
+		return "luarocks install lapis (it also needs OpenResty: https://openresty.org)"
+	case "love":
+		return "follow https://love2d.org"
+	case "Rscript", "R":
+		return "follow https://cran.r-project.org"
 	case "ruby", "php":
 		switch goos {
 		case "darwin":
