@@ -10,7 +10,8 @@ import (
 )
 
 var jvmServices = []struct{ dep, svc string }{{"postgresql", "postgres"}, {"mysql", "mysql"}, {"mongodb", "mongodb"},
-	{"redis", "redis"}, {"jedis", "redis"}, {"lettuce", "redis"}, {"amqp", "rabbitmq"}, {"kafka", "kafka"}}
+	{"redis", "redis"}, {"jedis", "redis"}, {"lettuce", "redis"}, {"amqp", "rabbitmq"}, {"kafka", "kafka"},
+	{"elasticsearch", "elasticsearch"}, {"mssql-jdbc", "sqlserver"}, {"cassandra", "cassandra"}, {"neo4j", "neo4j"}, {"mqtt", "mqtt"}, {"temporal-sdk", "temporal"}}
 
 func scanJava(root, dir string) ([]*Part, bool) {
 	pom, gradle := readIn(root, dir, "pom.xml"), readIn(root, dir, "build.gradle")+readIn(root, dir, "build.gradle.kts")

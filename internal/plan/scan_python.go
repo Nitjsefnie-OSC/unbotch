@@ -27,7 +27,10 @@ var pyServices = []struct{ pkg, svc string }{{"psycopg", "postgres"}, {"asyncpg"
 	{"pymysql", "mysql"}, {"mysql-connector", "mysql"}, {"pymongo", "mongodb"}, {"motor", "mongodb"}, {"mongoengine", "mongodb"},
 	{"redis", "redis"}, {"django-rq", "redis"}, {"pika", "rabbitmq"}, {"aio-pika", "rabbitmq"}, {"kafka-python", "kafka"}, {"confluent-kafka", "kafka"},
 	{"nats-py", "nats"}, {"elasticsearch", "elasticsearch"}, {"meilisearch", "meilisearch"}, {"pymemcache", "memcached"},
-	{"clickhouse-connect", "clickhouse"}, {"qdrant-client", "qdrant"}}
+	{"clickhouse-connect", "clickhouse"}, {"qdrant-client", "qdrant"},
+	{"opensearch-py", "elasticsearch"}, {"pymssql", "sqlserver"}, {"mssql-django", "sqlserver"}, {"cassandra-driver", "cassandra"}, {"neo4j", "neo4j"}, {"neomodel", "neo4j"},
+	{"paho-mqtt", "mqtt"}, {"aiomqtt", "mqtt"}, {"typesense", "typesense"}, {"influxdb-client", "influxdb"}, {"etcd3", "etcd"},
+	{"temporalio", "temporal"}, {"python-arango", "arangodb"}, {"kazoo", "zookeeper"}, {"weaviate-client", "weaviate"}}
 
 func scanPython(root, dir string) ([]*Part, bool) {
 	deps := ""

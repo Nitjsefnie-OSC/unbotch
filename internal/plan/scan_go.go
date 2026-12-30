@@ -16,7 +16,11 @@ var goServices = map[string]string{"github.com/lib/pq": "postgres", "github.com/
 	"github.com/rabbitmq/amqp091-go": "rabbitmq", "github.com/streadway/amqp": "rabbitmq", "github.com/segmentio/kafka-go": "kafka",
 	"github.com/IBM/sarama": "kafka", "github.com/Shopify/sarama": "kafka", "github.com/nats-io/nats.go": "nats",
 	"gorm/dialects/mysql": "mysql", "gorm/dialects/postgres": "postgres", "github.com/elastic/go-elasticsearch": "elasticsearch",
-	"github.com/meilisearch/meilisearch-go": "meilisearch", "github.com/bradfitz/gomemcache": "memcached"}
+	"github.com/meilisearch/meilisearch-go": "meilisearch", "github.com/bradfitz/gomemcache": "memcached",
+	"github.com/ClickHouse/clickhouse-go": "clickhouse", "github.com/qdrant/go-client": "qdrant", "github.com/opensearch-project/opensearch-go": "elasticsearch",
+	"github.com/microsoft/go-mssqldb": "sqlserver", "gorm.io/driver/sqlserver": "sqlserver", "github.com/gocql/gocql": "cassandra",
+	"github.com/neo4j/neo4j-go-driver": "neo4j", "github.com/eclipse/paho.mqtt.golang": "mqtt", "github.com/typesense/typesense-go": "typesense",
+	"github.com/influxdata/influxdb-client-go": "influxdb", "go.temporal.io/sdk": "temporal", "github.com/arangodb/go-driver": "arangodb"}
 
 var goListen = regexp.MustCompile(`(?:ListenAndServe(?:TLS)?|Listen|\.Run|\.Start|Addr\s*:)\(?\s*"[^"]*:(\d{2,5})"`)
 
