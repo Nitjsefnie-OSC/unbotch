@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"syscall"
@@ -46,6 +47,7 @@ type running struct {
 	dbLine  string // the first line saying its database isn't connected, and why
 	dbWhy   string
 	dbTold  bool
+	said    int // the port its output says it listens on
 }
 
 // errorLine marks output that looks like an error, for "its last error".
@@ -348,6 +350,13 @@ func (r *running) pump(rd io.Reader, lab *labels, brk *broker) {
 			r.mu.Unlock()
 		}
 		lab.line(r.Name, line)
+		if n := saidPort(line); n > 0 {
+			r.mu.Lock()
+			if r.said == 0 {
+				r.said = n
+			}
+			r.mu.Unlock()
+		}
 		if why := rules.DbWhy(line); why != "" {
 			r.mu.Lock()
 			if r.dbLine == "" {
@@ -360,6 +369,25 @@ func (r *running) pump(rd io.Reader, lab *labels, brk *broker) {
 		}
 	}
 }
+
+// saysWhere is a server saying where it listens, as dev servers and frameworks print it.
+var saysWhere = regexp.MustCompile(`(?i)(?:\blocal\b:?|\b(?:ready|listening|running|started|serving|available|live)\b(?: \w+)?? (?:on|at|in):?)[^\n]{0,12}?(?:https?://(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1?\]):| port:? | (?:0\.0\.0\.0|localhost|127\.0\.0\.1)?:)(\d{4,5})\b`)
+
+// notWhere are lines about something else that listens.
+var notWhere = regexp.MustCompile(`(?i)debugger|consumer|\bws://|proxied|proxy|redis|mongo|postgres|mysql|kafka|metrics|inspector`)
+
+// saidPort is the port a line of output says the program listens on, or 0.
+func saidPort(line string) int {
+	line = checks.Ansi.ReplaceAllString(line, "")
+	if m := saysWhere.FindStringSubmatch(line); m != nil && !notWhere.MatchString(line) {
+		return checks.Atoi(m[1])
+	}
+	return 0
+}
+
+// otherPort waits before a port that only the output names counts: with two servers in one
+// script, the plan's port can open a little later.
+const otherPort = 5 * time.Second
 
 // noPortReady is how long a part without a port must keep running to count as ready.
 var noPortReady = 3 * time.Second
@@ -385,6 +413,7 @@ func (r *running) watchReady() {
 	}
 	var start time.Time // when its own program started: building it doesn't count
 	told := false
+	var saidAt time.Time // when the port its output names first answered
 	slow := slowPort
 	if r.Kind == "java" { // Maven and Gradle look like the program while they download and build it
 		slow *= 3
@@ -410,6 +439,22 @@ func (r *running) watchReady() {
 			r.tellDB() // the port answering isn't enough
 			r.sayMorePorts()
 			return
+		}
+		r.mu.Lock()
+		said := r.said
+		r.mu.Unlock()
+		if said > 0 && !slices.Contains(r.MorePorts, said) && answers(said) {
+			if saidAt.IsZero() {
+				saidAt = time.Now()
+			}
+			if time.Since(saidAt) >= otherPort {
+				plan.UpSay(r.UpPart, "ready", term.Green(fmt.Sprintf("http://localhost:%d", said))+term.Dim(fmt.Sprintf("  (it says so itself, not %d as in the plan)", r.Port)))
+				r.Port = said
+				close(r.ready)
+				r.tellDB()
+				r.sayMorePorts()
+				return
+			}
 		}
 		select {
 		case <-r.stopped:

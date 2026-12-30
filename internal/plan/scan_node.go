@@ -91,7 +91,7 @@ func scriptServer(script string) (d struct {
 	for _, s := range []struct {
 		re, name string
 		port     int
-	}{{`next\s+dev`, "Next.js", 3000}, {`nux[ti]\s+dev`, "Nuxt", 3000}, {`astro\s+dev`, "Astro", 4321}, {`gatsby\s+develop`, "Gatsby", 8000}} {
+	}{{`next\s+dev`, "Next.js", 3000}, {`nux[ti]\s+dev`, "Nuxt", 3000}, {`astro\s+dev`, "Astro", 4321}, {`gatsby\s+develop`, "Gatsby", 8000}, {`wrangler\s+dev`, "Wrangler", 8787}, {`wrangler\s+pages\s+dev`, "Wrangler Pages", 8788}} {
 		if regexp.MustCompile(`(?:^|[\s&;|])`+s.re+`\b`).MatchString(script) && !strings.Contains(script, "concurrently") {
 			d.name, d.port = s.name, s.port
 		}
@@ -207,6 +207,9 @@ func scanNode(root, dir string) ([]*Part, bool) {
 		p.guess("port", why)
 	} else if d := scriptServer(pkg.Scripts[p.script]); d.port > 0 {
 		p.Port = d.port
+		if v := pkg.Dependencies["astro"] + pkg.DevDependencies["astro"]; d.name == "Astro" && regexp.MustCompile(`^[~^]?[12]\.`).MatchString(v) {
+			p.Port = 3000 // Astro moved to 4321 in version 3
+		}
 		p.guess("port", d.name+"'s default")
 	} else if f, l, m := grepPort(root, dir, 2, []string{".js", ".ts", ".mjs", ".cjs"},
 		regexp.MustCompile(`(?:\.listen\(\s*(?:process\.env\.PORT\s*(?:\|\||\?\?)\s*)?|\b(?i:port)\b[^\n;]*?(?:\|\||\?\?|=)\s*)['"]?(\d{4,5})\b`)); f != "" {
