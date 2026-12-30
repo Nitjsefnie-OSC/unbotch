@@ -7,6 +7,9 @@ on:
       list:
         description: "The project list: repository and commit, one per line"
         default: ci/real-projects.txt
+      script:
+        description: "ci/try-project.sh scores unbotch up; ci/try-wide.sh looks for errors it doesn't know"
+        default: ci/try-project.sh
 permissions:
   contents: read
 jobs:
@@ -46,7 +49,8 @@ jobs:
       - name: unbotch up, answering yes
         env:
           PROJECT: ${{ matrix.project }}
-        run: bash ci/try-project.sh
+          SCRIPT: ${{ inputs.script }}
+        run: bash "$SCRIPT"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
