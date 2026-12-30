@@ -74,7 +74,11 @@ func cRules(t *Target, r *Result) *checks.Diagnosis {
 					Apply: func() error { t.Flags = append(t.Flags, "-I"+dir); return nil }}}
 			}
 		} else {
-			d.Advise("install the library it belongs to. On Ubuntu, look for a package ending in -dev")
+			if how := installLib(m[1], libOS); how != "" {
+				d.Advise("it belongs to %s. %s", strings.Fields(findLib(m[1]).names)[0], how)
+			} else {
+				d.Advise("install the library it belongs to. On Ubuntu, look for a package ending in -dev")
+			}
 		}
 		return d
 	}
