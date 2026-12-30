@@ -80,6 +80,28 @@ func TestPlansOfWholeProjects(t *testing.T) {
 		"babel.cfg is not C": {map[string]string{
 			"Makefile": "run:\n\tpython x.py\n", "babel.cfg": "", "x.txt": "",
 		}, nil, []string{"make run"}},
+		"a library that rebuilds itself through another script": {map[string]string{
+			"package.json": `{"name":"a","main":"dist/i.js","scripts":{"build":"tsup src","dev":"pnpm build --watch"},"devDependencies":{"vite":"5"}}`,
+		}, nil, []string{"run dev"}},
+		"a watching script beside a server": {map[string]string{
+			"package.json": `{"name":"a","scripts":{"dev":"tsc -w & node a.js"}}`,
+		}, []string{"run dev"}, nil},
+		"a page in front of nginx": {map[string]string{
+			"docker-compose.yml": "services:\n  web:\n    build: ./web\n    ports: ['8080:80']\n", "web/package.json": `{"name":"web","scripts":{"dev":"vite"},"devDependencies":{"vite":"5"}}`,
+			"api/package.json": `{"name":"api","scripts":{"dev":"node a.js"}}`,
+		}, []string{"web[web] npm run dev :5173"}, nil},
+		"a README's folder tree": {map[string]string{
+			"go.mod": "module x.com/y\n\ngo 1.22\n", "main.go": listen, "README.md": "```\ncmd/        programs\nmigrations/   SQL migrations per driver\n```\n",
+		}, []string{"go run . :0 ()"}, nil},
+		"magefiles": {map[string]string{
+			"go.mod": "module x.com/y\n\ngo 1.22\n", "magefiles/m.go": "//go:build mage\n\npackage main\n\nfunc Build() {}\n", "y.go": "package y\n",
+		}, nil, []string{"go run"}},
+		"modules that import their neighbours": {map[string]string{
+			"requirements.txt": "fastapi\n", "src/main.py": "import store\nfrom fastapi import FastAPI\napp = FastAPI()\n", "src/store.py": "",
+		}, []string{"uvicorn main:app --reload --app-dir src :8000"}, nil},
+		"modules of a package": {map[string]string{
+			"requirements.txt": "fastapi\n", "src/main.py": "from src import store\nfrom fastapi import FastAPI\napp = FastAPI()\n", "src/store.py": "",
+		}, []string{"uvicorn src.main:app --reload :8000"}, nil},
 	} {
 		got := brief(ScanProject(testkit.Setup(t, c.files))) + " |"
 		for _, w := range c.want {
@@ -104,5 +126,43 @@ func TestNeedNamesDatabase(t *testing.T) {
 	}))
 	if len(pl.Parts) != 1 || !strings.Contains(pl.Parts[0].Why["needs"], "database notes_app") {
 		t.Errorf("%s: %+v", brief(pl), pl.Parts)
+	}
+}
+
+// An app that uses a workspace library as built files needs them built first, in a fresh clone.
+func TestWorkspaceLibrariesAreBuilt(t *testing.T) {
+	files := map[string]string{
+		"package.json":             `{"name":"r","private":true,"workspaces":["apps/*","libs/*"]}`,
+		"apps/web/package.json":    `{"name":"web","scripts":{"dev":"vite"},"dependencies":{"@r/ui":"*","@r/src":"*"},"devDependencies":{"vite":"5"}}`,
+		"libs/ui/package.json":     `{"name":"@r/ui","scripts":{"build":"tsup"},"exports":{".":{"types":"./dist/i.d.ts","import":"./dist/i.js"}},"dependencies":{"@r/core":"*"}}`,
+		"libs/core/package.json":   `{"name":"@r/core","scripts":{"build":"tsup"},"main":"dist/i.js"}`,
+		"libs/src/package.json":    `{"name":"@r/src","scripts":{"build":"tsup"},"main":"./src/index.ts"}`,
+		"libs/src/src/index.ts":    "",
+		"libs/unused/package.json": `{"name":"@r/unused","scripts":{"build":"tsup"},"main":"dist/i.js"}`,
+	}
+	want := "npm --prefix ../../libs/core run build && npm --prefix ../../libs/ui run build"
+	if pl := ScanProject(testkit.Setup(t, files)); len(pl.Parts) != 1 || pl.Parts[0].Build != want {
+		t.Errorf("npm: %+v", pl.Parts[0])
+	}
+	files["pnpm-workspace.yaml"], files["pnpm-lock.yaml"] = "packages:\n  - apps/*\n  - libs/*\n", ""
+	if pl := ScanProject(testkit.Setup(t, files)); len(pl.Parts) != 1 || pl.Parts[0].Build != `pnpm --filter "web^..." run build` {
+		t.Errorf("pnpm: %+v", pl.Parts[0])
+	}
+	files["libs/ui/dist/i.js"], files["libs/core/dist/i.js"] = "", ""
+	if pl := ScanProject(testkit.Setup(t, files)); pl.Parts[0].Build != "" {
+		t.Errorf("already built: %+v", pl.Parts[0])
+	}
+}
+
+// Tauri starts the page's server itself, with the command its settings name.
+func TestTauriStartsThePage(t *testing.T) {
+	pl := ScanProject(testkit.Setup(t, map[string]string{
+		"package.json":              `{"name":"a","scripts":{"dev":"tauri dev"},"devDependencies":{"@tauri-apps/cli":"2"}}`,
+		"src-tauri/tauri.conf.json": `{"build":{"beforeDevCommand":"npm --prefix ui run dev","devUrl":"http://localhost:3000"}}`,
+		"src-tauri/Cargo.toml":      "[package]\nname='a'\n", "src-tauri/src/main.rs": "fn main() {}\n",
+		"ui/package.json": `{"name":"ui","scripts":{"dev":"next dev"},"dependencies":{"next":"15"}}`,
+	}))
+	if len(pl.Parts) != 1 || !strings.Contains(pl.Parts[0].Install, "--prefix ui") {
+		t.Errorf("%s: %+v", brief(pl), pl.Parts[0])
 	}
 }

@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strings"
 	"time"
@@ -110,6 +111,9 @@ func needsInstall(p *plan.UpPart) (bool, string) {
 	return false, "up to date"
 }
 
+// devCommand is a package script that builds as it goes, in development.
+var devCommand = regexp.MustCompile(`^(?:npm|yarn|pnpm|bun) (?:run )?dev\b`)
+
 // preparePart installs, runs setup steps, builds and tests a part. It returns false when the
 // part can't run: the install or the build failed. A failing setup step or test only warns.
 func preparePart(p *plan.UpPart) bool {
@@ -155,6 +159,8 @@ func preparePart(p *plan.UpPart) bool {
 			switch works, known := stepAgain(p, "build", out); {
 			case works:
 				plan.UpSay(p, "build", "works now")
+			case devCommand.MatchString(p.Run) && !strings.Contains(p.Build, "&&"):
+				plan.UpSay(p, "build", term.Yellow("failed")+": it runs anyway, its dev command doesn't use what the build makes")
 			case known:
 				plan.UpSay(p, "build", term.Red("so it won't run"))
 				return false

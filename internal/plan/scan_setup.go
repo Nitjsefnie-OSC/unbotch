@@ -112,7 +112,7 @@ func readmeSetup(root string, pl *Plan) {
 				}
 				cmd := strings.TrimSpace(strings.TrimPrefix(t, "$"))
 				if !(inCode || strings.HasPrefix(t, "$ ")) || !setupWord.MatchString(cmd) || !commandLike.MatchString(cmd) || printedLine.MatchString(cmd) ||
-					strings.ContainsAny(cmd, "#<>") || notSetup.MatchString(cmd) || strings.HasPrefix(cmd, pl.Name+" ") || strings.HasPrefix(cmd, filepath.Base(root)+" ") || placeholder.MatchString(cmd) ||
+					strings.ContainsAny(cmd, "#<>") || notSetup.MatchString(cmd) || strings.HasPrefix(cmd, pl.Name+" ") || strings.HasPrefix(cmd, filepath.Base(root)+" ") || placeholder.MatchString(cmd) || strings.HasSuffix(strings.Fields(cmd)[0], "/") ||
 					!setupWord.MatchString(cmd[strings.LastIndex(cmd, "&")+1:]) || // npx prisma migrate deploy && node server.js starts it
 					!scriptExists(root, p.Folder, cmd) || sameSetup(p.Setup, cmd) || strings.Contains(cmd, "migrat") && bringsDatabase(root, p.Folder) {
 					continue
@@ -165,6 +165,9 @@ func rootStartsAll(root string, pl *Plan) {
 		return
 	}
 	script := wholeScript(pkg, top.script, map[string]bool{})
+	for _, b := range tauriBefore(root) { // tauri dev starts the page with the command its settings name
+		script += "\n" + b[1]
+	}
 	workspaces := workspacesOrLock(root, pkg)
 	var keep []*Part
 	var folded, also []string

@@ -268,3 +268,25 @@ func dbNamed(root string, n Need) string {
 	}
 	return n.From
 }
+
+var pyImport = regexp.MustCompile(`(?m)^(?:import|from)\s+([A-Za-z_]\w*)`)
+
+// PyModule is a file as Python's module name, seen from the folder it has to be started from:
+// src/main.py is src.main, or main from src when it imports its neighbours by their bare names.
+func PyModule(dir, file string) (mod, from string) {
+	file = filepath.ToSlash(filepath.Clean(file))
+	name := func(f string) string {
+		return strings.TrimSuffix(strings.ReplaceAll(strings.TrimSuffix(f, ".py"), "/", "."), ".__init__")
+	}
+	at := filepath.ToSlash(filepath.Dir(file))
+	if at == "." || filepath.Base(file) == "__init__.py" {
+		return name(file), ""
+	}
+	for _, m := range pyImport.FindAllStringSubmatch(readIn(dir, ".", file), -1) {
+		beside := ExistsIn(dir, at, m[1]+".py") || ExistsIn(dir, at, m[1]+"/__init__.py")
+		if beside && !ExistsIn(dir, ".", m[1]+".py") && !ExistsIn(dir, ".", m[1]) {
+			return name(filepath.Base(file)), at
+		}
+	}
+	return name(file), ""
+}

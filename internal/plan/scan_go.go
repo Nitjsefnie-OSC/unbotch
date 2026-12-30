@@ -149,6 +149,8 @@ func serveCommand(root, dir, main, mod string) string {
 	return checks.SortedKeys(found)[0]
 }
 
+var goMainFunc = regexp.MustCompile(`^func main\(\)`)
+
 // scanGo makes a part of every main package in the module in dir. go run names it after its folder.
 func scanGo(root, dir string) ([]*Part, bool) {
 	mod := readIn(root, dir, "go.mod")
@@ -180,7 +182,7 @@ func scanGo(root, dir string) ([]*Part, bool) {
 			ExistsIn(base, rel, "go.mod") || strings.Count(filepath.ToSlash(rel), "/") >= 3) {
 			return filepath.SkipDir // another module has its own go.mod and is scanned on its own
 		}
-		if checks.HasMain(p) {
+		if f, _, _ := GrepIn(base, rel, 0, []string{".go"}, goMainFunc); f != "" && checks.HasMain(p) { // magefiles and plugins have none
 			mains = append(mains, filepath.ToSlash(rel))
 		}
 		return nil
@@ -311,9 +313,6 @@ func withoutGenerators(root, dir string, mains []string) []string {
 		}
 		if strings.HasSuffix(m, "storybook") {
 			continue // a page of the design's pieces, for the people who draw them
-		}
-		if f, _, _ := GrepIn(base, m, 0, []string{".go"}, regexp.MustCompile(`^func main\(\)`)); f == "" {
-			continue // package main with nothing to start, like a file of go:generate lines
 		}
 		if !gen[m] && !(m != "." && gen[m+"/main"]) {
 			out = append(out, m)

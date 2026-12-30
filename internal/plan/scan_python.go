@@ -123,8 +123,8 @@ func scanPython(root, dir string) ([]*Part, bool) {
 			return nil, true
 		}
 		rel, _ := filepath.Rel(dir, f)
-		mod := strings.ReplaceAll(strings.TrimSuffix(filepath.ToSlash(rel), ".py"), "/", ".")
-		p.Run, p.Port, p.role = "uvicorn "+mod+":"+m[1]+" --reload", 8000, "backend"
+		mod, from := PyModule(filepath.Join(root, dir), rel)
+		p.Run, p.Port, p.role = "uvicorn "+mod+":"+m[1]+" --reload"+strings.TrimSuffix(" --app-dir "+from, " --app-dir "), 8000, "backend"
 		p.guess("run", "FastAPI app in "+f)
 		p.guess("port", "uvicorn's default")
 		// Its own uvicorn.run() can say another port, as a number or a setting with a default.

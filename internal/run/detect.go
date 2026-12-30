@@ -209,11 +209,18 @@ func pyServer(f string) []string {
 	if err != nil || strings.Contains(src, "__main__") {
 		return nil
 	}
-	mod := strings.ReplaceAll(strings.TrimSuffix(filepath.ToSlash(filepath.Clean(f)), ".py"), "/", ".")
+	mod, from := plan.PyModule(".", f)
 	if m := checks.Find(`(?m)^(\w+)\s*=\s*(?:fastapi\.)?FastAPI\(`, src); m != nil {
-		return []string{"-m", "uvicorn", mod + ":" + m[1], "--reload"}
+		run := []string{"-m", "uvicorn", mod + ":" + m[1], "--reload"}
+		if from != "" {
+			run = append(run, "--app-dir", from)
+		}
+		return run
 	}
 	if m := checks.Find(`(?m)^(\w+)\s*=\s*(?:flask\.)?Flask\(`, src); m != nil {
+		if from != "" {
+			mod = filepath.ToSlash(filepath.Clean(f)) // given a path, flask looks in its folder
+		}
 		if m[1] != "app" {
 			mod += ":" + m[1]
 		}

@@ -79,9 +79,6 @@ var devServer = regexp.MustCompile(`(?:^|[\s&;|(])(?:vite(?:\s+(?:dev|serve)\b|\
 	`nodemon\b|tsx\s+watch\b|ts-node-dev\b|node\s+--watch\b|react-scripts\s+start\b|ng\s+serve\b|vue-cli-service\s+serve\b|` +
 	`webpack\s+serve\b|webpack-dev-server\b|gatsby\s+develop\b)`)
 
-// notAProgram matches a dev script that only rebuilds a library or runs a database tool.
-var notAProgram = regexp.MustCompile(`^\s*(?:(?:vite|vp|rollup|tsup|tsdown|tsc|unbuild|babel|swc|esbuild|microbundle)\b[^&|;]*(?:--watch|\s-w)\b[^&|;]*|prisma\s+(?:migrate|generate|studio|db)\b[^&|;]*)$`)
-
 // metro is React Native's bundler, which Expo starts too. It doesn't read PORT.
 const metro = "Metro"
 
@@ -128,7 +125,7 @@ func scanNode(root, dir string) ([]*Part, bool) {
 	}
 	p := &Part{Name: partName(dir, pkg.Name), Folder: dir}
 	for _, s := range []string{"dev", "start", "serve"} {
-		if pkg.Scripts[s] != "" && !notAProgram.MatchString(pkg.Scripts[s]) {
+		if pkg.Scripts[s] != "" && !startsNothing(pkg, s) {
 			p.Run, p.script = run(s), s
 			p.guess("run", fmt.Sprintf("package.json script %q", s))
 			break

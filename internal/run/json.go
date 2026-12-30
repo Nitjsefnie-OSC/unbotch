@@ -195,7 +195,7 @@ func jsonRun(t *rules.Target) (JSONRun, int) {
 	if j.Diagnosis.Confidence != "known" {
 		j.Output = tailOf(r.Out)
 	}
-	if r.Exit == 0 {
+	if r.Exit == 0 || r.Live != nil { // unbotch stopped it: how is not the program's doing
 		return j, 1
 	}
 	return j, r.Exit

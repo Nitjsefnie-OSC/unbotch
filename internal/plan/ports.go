@@ -114,7 +114,8 @@ func composePorts(root string, pl *Plan) {
 		if p == nil {
 			continue
 		}
-		if len(s.Ports) > 0 && s.Ports[0].Target > 0 && (p.Port == 0 && p.Run != "" || strings.HasSuffix(p.Why["port"], "'s default")) && s.Ports[0].Target != p.Port {
+		if len(s.Ports) > 0 && s.Ports[0].Target >= 1024 && // not nginx's 80, in front of the built files
+			(p.Port == 0 && p.Run != "" || strings.HasSuffix(p.Why["port"], "'s default")) && s.Ports[0].Target != p.Port {
 			p.Port = s.Ports[0].Target
 			p.guess("port", fmt.Sprintf("%s:%d, its container's port", name, s.Ports[0].Line))
 		}

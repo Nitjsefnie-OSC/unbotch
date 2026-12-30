@@ -32,6 +32,7 @@ func ScanProject(root string) *Plan {
 	sharedSetup(pl)
 	rootStartsAll(root, pl)
 	dotnetStartsAll(root, pl)
+	buildLibraries(root, pl)
 	uniqueNames(pl.Parts)
 	composePorts(root, pl)
 	readmePort(root, pl)
