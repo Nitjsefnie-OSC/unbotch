@@ -73,7 +73,7 @@ while IFS= read -r line; do
 	"  folder "*) folder=$(sed -E 's/^  folder +//; s/  +.*//' <<< "$line") ;;
 	"  install "* | "  build "* | "  test "*)
 		steps=1
-		step "$(awk '{print $1}' <<< "$line")" "$folder" "$(sed -E 's/^  [a-z]+ +//; s/  +from .*//' <<< "$line")" ;;
+		step "$(awk '{print $1}' <<< "$line")" "$folder" "$(sed -E 's/^  [a-z]+ +//; s/ +from .*//' <<< "$line")" ;;
 	esac
 done < "$logs/plan.txt"
 
