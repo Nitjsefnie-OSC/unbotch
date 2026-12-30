@@ -498,7 +498,10 @@ func missingFile(t *Target, r *Result) *checks.Diagnosis {
 	name := ""
 	for _, re := range []string{`ENOENT: no such file or directory, \w+ '([^']+)'`, `No such file or directory: '([^']+)'`,
 		`open ([^\n:]+): (?:no such file|The system cannot find)`, `(?:FileNotFoundException|NoSuchFileException): ([^\n(]+)`,
-		`cannot find the (?:file|path) specified: '([^']+)'`} {
+		`cannot find the (?:file|path) specified: '([^']+)'`,
+		`\(File\.Error\) could not [a-z ]+"([^"]+)": no such file`, `Cannot open file, path = '([^']+)' \(OS Error: No such file`, // Elixir, Dart
+		`: ([^\s:]+): openFile: does not exist`, `Can't open perl script "([^"]+)": No such file`, `cannot open file '([^']+)': No such file`, // Haskell, Perl, R
+		`(?m)lua\S*: cannot open (\S+)$`} {
 		if m := checks.Find(re, r.Out); m != nil {
 			name = strings.TrimSpace(m[1])
 			break

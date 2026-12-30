@@ -25,7 +25,7 @@ func noActiveEnv(t *testing.T) {
 
 func TestPartKind(t *testing.T) {
 	for run, want := range map[string]string{"npm start": "node", "go run .": "go", "uv run flask run": "python", "python manage.py runserver": "python",
-		"../mvnw spring-boot:run": "java", "./gradlew bootRun": "java", "cargo run": "rust", "rails server": "ruby", "bundle exec puma": "ruby", "ruby bin/rails server": "ruby", "php artisan serve": "php", "dotnet run": "dotnet", "mix phx.server": "", "": ""} {
+		"../mvnw spring-boot:run": "java", "./gradlew bootRun": "java", "cargo run": "rust", "rails server": "ruby", "bundle exec puma": "ruby", "ruby bin/rails server": "ruby", "php artisan serve": "php", "dotnet run": "dotnet", "mix phx.server": "elixir", "dart run bin/a.dart": "dart", "flutter run": "dart", "sbt run": "scala", "swift run App": "swift", "zig build run": "zig", "stack run a": "haskell", "lein run": "clojure", "morbo a.pl": "perl", "lapis server": "lua", `Rscript -e "shiny::runApp()"`: "r", "ocaml a.ml": "", "": ""} {
 		if got := partKind(&plan.Part{Run: run}); got != want {
 			t.Errorf("%q: %q, want %q", run, got, want)
 		}

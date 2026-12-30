@@ -69,7 +69,8 @@ func projectDirs(root string) []string {
 			return nil
 		}
 		rel, _ := filepath.Rel(root, p)
-		if scanSkip[e.Name()] || strings.HasPrefix(e.Name(), ".") || strings.Count(filepath.ToSlash(rel), "/") >= 3 {
+		if scanSkip[e.Name()] || strings.HasPrefix(e.Name(), ".") || strings.Count(filepath.ToSlash(rel), "/") >= 3 ||
+			e.Name() == "deps" && ExistsIn(filepath.Dir(p), ".", "mix.exs") { // Elixir's packages
 			return filepath.SkipDir
 		}
 		dirs = append(dirs, filepath.ToSlash(rel))
@@ -79,13 +80,15 @@ func projectDirs(root string) []string {
 }
 
 var scanSkip = map[string]bool{"node_modules": true, "vendor": true, "venv": true, "env": true, "build": true, "dist": true,
-	"out": true, "target": true, "__pycache__": true, "coverage": true, "bin": true, "obj": true}
+	"out": true, "target": true, "__pycache__": true, "coverage": true, "bin": true, "obj": true,
+	"_build": true, "dist-newstyle": true, "zig-cache": true, "zig-out": true, "Pods": true, "renv": true}
 
 // scanDir finds the runnable parts in one folder, and says whether it holds a library instead.
 func scanDir(root, dir string) ([]*Part, bool) {
 	var parts []*Part
 	lib := false
-	for _, f := range []func(string, string) ([]*Part, bool){scanNode, scanGo, scanPython, scanJava, scanRust, scanRuby, scanPHP, scanDotnet, scanC} {
+	for _, f := range []func(string, string) ([]*Part, bool){scanNode, scanGo, scanPython, scanJava, scanRust, scanRuby, scanPHP, scanDotnet, scanC,
+		scanElixir, scanDart, scanScala, scanSwift, scanClojure, scanHaskell, scanZig, scanPerl, scanLua, scanR} {
 		ps, l := f(root, dir)
 		parts, lib = append(parts, ps...), lib || l
 	}

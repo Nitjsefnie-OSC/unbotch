@@ -33,7 +33,15 @@ var kindOf = map[string]string{
 
 // partKind says whether unbotch up can run a part: by its run command.
 func partKind(p *plan.Part) string {
-	return kindOf[checks.ToolName(strings.Fields(p.Run + " x")[0])]
+	f := strings.Fields(p.Run + " x")
+	if k := kindOf[checks.ToolName(f[0])]; k != "" {
+		return k
+	}
+	switch l := checks.LangOfCmd(f); l {
+	case "elixir", "dart", "scala", "swift", "zig", "haskell", "clojure", "perl", "lua", "r":
+		return l
+	}
+	return ""
 }
 
 // each changes every command of a part.
@@ -196,6 +204,14 @@ func movePort(p *plan.UpPart, port int) (how string, apply func()) {
 		return "with --port=" + n, func() { p.Run += " --port=" + n }
 	case has(phpServer.String()):
 		return "with php -S on port " + n, func() { p.Run = phpServer.ReplaceAllString(p.Run, "${1}"+n) }
+	case has(`^morbo \S+$`):
+		return "with -l http://*:" + n, func() { p.Run = strings.Replace(p.Run, "morbo ", "morbo -l http://*:"+n+" ", 1) }
+	case has(`^plackup \S+$`):
+		return "with -p " + n, func() { p.Run = strings.Replace(p.Run, "plackup ", "plackup -p "+n+" ", 1) }
+	case has(`^lein ring server(?:-headless)?$`):
+		return "with lein ring server " + n, func() { p.Run += " " + n }
+	case has(`\bport=\d+\)`) && strings.HasPrefix(p.Run, "Rscript -e"):
+		return "with port=" + n, func() { p.Run = regexp.MustCompile(`\bport=\d+\)`).ReplaceAllString(p.Run, "port="+n+")") }
 	case has(`\bmanage\.py runserver\s*$`):
 		return "with runserver " + n, func() { p.Run = strings.TrimSpace(p.Run) + " " + n }
 	}

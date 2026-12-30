@@ -117,8 +117,8 @@ fully right for 13 (7 of 20, then 6 of 10 after fixes). On 36 harder ones
 [scan-scores.md](scores/scan-scores.md) has every project and what went wrong.
 
 ## up
-`unbotch up` starts a project's Node, Go, Python, Java, Rust, Ruby, PHP and .NET parts from RUN.md (or
-from a scan when there's none). For each part, one short line per step: check, install, setup,
+`unbotch up` starts a project's parts from RUN.md (or from a scan when there's none), in every
+language the README's table says yes to. For each part, one short line per step: check, install, setup,
 build, test, run, ready.
 
 - **Trust first.** The first time, and whenever RUN.md or a script its commands
@@ -136,6 +136,11 @@ build, test, run, ready.
 - **PHP.** Laravel gets `migrate` as a setup step, and `key:generate` only while .env has no
   APP_KEY: a second key would lock the app out of what the first one encrypted. Without a
   framework, PHP's own server runs public/index.php or index.php on port 8000.
+- **Elixir.** `mix deps.get` runs again when mix.lock changes. Phoenix gets its `ecto.setup` alias, or
+  `ecto.create` and `ecto.migrate`, as a setup step.
+- **Dart, Scala, Swift, Clojure, Haskell, Zig, Perl, Lua, R.** They run with the language's own tool:
+  `dart` or `flutter`, `sbt`, `swift`, `lein` or `clojure`, `stack` or `cabal`, `zig`, `morbo` or
+  `plackup`, `love` or `lapis`, and `Rscript`. When it's missing, unbotch says where to get it.
 - **.NET.** `dotnet restore`, then `dotnet run`, on the port in Properties/launchSettings.json.
   The databases come from the ConnectionStrings in appsettings.json and the project's packages;
   a container it starts gets the login from the connection string. SQL Server isn't started for

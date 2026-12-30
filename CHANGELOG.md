@@ -9,6 +9,10 @@ What changed in each release of unbotch. The format follows
 
 ### Added
 
+- Ten more languages: Elixir, Dart and Flutter, Scala, Swift, Clojure, Haskell, Zig, Perl, Lua and R.
+  unbotch runs their files, explains 85 of their errors and Kotlin's, plans their projects (Phoenix,
+  Flutter, Play, Vapor, Shiny and more) with the port and the services they need, and starts them with
+  `unbotch up`. Ktor apps get their port in a plan too.
 - `unbotch up` can start 19 more services in a container of its own: SQL Server, Cassandra, Neo4j,
   CouchDB, ArangoDB, SurrealDB, DynamoDB, InfluxDB, Typesense, Weaviate, Chroma, MQTT, Temporal,
   LocalStack, Vault, Consul, etcd, ZooKeeper and Gotenberg. Each takes the login or token in the app's

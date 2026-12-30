@@ -72,6 +72,7 @@ func scanJava(root, dir string) ([]*Part, bool) {
 	case pom == "" && gradleApp.MatchString(gradle):
 		p.Run = tool + " run"
 		p.guess("run", "the application plugin in "+file)
+		ktorPort(root, p, all)
 	case pom != "" && mainFile != "" && regexp.MustCompile(`<mainClass>|Main-Class`).MatchString(pom):
 		src := readIn(root, ".", mainFile)
 		class := strings.TrimSuffix(filepath.Base(mainFile), filepath.Ext(mainFile))
@@ -93,6 +94,22 @@ func scanJava(root, dir string) ([]*Part, bool) {
 		}
 	}
 	return []*Part{p}, false
+}
+
+// ktorPort finds the port of a Ktor app: in its settings file, or where its code starts it.
+func ktorPort(root string, p *Part, build string) {
+	if !regexp.MustCompile(`io\.ktor|libs\.(?:plugins\.)?ktor`).MatchString(build) {
+		return
+	}
+	for _, f := range []string{"application.yaml", "application.conf"} {
+		f = "src/main/resources/" + f
+		if m := checks.Find(`(?s)deployment\s*[:{].*?\bport\s*[:=]\s*"?(?:\$\w+:)?(\d{2,5})`, readIn(root, p.Folder, f)); m != nil {
+			p.Port, p.role = checks.Atoi(m[1]), "backend"
+			p.guess("port", filepath.ToSlash(filepath.Join(p.Folder, f)))
+			return
+		}
+	}
+	p.portIn(root, []string{".kt"}, `embeddedServer\(.*\bport\s*=\s*(\d{4,5})|^\s*port\s*=\s*(\d{4,5})`, 8080, "Ktor's usual port")
 }
 
 // gradleApp is Gradle's application plugin, by name or its block.
