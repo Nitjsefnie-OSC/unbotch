@@ -69,6 +69,11 @@ func ledTo(root, dir, command string, into map[string]string) {
 			}
 		}
 	}
+	if runsTauriDev.MatchString(command) {
+		for _, c := range tauriBefore(dir) {
+			add(name(c[0]), "beforeDevCommand", c[1])
+		}
+	}
 	if elsewhere.MatchString(command) { // which scripts isn't clear from here: take them all
 		filepath.WalkDir(root, func(p string, e os.DirEntry, err error) error {
 			if err != nil {

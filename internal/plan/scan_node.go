@@ -136,13 +136,18 @@ func scanNode(root, dir string) ([]*Part, bool) {
 			}
 		}
 	}
+	tauri := false
+	if cmd, why := tauriDev(root, dir, pkg, tool, run); cmd != "" { // it starts the page's dev server too
+		p.Run, tauri = cmd, true
+		p.guess("run", why)
+	}
 	if p.Run == "" {
 		return nil, true // no way to start it: a library, or a package other parts use
 	}
 	p.Install = tool + " install"
 	p.guess("install", lock)
 	nodeSetup(root, dir, pkg, p, run)
-	if pkg.Scripts["build"] != "" && !devServer.MatchString(pkg.Scripts[p.script]) {
+	if pkg.Scripts["build"] != "" && !tauri && !devServer.MatchString(pkg.Scripts[p.script]) {
 		p.Build = run("build")
 		p.guess("build", `package.json script "build"`)
 	}
@@ -184,7 +189,10 @@ func scanNode(root, dir string) ([]*Part, bool) {
 	}
 
 	// The port: the dev script, .env, the server's code, then the dev server's default.
-	if m := checks.Find(`(?:--port[= ]|-p )(\d{2,5})\b`, pkg.Scripts[p.script]); m != nil {
+	if n, why := tauriPort(root, dir); tauri && n > 0 {
+		p.Port = n
+		p.guess("port", why)
+	} else if m := checks.Find(`(?:--port[= ]|-p )(\d{2,5})\b`, pkg.Scripts[p.script]); m != nil {
 		p.Port = checks.Atoi(m[1])
 		p.guess("port", "the run script")
 	} else if n, why := vitePortFor(root, dir, pkg.Scripts[p.script]); n > 0 {
@@ -257,6 +265,10 @@ func workspaceSchema(root, dir string, pkg *nodePkg) (string, string) {
 	return "", ""
 }
 
+// movesClone is a script that changes which commit the clone is on, or throws work away. It
+// installs a release on a server; it isn't a step for working on the code.
+var movesClone = regexp.MustCompile(`\bgit\s+(?:checkout|switch|reset|clean|pull|stash)\b`)
+
 // nodeSetup finds one-time steps: the project's own setup script, migrations, seed data.
 func nodeSetup(root, dir string, pkg *nodePkg, p *Part, run func(string) string) {
 	var why []string
@@ -264,7 +276,7 @@ func nodeSetup(root, dir string, pkg *nodePkg, p *Part, run func(string) string)
 		p.Setup = append(p.Setup, cmd)
 		why = append(why, from)
 	}
-	if pkg.Scripts["setup"] != "" {
+	if s := wholeScript(pkg, "setup", map[string]bool{}); s != "" && !movesClone.MatchString(s) {
 		add(run("setup"), `package.json script "setup"`)
 	}
 	migrated := false

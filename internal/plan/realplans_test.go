@@ -124,6 +124,18 @@ var realPlans = []struct {
 		"requirements.txt": "flask\n", "searx/webapp.py": "from flask import Flask\napp = Flask(__name__)\nif __name__ == '__main__':\n    app.run()\n",
 		"searx/settings.yml": "general:\n  debug: false\nserver:\n  port: 8888\nredis:\n  port: 6379\n", "searx/engines/elasticsearch.py": "base_url = 'http://localhost:9200'\n"},
 		[]string{"port 8888 from searx/settings.yml:4"}, []string{"needs"}},
+	{"a setup script that moves the clone to a release isn't a step", map[string]string{
+		"package.json": `{"name":"k","scripts":{"dev":"node a.js","setup":"npm run get","get":"git checkout 2.5.12 && npm ci --omit dev"}}`},
+		[]string{"run npm run dev"}, []string{"setup"}},
+	{"a Go program whose server is a subcommand", map[string]string{
+		"go.mod": "module x.com/g\n\ngo 1.24\n\nrequire github.com/urfave/cli/v3 v3.0.0\n", "cmd/g/main.go": "package main\n\nimport \"github.com/urfave/cli/v3\"\n\nvar webCommand = cli.Command{\n\tName:        \"web\",\n\tUsage: \"Start the web server\",\n}\n\nfunc main() {}\n"},
+		[]string{"run go run ./cmd/g web from package main in cmd/g, and its web command"}, nil},
+	{"a cobra program that serves", map[string]string{
+		"go.mod": "module x.com/g\n\ngo 1.24\n\nrequire github.com/spf13/cobra v1.8.0\n", "main.go": "package main\n\nfunc main() {}\n", "cmd/serve.go": "package cmd\n\nimport \"github.com/spf13/cobra\"\n\nvar serveCmd = &cobra.Command{\n\tUse:   \"serve [flags]\",\n}\n"},
+		[]string{"run go run . serve "}, nil},
+	{"a cobra program without a server", map[string]string{
+		"go.mod": "module x.com/g\n\ngo 1.24\n\nrequire github.com/spf13/cobra v1.8.0\n", "main.go": "package main\n\nfunc main() {}\n", "cmd/a.go": "package cmd\n\nvar x = &cobra.Command{\n\tUse: \"list\",\n}\n"},
+		[]string{"run go run . from"}, nil},
 	{"README steps: written two ways, for tests, or for making migrations", map[string]string{
 		"package.json": `{"name":"o","scripts":{"dev":"node a.js","db:migrate":"sequelize db:migrate","db:create-migration":"sequelize migration:create"}}`, "yarn.lock": "",
 		"README.md": "```\nyarn db:create-migration --name my-migration\nyarn db:migrate\nyarn db:migrate --env test\n```\n"},
@@ -164,5 +176,23 @@ func TestOptionalInRunMD(t *testing.T) {
 	pl, errs := ParseRunMD("# x\n## api\n- run: node a.js\n- needs: postgres\n- optional: redis, kafka\n")
 	if len(errs) > 0 || strings.Join(pl.Parts[0].Optional, " ") != "redis kafka" || !strings.Contains(pl.RunMD(), "- optional: redis, kafka\n") {
 		t.Errorf("%v\n%s", errs, pl.RunMD())
+	}
+}
+
+// The default in getEnv("PORT", "18080") is the port, all five digits, unless the program loads
+// a .env that sets PORT.
+func TestScanGoPortDefault(t *testing.T) {
+	src := "package main\n\nimport \"net/http\"\n\nfunc main() { http.ListenAndServe(\":\"+getEnv(\"PORT\", \"18080\"), nil) }\n"
+	for _, c := range []struct {
+		name, mod string
+		port      int
+	}{
+		{"nothing loads .env", "", 18080},
+		{"godotenv loads it", "\nrequire github.com/joho/godotenv v1.5.1\n", 9100},
+	} {
+		pl := ScanProject(testkit.Setup(t, map[string]string{"go.mod": "module app\n\ngo 1.22\n" + c.mod, "main.go": src, ".env": "PORT=9100\n"}))
+		if len(pl.Parts) != 1 || pl.Parts[0].Port != c.port {
+			t.Errorf("%s: want port %d:\n%s", c.name, c.port, pl.RunMD())
+		}
 	}
 }

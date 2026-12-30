@@ -130,6 +130,15 @@ func scanRust(root, dir string) ([]*Part, bool) {
 		return nil, true
 	}
 	p := &Part{Name: partName(dir, filepath.Base(root)), Folder: dir, Build: "cargo build", Test: "cargo test", Run: "cargo run"}
+	if hasTauri(root, dir) {
+		up := filepath.ToSlash(filepath.Dir(dir))
+		if pkg := ReadJSONPkg(filepath.Join(root, up, "package.json")); dir != "." && pkg != nil && tauriCLI(pkg) {
+			return nil, false // the folder above runs it
+		}
+		p.Build, p.Test, p.Run = "", "", "cargo tauri dev"
+		p.guess("run", "tauri.conf.json, with no Tauri command in package.json")
+		return []*Part{p}, false
+	}
 	for _, k := range []string{"build", "test", "run"} {
 		p.guess(k, "Cargo.toml with a binary")
 	}

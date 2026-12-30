@@ -112,9 +112,8 @@ gets no build step, since the server builds as it goes; a part that runs built
 files (next start, node dist/...) keeps it.
 
 How good are the guesses? On 30 public projects it had never seen, a plan was
-fully right for 13 (7 of 20, then 6 of 10 after fixes). On 10 larger ones it was
-fully right for 1, on 10 Ruby and PHP ones for 4, and on 10 .NET
-ones for none, before the fixes that followed. Check what it writes.
+fully right for 13 (7 of 20, then 6 of 10 after fixes). On 36 harder ones
+(larger, or in Ruby, PHP and .NET) it was fully right for 6, before the fixes that followed. Check what it writes.
 [scan-scores.md](scores/scan-scores.md) has every project and what went wrong.
 
 ## up
@@ -143,15 +142,20 @@ build, test, run, ready.
   you, since its image needs its licence accepted. An Aspire host stands for the projects it
   starts. `dotnet ef database update` is a setup step when the project has migrations and doesn't
   run them itself.
+- **Tauri.** The page and src-tauri are one part, run with the project's Tauri dev script, or
+  `npx tauri dev` when it only has the package. It needs Rust.
 - **Checks.** Tools on PATH, ports free (and who holds them), two parts on one
   port, a missing .env when there's a .env.example (offered, never overwritten),
   and what each part needs (below). A busy
   port gets the same fixes as plain unbotch: another port if the code reads
   PORT or its framework takes one (Spring Boot, Django, Flask, uvicorn, Rails, Rack, Jekyll, Laravel, `php -S`), or stopping its owner. When another part points at the busy port,
   stopping the owner is offered first, and the move second, with a warning.
-  These are always asked, even with -y. Values that both .env and
+  These are always asked, even with -y. When none is taken, it says how to free the port, and
+  the parts that wait for this one are skipped before their install and build. Values that both .env and
   .env.example leave empty are listed by name, and it waits for you to fill
   them in. A part whose check warned says `check  1 warning`, not `check ok`.
+- **Failed steps.** A build or test that fails is explained like a failed run, from the folder it
+  failed in. A failed install or build stops the part; a failed test only warns.
 - **First-time setup.** Three things it can do for you, each asked first. A secret the app
   makes up for itself (JWT_SECRET, SESSION_SECRET, SECRET_KEY, NEXTAUTH_SECRET and the like)
   that .env and its example leave empty gets a random value, made on this computer and never

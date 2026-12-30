@@ -204,7 +204,8 @@ var commonTools = []string{"npm", "npx", "node", "yarn", "pnpm", "bun", "python"
 	"javac", "mvn", "gradle", "cargo", "deno", "uvicorn", "flask", "git", "docker"}
 
 // ReadsPort matches code that reads the PORT variable.
-var ReadsPort = regexp.MustCompile(`process\.env\.PORT\b|process\.env\[["']PORT["']\]|(?:Getenv|LookupEnv|getenv|environ\.get|get)\(\s*["']PORT["']|environ\[["']PORT["']\]`)
+var ReadsPort = regexp.MustCompile(`process\.env\.PORT\b|process\.env\[["']PORT["']\]|(?:Getenv|LookupEnv|getenv|environ\.get|get)\(\s*["']PORT["']|environ\[["']PORT["']\]|` +
+	`\b(?i:(?:get|lookup|must|read|load|default)\w*env|env)\w*\(\s*["']PORT["']|\benv(?:config)?:"PORT[",]`)
 
 func portRule(t *Target, r *Result) *checks.Diagnosis {
 	if !regexp.MustCompile(`(?i)EADDRINUSE|address already in use|already running on port \d+|port \d+ (is|was) (already )?in use|only one usage of each socket|forbidden by its access permissions|WinError 100(48|13)|EACCES.*:\d+|listen tcp.*(bind|permission)|BindException|port is already allocated|A server is already running on port`).MatchString(r.Out) {

@@ -24,6 +24,8 @@ func ToolInstall(tool, goos string) string {
 		return "pipx install " + tool
 	case "dotnet":
 		return "the SDK from https://dotnet.microsoft.com/download"
+	case "cargo":
+		return "follow https://rustup.rs"
 	case "bundle":
 		return "gem install bundler"
 	case "composer":

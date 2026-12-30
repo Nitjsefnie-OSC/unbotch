@@ -163,6 +163,7 @@ func rootStartsAll(root string, pl *Plan) {
 	workspaces := workspacesOrLock(root, pkg)
 	var keep []*Part
 	var folded, also []string
+	builds := false // a part it starts runs built files
 	for _, p := range pl.Parts {
 		name := ""
 		if sub := ReadJSONPkg(filepath.Join(root, p.Folder, "package.json")); sub != nil {
@@ -173,6 +174,7 @@ func rootStartsAll(root string, pl *Plan) {
 			continue
 		}
 		folded = append(folded, p.Folder)
+		builds = builds || p.Build != ""
 		if top.Port > 0 && p.Port > 0 && strings.HasSuffix(top.Why["port"], "'s default") && !devServer.MatchString(pkg.Scripts[top.script]) {
 			top.Port = 0 // the root script only passes on: the port is the part's
 		}
@@ -226,6 +228,9 @@ func rootStartsAll(root string, pl *Plan) {
 	}
 	if len(folded) > 0 {
 		pl.Parts = keep
+		if top.Build != "" && !workspaces && !builds && buildsOnly(root, pkg, folded) {
+			top.Build = "" // dev servers build as they go
+		}
 		pl.Text = fmt.Sprintf("The root script (%s) starts the parts in %s, so they aren't listed on their own.", top.Run, strings.Join(folded, ", "))
 	}
 }

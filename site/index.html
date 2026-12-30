@@ -35,7 +35,7 @@
 <main>
 <section class="hero w" aria-labelledby="hero-h">
   <div class="hero-l">
-    <p class="rel"><a href="https://github.com/pritam-ago/unbotch/releases/latest"><b>v0.8.0</b> It says when it isn't sure →</a></p>
+    <p class="rel"><a href="https://github.com/pritam-ago/unbotch/releases/latest"><b>v0.9.0</b> Now runs Python, Java, Rust, Ruby, PHP and .NET →</a></p>
     <h1 id="hero-h"><span>Your project broke.</span> <span>unbotch finds out <em>why.</em></span></h1>
     <p class="lede">It reads the error, checks your machine, fixes the setup and runs it again. No LLM inside, and nothing leaves your machine. For macOS, Linux and Windows.</p>
     <div class="get">
@@ -58,16 +58,16 @@
     <table class="chart">
       <tr><th scope="row">Projects just made with a starter<small>run with a plain unbotch · was 7</small></th><td><div class="bar seen"><i style="width:91.3%"></i></div></td><td class="v"><b>21</b> of 23</td></tr>
     </table>
-    <p class="fine">Every problem was run through unbotch. Some were caused for real, like a port actually held; most replay their real error text. "Explained" means the answer had a word a right answer needs. Three held-back problems have rules now, so that set is no longer unseen. <a href="problems/">The 100 problems</a> · <a href="projects/">The 30 projects</a> · <a href="starters/">The starters</a></p>
+    <p class="fine">Every problem was run through unbotch. Some were caused for real, like a port actually held; most replay their real error text. "Explained" means the answer had a word a right answer needs. Seven held-back problems have rules now, so that set is no longer unseen. On 36 harder projects, larger ones or in Ruby, PHP and .NET, the plan was fully right for 6 before fixes. <a href="problems/">The 100 problems</a> · <a href="projects/">The 30 projects</a> · <a href="starters/">The starters</a></p>
   </figure>
 </section>
 
 <section class="strip" aria-label="What it covers">
   <div class="w">
     <span class="lab" id="cov-reads">reads errors from</span>
-    <ul aria-labelledby="cov-reads"><li>JavaScript</li><li>TypeScript</li><li>Python</li><li>Go</li><li>Java</li><li>C, C++</li><li>Rust</li></ul>
+    <ul aria-labelledby="cov-reads"><li>JavaScript</li><li>TypeScript</li><li>Python</li><li>Go</li><li>Java</li><li>C, C++</li><li>Rust</li><li>Ruby</li><li>PHP</li><li>C#</li></ul>
     <span class="lab" id="cov-starts">starts</span>
-    <ul aria-labelledby="cov-starts"><li>MongoDB</li><li>PostgreSQL</li><li>MySQL</li><li>Redis</li><li>RabbitMQ</li><li>Kafka</li><li>Elasticsearch</li><li>NATS</li><li>Meilisearch</li><li>Memcached</li><li>Mailpit</li><li>Compose files</li></ul>
+    <ul aria-labelledby="cov-starts"><li>MongoDB</li><li>PostgreSQL</li><li>MySQL</li><li>Redis</li><li>RabbitMQ</li><li>Kafka</li><li>Elasticsearch</li><li>NATS</li><li>Meilisearch</li><li>Memcached</li><li>Mailpit</li><li>S3 storage</li><li>ClickHouse</li><li>Qdrant</li><li>Compose files</li></ul>
   </div>
 </section>
 
@@ -105,7 +105,7 @@ Apply it and run again? [y/N] y
   <article class="row" id="up">
     <div class="row-l">
       <h3 class="tt"><span>unbotch</span> up</h3>
-      <p>Starts every Node and Go part of a project, in order, from a scan of the folder. It asks before it runs anything or creates a file.</p>
+      <p>Starts every part of a project, in order, from a scan of the folder: Node, Go, Python, Java, Rust, Ruby, PHP and .NET. It asks before it runs anything or creates a file.</p>
       <p class="inst"><span class="lab">instead of</span> <s>the README's setup steps</s> <s>four terminals</s></p>
       <pre class="mini-term" tabindex="0"><span class="f">$</span> unbotch up
 <span class="f">$</span> unbotch up api   <span class="d"># one part</span>
@@ -264,7 +264,7 @@ taken, but it's free on this machine now
 </section>
 
 <section class="sec w" id="install" aria-labelledby="install-h">
-  <div class="hrow"><h2 id="install-h">Install it.</h2><p class="hmeta"><span>v0.8.0</span><a href="https://github.com/pritam-ago/unbotch/releases/latest">Release notes and checksums</a></p></div>
+  <div class="hrow"><h2 id="install-h">Install it.</h2><p class="hmeta"><span>v0.9.0</span><a href="https://github.com/pritam-ago/unbotch/releases/latest">Release notes and checksums</a></p></div>
   <table class="ways">
     <tr><th scope="row">Homebrew<small>macOS, Linux</small></th><td><pre tabindex="0"><code>brew install pritam-ago/tap/unbotch</code></pre></td><td class="c"><button type="button" class="copy" data-copy hidden>Copy<span class="vh"> the Homebrew command</span></button></td></tr>
     <tr><th scope="row">Script<small>checks the checksum</small></th><td><pre tabindex="0"><code>curl -fsSL https://raw.githubusercontent.com/pritam-ago/unbotch/main/install.sh | sh</code></pre></td><td class="c"><button type="button" class="copy" data-copy hidden>Copy<span class="vh"> the install script command</span></button></td></tr>
@@ -284,7 +284,7 @@ scoop install unbotch/unbotch</code></pre></td><td class="c"><button type="butto
   <h3 class="mini">the main commands</h3>
   <dl class="then">
     <dt><code>unbotch app.py</code></dt><dd>run it; if it fails, diagnose, fix, run again</dd>
-    <dt><code>unbotch up</code></dt><dd>start every Node and Go part, in order</dd>
+    <dt><code>unbotch up</code></dt><dd>start every part of a project, in order</dd>
     <dt><code>unbotch plan</code></dt><dd>how to run this project, from its files</dd>
     <dt><code>unbotch -n app.py</code></dt><dd>only diagnose</dd>
     <dt><code>unbotch setup</code></dt><dd>install what this project needs and this machine lacks (experimental)</dd>
@@ -298,7 +298,7 @@ scoop install unbotch/unbotch</code></pre></td><td class="c"><button type="butto
 
 <footer class="foot">
   <div class="w">
-    <span>MIT licence · v0.8.0</span>
+    <span>MIT licence · v0.9.0</span>
     <span>Made by <a href="https://www.vikaspritam.dev" rel="author">Vikas Pritam (coldpacket)</a></span>
     <a href="errors/">Errors it knows</a>
     <a href="https://github.com/pritam-ago/unbotch/issues">Report a missed error</a>

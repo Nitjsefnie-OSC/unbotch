@@ -7,6 +7,10 @@ What changed in each release of unbotch. The format follows
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-30
+
+`unbotch up` runs Python, Java, Rust, Ruby, PHP and .NET projects. It still asks before it installs or creates anything.
+
 ### Added
 
 - `unbotch up` runs Python, Java and Rust parts too. A Python part runs in its virtual environment,
@@ -36,6 +40,9 @@ What changed in each release of unbotch. The format follows
 - When two parts share a .env, `unbotch up` asks about it once.
 - When its port is busy, `unbotch up` can move a Spring Boot, Django, Flask, uvicorn, Rails, Rack,
   Jekyll, Laravel, `php -S` or .NET part to another one, without its code reading PORT.
+- A Tauri desktop app is one part, started with Tauri's own dev command (`npm run tauri dev`), and
+  `unbotch up` says when Rust is missing. Its src-tauri folder was a second program before, and
+  its page ran without its window. Trusting the plan covers Tauri's beforeDevCommand.
 - `unbotch up` says how to install uv, Poetry or Pipenv when a project needs one that's missing.
 - Ruby and PHP errors are explained: gems or Composer packages that aren't installed, the wrong
   Ruby or PHP version, a missing PHP extension or database driver, Rails migrations that haven't
@@ -61,6 +68,28 @@ What changed in each release of unbotch. The format follows
 
 ### Fixed
 
+- A failed build or test in `unbotch up` gets the same explanation as a failed run. Before, only a
+  few install problems were explained there.
+- `unbotch up` gives every address a part opens, not only the first: a root script can start an API
+  on 5000 and its site on 3000.
+- An `@/` import whose alias nothing sets up says so, names the file when it exists, and gives the
+  mapping that finds it.
+- An `@/` import of a file that .gitignore keeps out of git says so, with the line. A `lib/` line
+  meant for Python does this to a web app's lib folder. The alias is also looked up in the
+  web app's own folder when a root script starts it.
+- A root script that starts only dev servers, like `concurrently` with `next dev` and nodemon, is no
+  longer preceded by a production build of them.
+- When a port is busy and nothing was done about it, `unbotch up` says how to free it, like the
+  `Stop-Service` line for a Windows service, and which line of .env sets the port.
+- `unbotch up` offers another port when Go code reads PORT through a helper like
+  `getEnv("PORT", "8080")`, a struct tag or viper, and not when .env would win over it.
+- A part whose backend can't start is skipped before anything of it is installed or built, and no
+  services are started for it. It no longer says a part "stopped" when it never started.
+- A five-digit default port in Go code no longer loses its first digit.
+- unbotch no longer gives the command to kill a program it says it won't stop.
+- A package.json `setup` script that runs `git checkout` or `git reset` is no longer a setup step:
+  it would move your clone to another version.
+- A Go program whose server is a subcommand (`web`, `serve` or `server`) is run with it.
 - When Windows itself holds a port (PID 4), often for IIS, unbotch says so and how to stop that. It
   used to suggest `taskkill /PID 4 /F`, which can't work.
 - A busy port reported by PHP's server is read as that port, not as part of the time before it.
@@ -370,7 +399,8 @@ The first public release.
 - `unbotch up`: starts every part of a project, in order.
 - Windows support: questions in a real console, working colours, Ctrl+C with npm.
 
-[Unreleased]: https://github.com/pritam-ago/unbotch/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/pritam-ago/unbotch/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/pritam-ago/unbotch/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/pritam-ago/unbotch/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/pritam-ago/unbotch/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/pritam-ago/unbotch/compare/v0.6.0-beta.1...v0.6.0

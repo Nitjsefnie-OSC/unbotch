@@ -31,7 +31,7 @@ var (
 
 var goFlagPort = regexp.MustCompile(`(?:Flags\(\)\.\w+|SetDefault)\("port",(?:\s*"p",)?\s*"?(\d{2,5})|flag\.\w+\([^\n]*"(?:port|addr|listen|http)[\w-]*"[^\n]*?"[^"\s]*?:?(\d{2,5})"`)
 
-var goPortLit = regexp.MustCompile(`(?i)(?:addr|address|host|port|listen)\w*\W[^\n]*?"(?:default:)?[\w.\[\]]*:?(\d{4,5})"`)
+var goPortLit = regexp.MustCompile(`(?i)(?:addr|address|host|port|listen)\w*\W[^\n]*?"(?:default:)?(?:[\w.\[\]]*:)?(\d{4,5})"`)
 
 func anyService(imports string) bool {
 	for path := range goServices {
@@ -115,6 +115,36 @@ func goImports(root, dir string) string {
 var goNotParts = map[string]bool{"testdata": true, "tools": true, "tooling": true, "scripts": true, "hack": true,
 	"examples": true, "example": true, "_examples": true}
 
+// serveName is a urfave/cli or cobra command that starts the server.
+var serveName = regexp.MustCompile(`(?m)^\s*(?:Name|Use):\s*"(web|serve|server)(?: [^"]*)?",`)
+
+// serveCommand is the subcommand that starts a program's server, when it has exactly one: on
+// its own, such a program often only prints its help.
+func serveCommand(root, dir, main, mod string) string {
+	if !strings.Contains(mod, "urfave/cli") && !strings.Contains(mod, "spf13/cobra") {
+		return ""
+	}
+	look := []string{filepath.Join(dir, main)}
+	if main == "." {
+		look = append(look, filepath.Join(dir, "cmd")) // where cobra's generator puts them
+	}
+	found := map[string]string{}
+	for _, d := range look {
+		fs, _ := filepath.Glob(filepath.Join(escapeGlob(filepath.Join(root, d)), "*.go"))
+		for _, f := range fs {
+			if text := readIn(root, d, filepath.Base(f)); strings.Contains(text, "cli.Command{") || strings.Contains(text, "cobra.Command{") {
+				for _, m := range serveName.FindAllStringSubmatch(text, -1) {
+					found[m[1]] = f
+				}
+			}
+		}
+	}
+	if len(found) != 1 {
+		return ""
+	}
+	return checks.SortedKeys(found)[0]
+}
+
 // scanGo makes a part of every main package in the module in dir. go run names it after its folder.
 func scanGo(root, dir string) ([]*Part, bool) {
 	mod := readIn(root, dir, "go.mod")
@@ -168,6 +198,10 @@ func scanGo(root, dir string) ([]*Part, bool) {
 		p.guess("build", "go.mod")
 		p.guess("test", "go.mod")
 		p.guess("run", "package main in "+filepath.ToSlash(filepath.Join(dir, m)))
+		if c := serveCommand(root, dir, m, mod); c != "" {
+			p.Run += " " + c
+			p.guess("run", p.Why["run"]+", and its "+c+" command")
+		}
 		direct := regexp.MustCompile(`(?m)^.*// indirect.*$`).ReplaceAllString(mod, "") // what a dependency needs, not this program
 		direct += goImports(root, dir)                                                  // unless the code imports it itself, or through gorm
 		if anyService(goImports(root, dir)) {                                           // the code shows its drivers: follow this program's own imports
@@ -189,6 +223,11 @@ func scanGo(root, dir string) ([]*Part, bool) {
 		} else if f, l, sub := grepPort(root, mainDir, 1, []string{".go"}, goPortLit); f != "" {
 			p.Port = checks.Atoi(sub[1])
 			p.guess("port", fmt.Sprintf("%s:%d", f, l))
+			n := checks.Atoi(checks.ParseEnvFile(filepath.Join(root, dir, ".env"))["PORT"])
+			if n > 0 && loadsDotenv.MatchString(mod) && strings.Contains(strings.Split(readIn(root, ".", f), "\n")[l-1], `"PORT"`) {
+				p.Port = n // the literal is only what it falls back to
+				p.guess("port", filepath.ToSlash(filepath.Join(dir, ".env"))+" PORT")
+			}
 		} else if f, l, _ := GrepIn(root, mainDir, 1, []string{".go"}, regexp.MustCompile(`\.Run\(\s*\)`)); f != "" && strings.Contains(mod+readIn(root, mainDir, filepath.Base(f)), "gin-gonic/gin") {
 			p.Port = 8080
 			p.guess("port", fmt.Sprintf("gin's default, from %s:%d", f, l))
@@ -229,6 +268,9 @@ func scanGo(root, dir string) ([]*Part, bool) {
 }
 
 // goAddrLit is an address to listen on, kept as a default: "127.0.0.1:8080", ":8080".
+// loadsDotenv finds a package that reads .env into the settings.
+var loadsDotenv = regexp.MustCompile(`joho/godotenv|spf13/viper|ilyakaznacheev/cleanenv`)
+
 var goAddrLit = regexp.MustCompile(`"(?:127\.0\.0\.1|0\.0\.0\.0|localhost)?:(\d{4,5})"`)
 
 var goGenerate = regexp.MustCompile(`(?m)^//go:generate\s+go run\s+(?:-\S+\s+)*(\.\S*)`)

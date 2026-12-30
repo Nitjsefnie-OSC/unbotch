@@ -94,6 +94,9 @@ func startParts(parts []*plan.UpPart, o checks.Options) int {
 		r := &running{UpPart: p, ready: make(chan struct{}), started: make(chan struct{}), stopped: make(chan struct{})}
 		runs[p.Name], order = r, append(order, r)
 		lab.width = max(lab.width, len(p.Name))
+		if r.heldBack(runs) {
+			continue
+		}
 		if why := checkPart(p, parts, taken); why != "" {
 			plan.UpSay(p, "check", term.Red(why))
 			r.fail(1)
@@ -120,15 +123,21 @@ func startParts(parts []*plan.UpPart, o checks.Options) int {
 			close(handedOver)
 		}
 	}()
-	if len(parts) > 0 && parts[0].Root != "" {
-		root := parts[0].Root
-		svc.StartServices(root, filepath.Base(root), parts)
+	var going []*plan.UpPart // a part that can't start needs no services
+	for _, r := range order {
+		if !r.isStopped() && !r.heldBack(runs) {
+			going = append(going, r.UpPart)
+		}
+	}
+	if len(going) > 0 && going[0].Root != "" {
+		root := going[0].Root
+		svc.StartServices(root, filepath.Base(root), going)
 	}
 	for _, r := range order {
 		if svc.IsStopping() {
 			break
 		}
-		if !r.isStopped() && !preparePart(r.UpPart) {
+		if !r.isStopped() && !r.heldBack(runs) && !preparePart(r.UpPart) {
 			r.fail(1)
 		}
 	}
@@ -189,6 +198,27 @@ func (r *running) fail(code int) {
 	close(r.stopped)
 }
 
+// heldBack skips r when a part it waits for already can't start, so nothing of r's is installed
+// or built for nothing. It says so, and returns whether it did.
+func (r *running) heldBack(runs map[string]*running) bool {
+	for _, a := range r.After {
+		if dep := runs[a]; dep != nil && dep.isStopped() {
+			r.sayHeldBack(dep)
+			r.fail(1)
+			return true
+		}
+	}
+	return false
+}
+
+func (r *running) sayHeldBack(dep *running) {
+	what := " didn't start"
+	if isClosed(dep.started) {
+		what = " stopped"
+	}
+	plan.UpSay(r.UpPart, "skipped", term.Red(dep.Name+what+", so "+r.Name+" isn't started"))
+}
+
 // start waits for the parts r comes after, then runs it and follows it until it ends.
 func (r *running) start(runs map[string]*running, o checks.Options, lab *labels, brk *broker, quit <-chan struct{}) {
 	for _, a := range r.After {
@@ -198,7 +228,7 @@ func (r *running) start(runs map[string]*running, o checks.Options, lab *labels,
 		}
 		if !dep.isReadyOrWait(r, quit) {
 			if !isClosed(quit) {
-				plan.UpSay(r.UpPart, "skipped", term.Red(a+" stopped, so "+r.Name+" isn't started"))
+				r.sayHeldBack(dep)
 			}
 			r.fail(1)
 			return
@@ -369,12 +399,39 @@ func (r *running) watchReady() {
 			}
 			plan.UpSay(r.UpPart, "wait", term.Yellow(fmt.Sprintf("port %d hasn't opened after %s of running; ", r.Port, slow))+msg)
 		}
-		if checks.Listening(fmt.Sprintf("127.0.0.1:%d", r.Port)) || checks.Listening(fmt.Sprintf("[::1]:%d", r.Port)) {
+		if answers(r.Port) {
 			plan.UpSay(r.UpPart, "ready", term.Green(fmt.Sprintf("http://localhost:%d", r.Port)))
 			close(r.ready)
 			r.tellDB() // the port answering isn't enough
+			r.sayMorePorts()
 			return
 		}
+		select {
+		case <-r.stopped:
+			return
+		case <-time.After(250 * time.Millisecond):
+		}
+	}
+}
+
+func answers(port int) bool {
+	return checks.Listening(fmt.Sprintf("127.0.0.1:%d", port)) || checks.Listening(fmt.Sprintf("[::1]:%d", port))
+}
+
+// sayMorePorts gives the part's other addresses as they answer, like the site beside an API that
+// one script starts.
+func (r *running) sayMorePorts() {
+	left := append([]int(nil), r.MorePorts...)
+	for len(left) > 0 {
+		var waiting []int
+		for _, port := range left {
+			if answers(port) {
+				plan.UpSay(r.UpPart, "ready", term.Green(fmt.Sprintf("http://localhost:%d", port)))
+			} else {
+				waiting = append(waiting, port)
+			}
+		}
+		left = waiting
 		select {
 		case <-r.stopped:
 			return
