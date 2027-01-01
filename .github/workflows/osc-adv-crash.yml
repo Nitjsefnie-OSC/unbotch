@@ -1,0 +1,65 @@
+name: OSC map race programs
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_ref:
+        description: 'Full commit SHA to test'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  crash:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false
+      - name: Run the old and the new program many times
+        shell: bash
+        run: |
+          echo "checked-out SHA: ${{ inputs.target_ref }}"
+          go version
+          make_prog() {
+            mkdir -p "$1"; printf 'module x\n\ngo 1.22\n' > "$1/go.mod"
+            cat > "$1/main.go" <<GO
+          package main
+
+          import "time"
+
+          func main() {
+          	m := $2
+          	for g := 0; g < 8; g++ {
+          		go func() {
+          			for i := 0; ; i++ {
+          				$3
+          			}
+          		}()
+          	}
+          	time.Sleep(3 * time.Second)
+          }
+          GO
+            (cd "$1" && go build -o prog .)
+          }
+          make_prog old 'map[int]int{}' 'm[i%9] = i'
+          make_prog new 'map[int]int{0: 0}' 'm[0] = i'
+          for p in old new; do
+            runs=0; map=0; fault=0; other=0; end=$((SECONDS + 480))
+            while [ $SECONDS -lt $end ] && [ $runs -lt 20000 ]; do
+              "$p/prog" > out.txt 2>&1 || true
+              runs=$((runs + 1))
+              if grep -q 'concurrent map' out.txt; then map=$((map + 1))
+              elif grep -qE 'fault|SIGSEGV|SIGBUS' out.txt; then fault=$((fault + 1)); [ $fault -gt 1 ] || head -4 out.txt
+              else other=$((other + 1)); [ $other -gt 1 ] || head -4 out.txt; fi
+            done
+            echo "$p: runs $runs, concurrent map message $map, memory fault $fault, other $other"
+          done
