@@ -1,0 +1,50 @@
+name: OSC whole test job on a chosen macOS
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_ref:
+        description: 'Full commit SHA to test'
+        required: true
+        type: string
+      os:
+        description: 'Runner labels, as a JSON list'
+        default: '["macos-15"]'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(inputs.os) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.target_ref }}
+          persist-credentials: false
+      - run: 'echo "checked-out SHA: $(git rev-parse HEAD)"'
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: go vet ./...
+      - run: echo "::remove-matcher owner=go::"
+      - run: echo "::remove-matcher owner=javac::"
+      - run: go test -v -p 1 ./...
+      - run: go test -race -count=3 -run '^TestWatchParentKeepsEveryPipe$' ./internal/up
