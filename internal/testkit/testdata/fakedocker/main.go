@@ -74,7 +74,7 @@ func main() {
 	}
 	switch args[0] {
 	case "info":
-		if exists("infohangs") { // no answer, from a process that docker started in its own folder
+		if exists("infohangs") || exists("infoleaves") { // a process that docker started in its own folder
 			c := exec.Command(os.Args[0], "hold")
 			c.Stdout, c.Stderr = os.Stdout, os.Stderr
 			if err := c.Start(); err != nil {
@@ -83,7 +83,9 @@ func main() {
 			}
 			wd, _ := os.Getwd()
 			write("held", strconv.Itoa(c.Process.Pid)+" "+wd)
-			c.Wait()
+			if exists("infohangs") { // no answer
+				c.Wait()
+			}
 		}
 		if f := read("infofail"); f != "" { // Docker answers, but with an error unbotch must not guess about
 			fmt.Fprintln(os.Stderr, f)
