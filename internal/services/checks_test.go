@@ -1,6 +1,7 @@
 package services
 
 import (
+	"context"
 	"errors"
 	"net"
 	"os"
@@ -10,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/pritam-ago/unbotch/internal/checks"
 	"github.com/pritam-ago/unbotch/internal/testkit"
 	"github.com/pritam-ago/unbotch/internal/testkit/upkit"
 )
@@ -134,6 +136,58 @@ func TestDockerDownOnlyWhenItIs(t *testing.T) {
 		if got := DockerDown(); !strings.Contains(got, c.want) {
 			t.Errorf("Docker said %q: got %q, want %q", c.said, got, c.want)
 		}
+	}
+}
+
+// Docker never answers: at the limit nothing of it is left, and it never ran in the project's
+// folder, which Windows couldn't delete then.
+func TestDockerThatNeverAnswers(t *testing.T) {
+	state := fakeDocker(t)
+	os.WriteFile(filepath.Join(state, "infohangs"), nil, 0o644)
+	project := t.TempDir()
+	wd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	os.Chdir(project)
+	defer os.Chdir(wd)
+	start := time.Now()
+	_, err = checks.DockerWithin(context.Background(), 3*time.Second, nil, "info")
+	if took := time.Since(start); err == nil || took > 20*time.Second {
+		t.Errorf("a limit of 3s, but it took %s: %v", took, err)
+	}
+	b, err := os.ReadFile(filepath.Join(state, "held"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	pid, folder, _ := strings.Cut(string(b), " ")
+	if a, err := os.Stat(folder); err != nil {
+		t.Error(err)
+	} else if b, _ := os.Stat(project); os.SameFile(a, b) {
+		t.Error("docker info ran in the project's folder")
+	}
+	held, _ := strconv.Atoi(pid)
+	name := "?"
+	for i := 0; i < 50 && name != ""; i++ { // a killed process takes a moment to go
+		time.Sleep(100 * time.Millisecond)
+		_, names := checks.ProcTreeNames(held)
+		name = names[held]
+	}
+	if name != "" {
+		t.Errorf("%s, which docker had started, still runs", name)
+		checks.StopTree(held)
+	}
+}
+
+// What the user reads then is that Docker didn't answer, not that it isn't running.
+func TestDockerDownWhenItNeverAnswers(t *testing.T) {
+	state := fakeDocker(t)
+	old := dockerAnswers
+	dockerAnswers = 3 * time.Second
+	defer func() { dockerAnswers = old }()
+	os.WriteFile(filepath.Join(state, "infohangs"), nil, 0o644)
+	if got, want := DockerDown(), "I couldn't ask Docker: docker info didn't answer within 3s"; got != want {
+		t.Errorf("got %q, want %q", got, want)
 	}
 }
 

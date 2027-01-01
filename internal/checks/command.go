@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"sync"
@@ -79,15 +80,26 @@ func StopTree(root int) {
 	}
 }
 
+// DockerWithin runs docker and gives what it printed on stdout. At the limit it ends docker with
+// everything docker started: on Windows a process that is left keeps its folder from being deleted.
 func DockerWithin(parent context.Context, limit time.Duration, env []string, args ...string) (string, error) {
 	ctx, cancel := context.WithTimeout(parent, limit)
 	defer cancel()
 	c := exec.CommandContext(ctx, "docker", args...)
 	c.Env = append(os.Environ(), env...)
+	if len(args) > 0 && args[0] != "compose" { // only Compose reads the project's folder
+		c.Dir = filepath.Dir(c.Path)
+	}
+	c.Cancel = func() error { StopTree(c.Process.Pid); return nil }
+	c.WaitDelay = time.Second
 	var stdout, stderr bytes.Buffer
 	c.Stdout, c.Stderr = &stdout, &stderr
-	if err := c.Run(); err != nil {
-		return strings.TrimSpace(stdout.String()), &DockerErr{err: err, Text: strings.TrimSpace(stderr.String() + "\n" + stdout.String())}
+	if err := c.Run(); err != nil && !errors.Is(err, exec.ErrWaitDelay) { // ErrWaitDelay: docker itself ended well
+		said := stderr.String() + "\n" + stdout.String()
+		if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+			said += fmt.Sprintf("\ndocker %s didn't answer within %s", args[0], limit)
+		}
+		return strings.TrimSpace(stdout.String()), &DockerErr{err: err, Text: strings.TrimSpace(said)}
 	}
 	return strings.TrimSpace(stdout.String()), nil
 }
