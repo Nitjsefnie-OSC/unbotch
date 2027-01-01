@@ -7,6 +7,15 @@ What changed in each release of unbotch. The format follows
 
 ## [Unreleased]
 
+## [0.11.1] - 2027-01-01
+
+`install.sh` can be checked before it runs, and three answers are better.
+
+### Added
+
+- Each release has `install.sh` as a download, and `SHA256SUMS` covers it. The README shows how to
+  check the script before running it.
+
 ### Fixed
 
 - `--json` lists a port once when the server holds it for both IPv4 and IPv6.
@@ -550,7 +559,8 @@ The first public release.
 - `unbotch up`: starts every part of a project, in order.
 - Windows support: questions in a real console, working colours, Ctrl+C with npm.
 
-[Unreleased]: https://github.com/pritam-ago/unbotch/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/pritam-ago/unbotch/compare/v0.11.1...HEAD
+[0.11.1]: https://github.com/pritam-ago/unbotch/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/pritam-ago/unbotch/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/pritam-ago/unbotch/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/pritam-ago/unbotch/compare/v0.8.0...v0.9.0
