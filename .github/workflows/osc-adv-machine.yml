@@ -1,0 +1,87 @@
+name: OSC machine probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_ref:
+        description: 'Full commit SHA to test'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  race:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.target_ref }}
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false
+      - run: echo "::remove-matcher owner=go::"
+      - name: Map race, 60 times
+        shell: bash
+        run: |
+          echo "checked-out SHA: $(git rev-parse HEAD)"
+          code=0
+          go test -v -timeout 25m -count=60 -run 'TestCases/go_map_race$' . > out.txt 2>&1 || code=$?
+          echo "passed: $(grep -c -- '--- PASS: TestCases/go_map_race' out.txt || true), failed: $(grep -c -- '--- FAIL: TestCases/go_map_race' out.txt || true), faults: $(grep -c 'unexpected fault address' out.txt || true)"
+          grep -A40 -- '--- FAIL: TestCases/go_map_race' out.txt | head -120 || true
+          exit $code
+  dns:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.target_ref }}
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false
+      - run: echo "::remove-matcher owner=go::"
+      - name: The lookup tests with a DNS server that never answers
+        run: |
+          echo "checked-out SHA: $(git rev-parse HEAD)"
+          go vet ./internal/rules ./internal/services ./internal/up
+          sudo rm /etc/resolv.conf
+          echo 'nameserver 192.0.2.1' | sudo tee /etc/resolv.conf
+          go test -v -p 1 -count=1 -run 'TestMoreRules|TestPatterns|TestRemoteState|TestUpChecksRemoteHosts' ./internal/rules ./internal/services ./internal/up > out.txt 2>&1 || code=$?
+          grep -E -- '--- FAIL|^(ok|FAIL)' out.txt || true
+          exit ${code:-0}
+  config:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.target_ref }}
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: echo "::remove-matcher owner=go::"
+      - name: The whole suite leaves the real config folder alone
+        run: |
+          echo "checked-out SHA: $(git rev-parse HEAD)"
+          code=0
+          go test -p 1 ./... > out.txt 2>&1 || code=$?
+          grep -E -- '--- FAIL|^(ok|FAIL)' out.txt || true
+          left=$(find ~/.config/unbotch -type f 2>/dev/null | wc -l)
+          echo "files left in the real config folder: $left"
+          test "$left" = 0 && exit $code
